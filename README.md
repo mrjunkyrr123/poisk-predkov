@@ -4,6 +4,17 @@
 
 **[Попробовать без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey)** · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
 
+## Поиск предков в Codex и Claude Code
+
+[Подключить навык одной командой](MCP.md#install) · [Попробовать без установки](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#po-imeni)
+
+Верхние Серги, 19 февраля 1916 года. В указателе два Алексея с одной датой рождения по новому стилю. Как найти нужного?
+
+1. Попросите помощника с навыком `archive-clues` найти обоих и показать номера записей и ссылки на сканы. Ожидаются М15 и М16.
+2. Уточните, что отца зовут Николай, мать — Анна. Останется [М16](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m16). Сверьте имена в графе родителей с оригиналом.
+
+**Russian genealogy skill for Codex and Claude Code.** Search parish registers in Russia by place and year, compare baptism entries with the original scans, or check a GEDCOM file in your browser. [Installation and sample search](MCP.md#install). The index uses Russian names and Cyrillic spelling.
+
 ## В каком ГАТО искать венчание?
 
 [Покровка, Тверская губерния](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#prihod). В книге за 1912–1913 годы церковь села Парфеново названа в описи. Для 1910 года нашлись пять дел по уезду. Уточните, в каком из них есть нужный приход. В архиве Тамбовской области та же аббревиатура ГАТО, но другая опись.
@@ -25,7 +36,7 @@ python -I -S -B archive-clues/scripts/find.py places 160-15-3-3993
 python -I -S -B archive-clues/scripts/find.py places Климентьево
 ```
 
-Добавьте `--save plan.md`, чтобы сохранить найденное в новом файле. В [указателе мест](archive-clues/references/sources.md) есть 20 дел ГАТО, 19 разделов и две страницы липецкой Книги Памяти. Для других регионов попробуйте `sources` с названием области. [Как подключить поиск в чате](MCP.md).
+Добавьте `--save plan.md`, чтобы сохранить найденное в новом файле. В [указателе мест](archive-clues/references/sources.md) есть 68 дел ГАТО в Твери, 20 дел ГАТО в Тамбове, 19 разделов и две страницы липецкой Книги Памяти. Для других регионов попробуйте `sources` с названием области. [Как подключить поиск в чате](MCP.md).
 
 ## Как проверить родословную до прадеда
 

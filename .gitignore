@@ -29,6 +29,7 @@
 !/archive-clues/agents/openai.yaml
 !/archive-clues/scripts/find.py
 !/archive-clues/scripts/archives_mcp.py
+!/archive-clues/references/places.tsv
 !/archive-clues/references/primer.csv
 !/archive-clues/references/sergi.tsv
 !/archive-clues/references/sources.tsv

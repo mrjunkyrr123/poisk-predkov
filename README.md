@@ -4,6 +4,21 @@
 
 **[Попробовать без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey)** · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
 
+## Знаю село, но не знаю фамилию
+
+- [Найти метрические книги по селу и году](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#tambov). В Дальней Липовице за 1760 год у одной церкви два дела. Проверьте оба.
+- [Найти бойца без фамилии](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#po-selu). Выберите «Другое место» и пример с двумя Иванами из Климентьева. Сравните строки и уточните год рождения.
+
+Поиск по селу, району и архивному шифру доступен и в чате через `archive_places`. Для проверки достаточно Python 3.9 или новее. Попробуйте из корневой папки без установки пакетов.
+
+```sh
+python -I -S -B archive-clues/scripts/find.py places "Дальняя Липовица" --year 1760
+python -I -S -B archive-clues/scripts/find.py places 1049-5-11
+python -I -S -B archive-clues/scripts/find.py places Климентьево
+```
+
+Добавьте `--save plan.md`, чтобы сохранить найденное в новом файле. В [указателе мест](archive-clues/references/sources.md) есть 20 дел ГАТО, 19 разделов и две страницы липецкой Книги Памяти. Для других регионов попробуйте `sources` с названием области. [Как подключить поиск в чате](MCP.md).
+
 ## Как проверить родословную до прадеда
 
 [Пройти четыре поколения без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#branch). В учебном примере у Веры есть ссылка на запись о рождении, а у её отца Андрея источник пропущен. Начните со второго шага. Нужно выяснить, указана ли Мария в графе родителей Андрея.

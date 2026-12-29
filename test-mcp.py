@@ -6,6 +6,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent
@@ -46,6 +47,7 @@ class Search(unittest.TestCase):
             call('sergi_baptisms', **q),
             call('sergi_baptisms', **q, father='Николай', mother='Анна'),
             call('archive_sources', region='Тверская область'),
+            call('archive_places', query='Дальняя Липовица', year=1760),
         ]
         lines = [json.dumps(dict(jsonrpc='2.0', id=i, method=method, params=params))
                  for i, (method, params) in enumerate(requests)]
@@ -54,13 +56,63 @@ class Search(unittest.TestCase):
         replies = [json.loads(line) for line in out.splitlines()]
         self.assertEqual([r['id'] for r in replies], list(range(len(requests))))
         results = [r['result'] for r in replies]
-        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources'})
+        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places'})
         for result in results[2:]:
             self.assertEqual(json.loads(result['content'][0]['text']), result['structuredContent'])
-        both, one, region = [r['structuredContent']['items'] for r in results[2:]]
+        both, one, region, sources = [r['structuredContent']['items'] for r in results[2:]]
         self.assertEqual([row['number'] for row in both], ['М15', 'М16'])
         self.assertEqual(one, [both[1]])
         self.assertTrue(region)
+        self.assertEqual([x['url'].split('/')[-1] for x in sources], ['419379599', '419381048'])
+        self.assertTrue(all(x['guide'] == URL + 'tambov' for x in sources))
+
+    def test_places(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        def places(query, **fields):
+            return lookup('archive_places', dict(query=query, **fields))
+        with (REF / 'places.tsv').open(encoding='utf-8') as src:
+            records = list(csv.DictReader(src, delimiter='\t'))
+        self.assertEqual(len(records), 283)
+        self.assertEqual(len({r['url'] for r in records}), 41)
+        for row in records:
+            args = dict(year=int(row['year'])) if row['year'] else {}
+            for title in [row['place'], *filter(None, row['aliases'].split('|'))]:
+                hits = places(title, **args)['items']
+                self.assertIn(row['url'], [r['url'] for r in hits], title)
+        for region, count in [('Тамбовская губерния', 20), ('Липецкая область', 21)]:
+            first = places(region)
+            last = places(region, offset=first['next_offset'])
+            self.assertEqual(first['total'], count)
+            self.assertEqual(len({r['url'] for r in first['items'] + last['items']}), count)
+        for n in range(1, 21):
+            hit = places(f'1049-5-{n}')
+            self.assertEqual(hit, places(f'ф. 1049 оп. 5 д. {n}'))
+            self.assertEqual(hit['total'], 1)
+            item = hit['items'][0]
+            self.assertEqual(item['reference'], f'ГАТО, ф. 1049, оп. 5, д. {n}')
+            self.assertEqual(len(item['places']), sum(r['url'] == item['url'] for r in records))
+        self.assertEqual(places('с. Чащино, Тамбовская губерния', year=1760), places('Здерево', year=1760))
+        self.assertEqual(places('Чащино', year=1760)['total'], 1)
+        self.assertEqual(places('Климентьево')['items'][0]['guide'], URL + 'po-selu')
+        self.assertIn('/3/HTML/448/', execute('find.py', 'sources', 'Климентьево'))
+        self.assertIn('/3/HTML/405/', execute('find.py', 'places', 'Становлянский район'))
+        for term in ('Климентьево, Тульская область', '1049-5-110', 'Липовица', '6-11-403'):
+            self.assertEqual(places(term), {'items': [], 'total': 0})
+        for year in (True, '1760', 20, 1.5):
+            with self.assertRaises(ValueError):
+                places('Дальняя Липовица', year=year)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'План.md'
+            execute('find.py', 'places', 'Дальняя Липовица', '--year', '1900', '--save', str(out))
+            self.assertFalse(out.exists())
+            execute('find.py', 'places', 'Дальняя Липовица', '--year', '1760', '--save', str(out))
+            text = out.read_text('utf-8')
+            self.assertIn('419379599', text)
+            self.assertIn('419381048', text)
+            self.assertIn(URL + 'sverka', text)
+            with self.assertRaises(subprocess.CalledProcessError):
+                execute('find.py', 'places', 'Балыклей', '--save', str(out))
+            self.assertEqual(out.read_text('utf-8'), text)
 
     def test_cards(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']

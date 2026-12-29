@@ -55,7 +55,80 @@ def find_sources(catalog, term):
             tokens = words(title)
             if all(any(token.startswith(s) for token in tokens) for s in wanted):
                 hits.setdefault(record["url"], []).append(title)
+    if wanted and not hits:
+        for item in find_places(rows("places.tsv"), term):
+            title = " · ".join(filter(None, (item["reference"], str(item["year"] or ""),
+                                             item["coverage"], ", ".join(item["places"]))))
+            hits[item["url"]] = [title]
     return hits
+
+
+PLACE_SCOPE = ("Тамбовский уезд, ГАТО, ф. 1049, оп. 5, дела 1–20 за отдельные годы. "
+               "Липецкая область, 19 разделов Книги Памяти и две страницы с примерами. "
+               "Год относится к метрической книге. У разделов Книги Памяти такого фильтра нет. "
+               "Сверьте уезд, приход и запись по оригиналу. Совпадение названия не доказывает родство.")
+
+
+def find_places(entries, query, year=None):
+    """Match whole place names or one full archive reference. Keep all homonyms."""
+    if year is not None and (type(year) is not int or not 1000 <= year <= 2099):
+        raise ValueError("Для года книги нужны четыре цифры.")
+    value = " ".join(words(query))
+    if not value:
+        raise ValueError("Укажите село, район или шифр дела.")
+    code = re.fullmatch(r"(?:гато )?(?:ф(?:онд)? ?)?1049 (?:оп(?:ись)? ?)?5 (?:д(?:ело)? ?)?([1-9]\d*)", value)
+    if code:
+        value = f"гато ф 1049 оп 5 д {code[1]}"
+    region = ""
+    for tag, labels in [
+        ("tambov", ("тамбовская губерния", "тамбовской губернии", "тамбовская область",
+                    "тамбовской области", "тамбовский уезд", "тамбовского уезда")),
+        ("lipetsk", ("липецкая область", "липецкой области"))]:
+        for label in labels:
+            if value == label or value.startswith(label + " ") or value.endswith(" " + label):
+                region = tag
+                value = value.removeprefix(label).removesuffix(label).strip()
+                break
+        if region:
+            break
+    value = re.sub(r"^(?:с|село|д|деревня|город|г) ", "", value)
+    hits = {}
+    for row in entries:
+        if region and row["region"] != region:
+            continue
+        if year is not None and row["year"] != str(year):
+            continue
+        place = row["place"]
+        base, _, alt = place.partition(" (")
+        titles = [place, base, alt.rstrip(")"), *row["aliases"].split("|")]
+        if not code and value and not any(" ".join(words(t)) == value for t in titles):
+            continue
+        if code and value != " ".join(words(row["reference"])):
+            continue
+        data = hits.setdefault(row["url"], {
+            "region": "Тамбовский уезд" if row["region"] == "tambov" else "Липецкая область",
+            "reference": row["reference"], "url": row["url"], "coverage": row["coverage"],
+            "year": int(row["year"]) if row["year"] else None, "places": []})
+        data["places"].append(place + (" · книги " + row["church"] + " церкви" if row["church"] else ""))
+    return list(hits.values())
+
+
+def render_places(hits):
+    if not hits:
+        return
+    yield "# Где искать запись"
+    for hit in hits:
+        yield ""
+        yield f"## [{hit['reference']}]({hit['url']})"
+        yield ""
+        yield " · ".join(filter(None, (hit["region"], str(hit["year"] or ""), hit["coverage"])))
+        yield ""
+        yield from ("- " + item for item in hit["places"])
+    yield ""
+    yield PLACE_SCOPE
+    yield ""
+    anchor = "tambov" if hits[0]["year"] else "po-selu"
+    yield f"[Продолжить поиск самостоятельно]({PICKER}{anchor}) · [Узнать цену сверки скана]({PICKER}sverka)"
 
 
 def find_records(book, *, number="", child="", father="", mother="", day=None,
@@ -219,6 +292,10 @@ def batch(path):
 def main():
     parser = argparse.ArgumentParser(description="Подбор открытых источников или записей о крещении")
     actions = parser.add_subparsers(dest="action", required=True)
+    places = actions.add_parser("places", help="Село, район или шифр дела ГАТО")
+    places.add_argument("query", help="Например, Дальняя Липовица или 1049-5-11")
+    places.add_argument("--year", type=int, help="Год метрической книги")
+    places.add_argument("--save", type=Path, help="Сохранить найденное в новом файле Markdown")
     sources = actions.add_parser("sources", help="Поиск по заголовкам ресурсов")
     sources.add_argument("term", help="Регион или название архива")
     sergi = actions.add_parser("sergi", help="Верхние Серги, крещения 1916 года")
@@ -231,6 +308,25 @@ def main():
     many.add_argument("table", type=Path)
     many.add_argument("--save", type=Path, help="Сохранить находки в новый файл Markdown")
     args = parser.parse_args()
+    if args.action == "places":
+        try:
+            hits = find_places(rows("places.tsv"), args.query, args.year)
+            if hits:
+                report = "\n".join(render_places(hits)) + "\n"
+                if args.save:
+                    if args.save.suffix.lower() != ".md":
+                        raise ValueError("Укажите имя нового файла Markdown с расширением .md.")
+                    with args.save.open("x", encoding="utf-8", newline="") as dst:
+                        dst.write(report)
+                else:
+                    print(report, end="")
+        except FileExistsError:
+            parser.error("Этот файл уже существует. Выберите новое имя.")
+        except OSError:
+            parser.error("Проверьте доступ к файлам.")
+        except ValueError as exc:
+            parser.error(str(exc))
+        return
     if args.action == "list":
         try:
             if args.save and args.save.suffix.lower() != ".md":
@@ -274,4 +370,6 @@ def main():
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
     main()

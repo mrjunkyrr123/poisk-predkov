@@ -1,4 +1,4 @@
-"""Read-only MCP stdio interface for the two bundled public indexes. Python 3.9+."""
+"""Read-only MCP stdio interface for the bundled public indexes. Python 3.9+."""
 from datetime import date
 import json
 from pathlib import Path
@@ -9,11 +9,12 @@ import sys
 find = runpy.run_path(str(Path(__file__).with_name("find.py")))
 book = find["rows"]("sergi.tsv")
 catalog = find["rows"]("sources.tsv")
+places = find["rows"]("places.tsv")
 current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.0.1"}
+info = {"name": "archive-clues", "version": "1.1.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -35,6 +36,11 @@ def tool(name, description, fields, required=()):
 
 
 tools = [
+    tool("archive_places", "Метрические книги Тамбовского уезда по селу или шифру ГАТО. "
+         "Разделы липецкой Книги Памяти по району, примеры Климентьево и Троекурово. Без ФИО.",
+         {"query": text("Целое название села, района, области или шифр, например 1049-5-11."),
+          "year": {"type": "integer", "minimum": 1000, "maximum": 2099,
+                   "description": "Только год метрической книги. Для Книги Памяти пропусти."}}, ("query",)),
     tool("archive_sources", "Найти ресурсы по названию или региону в локальном каталоге. Без сетевых запросов.",
          {"region": text("Регион или название учреждения, например Тверская область.")}, ("region",)),
     tool("sergi_baptisms", "Только Верхние Серги, Введенская церковь, книга 1916 года. "
@@ -54,7 +60,10 @@ def unpack(schema, args):
     data = {}
     for key, value in args.items():
         spec = schema["properties"][key]
-        if key == "offset":
+        if key == "year":
+            if type(value) is not int or not spec["minimum"] <= value <= spec["maximum"]:
+                raise ValueError("Год книги укажите целым числом из четырёх цифр.")
+        elif key == "offset":
             if type(value) is not int or not 0 <= value <= spec["maximum"]:
                 raise ValueError("Для продолжения передайте next_offset.")
         else:
@@ -85,7 +94,13 @@ def lookup(name, args):
         raise ValueError("Инструмент не найден.")
     data = unpack(schema, args)
     start = data.pop("offset", 0)
-    if name == "archive_sources":
+    if name == "archive_places":
+        hits = find["find_places"](places, **data)
+        note = find["PLACE_SCOPE"]
+        page = hits[start:start+size]
+        for item in page:
+            item["guide"] = find["PICKER"] + ("tambov" if item["year"] else "po-selu")
+    elif name == "archive_sources":
         if not find["words"](data["region"]):
             raise ValueError("Укажите регион или учреждение.")
         matches = find["find_sources"](catalog, data["region"])

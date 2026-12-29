@@ -36,7 +36,7 @@ def tool(name, description, fields, required=()):
 
 
 tools = [
-    tool("archive_places", "Метрические книги Тамбовского уезда по селу или шифру ГАТО. "
+    tool("archive_places", "Книги Тамбовского и Новоторжского уездов по месту или шифру ГАТО. Для Твери укажи область или уезд. "
          "Разделы липецкой Книги Памяти по району, примеры Климентьево и Троекурово. Без ФИО.",
          {"query": text("Целое название села, района, области или шифр, например 1049-5-11."),
           "year": {"type": "integer", "minimum": 1000, "maximum": 2099,
@@ -99,7 +99,7 @@ def lookup(name, args):
         note = find["PLACE_SCOPE"]
         page = hits[start:start+size]
         for item in page:
-            item["guide"] = find["PICKER"] + ("tambov" if item["year"] else "po-selu")
+            item["guide"] = find["PICKER"] + find["guide_for"](item)
     elif name == "archive_sources":
         if not find["words"](data["region"]):
             raise ValueError("Укажите регион или учреждение.")

@@ -66,12 +66,58 @@ class Search(unittest.TestCase):
         self.assertEqual([x['url'].split('/')[-1] for x in sources], ['419379599', '419381048'])
         self.assertTrue(all(x['guide'] == URL + 'tambov' for x in sources))
 
+    def test_tver(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        def places(query, **fields):
+            return lookup('archive_places', dict(query=query, **fields))
+        with (REF / 'places.tsv').open(encoding='utf-8') as src:
+            records = [r for r in csv.DictReader(src, delimiter='\t') if r['region']=='tver']
+        self.assertEqual(len(records), 68)
+        for row in records:
+            number = row['reference'].split()[-1]
+            hit = places(row['reference'])
+            self.assertEqual(hit, places('160-15-3-'+number))
+            self.assertEqual(hit['total'], 1)
+            item = hit['items'][0]
+            self.assertEqual(item['url'], 'https://archives.tverreg.ru/infres/-/archive/gato/160/15-3/'+number)
+            self.assertEqual(item['guide'], URL+'prihod')
+            self.assertEqual(item['parish_named'], number in ('3992','3993'))
+        for term in ('160-15-3848','160-15-3-38480','ГАТО 160 15-3 3848 Тамбовская область',
+                     'Тверская область 1049-5-11','Покровка Омская область','Сутоки Псковская область'):
+            self.assertEqual(places(term), {'items': [], 'total': 0})
+        for v in 'Искулиха Выставка Исачиха Глыбиха Дерново Высокуши Селищи Дубиха Курочкино Сутоки Покровка Шулгино Павлово'.split():
+            for y in range(1900,1918):
+                out=places('д. '+v+', Новоторжский уезд',year=y)['items']
+                self.assertTrue(out)
+                self.assertTrue(all(i['directory'].endswith('/436/') and v in i['coverage'] for i in out))
+                if y==1910:
+                    self.assertEqual([int(i['url'].split('/')[-1]) for i in out],list(range(3848,3853)))
+                named=y<=1906 or y in (1912,1913)
+                self.assertTrue(all(i['parish_named']==named for i in out))
+                if named:
+                    self.assertEqual(len(out),1)
+                    self.assertTrue(out[0]['url'].endswith('/3992' if y<=1906 else '/3993'))
+        self.assertEqual(places('с. Парфёново Тверская область',year=1893)['total'],1)
+        self.assertEqual(places('Покровка Тверская область',year=1893)['total'],0)
+        self.assertEqual(places('Новоторжский уезд',year=1914)['total'],5)
+        self.assertEqual(places('Новоторжский уезд')['total'],68)
+        self.assertEqual(places('Покровка Тверской обл.', year=1910)['total'],5)
+        self.assertEqual(places('Тверская область, Новоторжский уезд, д. Шулгино', year=1915)['total'],3)
+        self.assertEqual(places('Покровка Тверская область')['total'],2)
+        text=execute('find.py','places','Покровка, Тверская область','--year','1910')
+        self.assertEqual(text.count('https://archives.tverreg.ru/'),5)
+        self.assertIn('уточните',text.lower())
+        self.assertIn('lb0000935/436/',text)
+        self.assertIn(URL+'sverka',text)
+
     def test_places(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
         def places(query, **fields):
             return lookup('archive_places', dict(query=query, **fields))
         with (REF / 'places.tsv').open(encoding='utf-8') as src:
             records = list(csv.DictReader(src, delimiter='\t'))
+        self.assertEqual(len(records), 351)
+        records = [r for r in records if r['region'] != 'tver']
         self.assertEqual(len(records), 283)
         self.assertEqual(len({r['url'] for r in records}), 41)
         for row in records:

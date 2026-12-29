@@ -4,6 +4,12 @@
 
 **[Попробовать без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey)** · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
 
+## В каком ГАТО искать венчание?
+
+[Покровка, Тверская губерния](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#prihod). В книге за 1912–1913 годы церковь села Парфеново названа в описи. Для 1910 года нашлись пять дел по уезду. Уточните, в каком из них есть нужный приход. В архиве Тамбовской области та же аббревиатура ГАТО, но другая опись.
+
+В чате с подключённым инструментом попросите найти в `archive_places` деревню Покровка в Тверской области за 1910 год. Для 13 деревень справочник подтверждает приход только на 1915 год. Саму запись о браке нужно проверить по книге.
+
 ## Знаю село, но не знаю фамилию
 
 - [Найти метрические книги по селу и году](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#tambov). В Дальней Липовице за 1760 год у одной церкви два дела. Проверьте оба.
@@ -14,6 +20,8 @@
 ```sh
 python -I -S -B archive-clues/scripts/find.py places "Дальняя Липовица" --year 1760
 python -I -S -B archive-clues/scripts/find.py places 1049-5-11
+python -I -S -B archive-clues/scripts/find.py places "Покровка, Тверская область" --year 1910 --save plan.md
+python -I -S -B archive-clues/scripts/find.py places 160-15-3-3993
 python -I -S -B archive-clues/scripts/find.py places Климентьево
 ```
 

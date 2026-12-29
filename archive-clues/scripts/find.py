@@ -64,9 +64,57 @@ def find_sources(catalog, term):
 
 
 PLACE_SCOPE = ("Тамбовский уезд, ГАТО, ф. 1049, оп. 5, дела 1–20 за отдельные годы. "
+               "Тверская губерния, Новоторжский уезд, ГАТО, ф. 160, оп. 15-3. Уточните приход до заказа копий. "
                "Липецкая область, 19 разделов Книги Памяти и две страницы с примерами. "
                "Год относится к метрической книге. У разделов Книги Памяти такого фильтра нет. "
                "Сверьте уезд, приход и запись по оригиналу. Совпадение названия не доказывает родство.")
+
+
+TVER_VILLAGES = ("Искулиха", "Выставка", "Исачиха", "Глыбиха", "Дерново", "Высокуши",
+                 "Селищи", "Дубиха", "Курочкино", "Сутоки", "Покровка", "Шулгино", "Павлово")
+TVER_GUIDE = "https://docs.tverlib.ru/kraevedenie/lb0000935/436/"
+
+
+def guide_for(item):
+    if item["region"] == "Новоторжский уезд":
+        return "prihod"
+    return "tambov" if item["year"] else "po-selu"
+
+
+def tver_places(entries, value, year, code):
+    village = next((name for name in TVER_VILLAGES if key(name) == value), "")
+    parish = value == "парфеново"
+    county = not value or value == "новоторжский уезд"
+    if not (village or parish or county or code):
+        return []
+    if village and year is not None and not 1900 <= year <= 1917:
+        return []
+    found = []
+    for row in entries:
+        if row["region"] != "tver" or (code and value != " ".join(words(row["reference"]))):
+            continue
+        span = row["year"].split("–")
+        if year is not None and not int(span[0]) <= year <= int(span[-1]):
+            continue
+        named = row["place"] == "Парфеново"
+        if (village or parish) and year is None and not named:
+            continue
+        label = row["coverage"] + " Крайние даты дела — " + row["year"] + "."
+        if village:
+            parish_note = "По справочнику на 1915 год " + village + " относится к приходу села Парфеново. На год события проверьте приход отдельно."
+            label += " " + parish_note
+        if (village or parish) and year is None:
+            label += " Для поиска в общих томах уезда укажите год."
+        item = {"region": "Новоторжский уезд", "reference": row["reference"], "url": row["url"],
+                "coverage": label, "year": year if year is not None else (int(span[0]) if len(span)==1 else None),
+                "places": [row["place"]], "parish_named": named, "span": row["year"]}
+        if village:
+            item["directory"] = TVER_GUIDE
+            item["parish_note"] = parish_note
+        found.append(item)
+    if (village or parish) and any(item["parish_named"] for item in found):
+        return [item for item in found if item["parish_named"]]
+    return found
 
 
 def find_places(entries, query, year=None):
@@ -76,11 +124,12 @@ def find_places(entries, query, year=None):
     value = " ".join(words(query))
     if not value:
         raise ValueError("Укажите село, район или шифр дела.")
-    code = re.fullmatch(r"(?:гато )?(?:ф(?:онд)? ?)?1049 (?:оп(?:ись)? ?)?5 (?:д(?:ело)? ?)?([1-9]\d*)", value)
-    if code:
-        value = f"гато ф 1049 оп 5 д {code[1]}"
     region = ""
     for tag, labels in [
+        ("tver", ("новоторжский уезд тверской губернии", "тверская губерния новоторжский уезд",
+                  "новоторжский уезд тверская область", "тверская область новоторжский уезд",
+                  "новоторжский уезд", "новоторжского уезда", "тверская область", "тверской области",
+                  "тверская обл", "тверской обл", "тверская губерния", "тверской губернии")),
         ("tambov", ("тамбовская губерния", "тамбовской губернии", "тамбовская область",
                     "тамбовской области", "тамбовский уезд", "тамбовского уезда")),
         ("lipetsk", ("липецкая область", "липецкой области"))]:
@@ -91,9 +140,19 @@ def find_places(entries, query, year=None):
                 break
         if region:
             break
+    code = re.fullmatch(r"(?:гато )?(?:ф(?:онд)? ?)?1049 (?:оп(?:ись)? ?)?5 (?:д(?:ело)? ?)?([1-9]\d*)", value)
+    if code:
+        value = f"гато ф 1049 оп 5 д {code[1]}"
+    tver_code = re.fullmatch(r"(?:гато )?(?:ф(?:онд)? ?)?160 (?:оп(?:ись)? ?)?15 3 (?:д(?:ело)? ?)?([1-9]\d*)", value)
+    if tver_code:
+        value = f"гато ф 160 оп 15 3 д {tver_code[1]}"
     value = re.sub(r"^(?:с|село|д|деревня|город|г) ", "", value)
+    if region == "tver" or tver_code:
+        return tver_places(entries, value, year, tver_code) if region in ("", "tver") and not code else []
     hits = {}
     for row in entries:
+        if row["region"] == "tver":
+            continue
         if region and row["region"] != region:
             continue
         if year is not None and row["year"] != str(year):
@@ -117,17 +176,35 @@ def render_places(hits):
     if not hits:
         return
     yield "# Где искать запись"
-    for hit in hits:
+    if guide_for(hits[0]) == "prihod":
         yield ""
-        yield f"## [{hit['reference']}]({hit['url']})"
+        yield "Государственный архив Тверской области · Новоторжский уезд"
+        if hits[0].get("directory"):
+            yield ""
+            yield hits[0]["parish_note"]
+            yield f"[Справочник Тверской епархии на 1915 год, с. 429, п. 10]({TVER_GUIDE})"
         yield ""
-        yield " · ".join(filter(None, (hit["region"], str(hit["year"] or ""), hit["coverage"])))
+        for hit in hits:
+            scope = "Тихвинская церковь села Парфеново" if hit["parish_named"] else "по уезду"
+            yield f"- [{hit['reference']}]({hit['url']}) · {hit['span']} · {scope}"
         yield ""
-        yield from ("- " + item for item in hit["places"])
+        if hits[0]["year"] is None and all(hit["parish_named"] for hit in hits) and len(hits)>1:
+            yield "Чтобы проверить общие тома уезда, добавьте год события."
+        if any(not hit["parish_named"] for hit in hits):
+            yield "До заказа копий уточните в архиве, в каком томе и на каких листах указан ваш приход."
+        yield "Сверьте год, раздел и саму запись. В читальном зале просмотр бесплатный, на сайте архива платный."
+    else:
+        for hit in hits:
+            yield ""
+            yield f"## [{hit['reference']}]({hit['url']})"
+            yield ""
+            yield " · ".join(filter(None, (hit["region"], str(hit["year"] or ""), hit["coverage"])))
+            yield ""
+            yield from ("- " + item for item in hit["places"])
+        yield ""
+        yield PLACE_SCOPE
     yield ""
-    yield PLACE_SCOPE
-    yield ""
-    anchor = "tambov" if hits[0]["year"] else "po-selu"
+    anchor = guide_for(hits[0])
     yield f"[Продолжить поиск самостоятельно]({PICKER}{anchor}) · [Узнать цену сверки скана]({PICKER}sverka)"
 
 

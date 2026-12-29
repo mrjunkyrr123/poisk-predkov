@@ -27,6 +27,7 @@ el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=bran
 let ticket=0;
 function reset(){
  ++ticket;
+ el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
  el('start').onchange=el('end').onchange=el('save-line').onclick=null;
@@ -145,13 +146,35 @@ function showBranch(index,people,names){
  };
  start.onchange();el('line').hidden=false;
 }
+const mediaDemo=example.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/snapshot.jpg\n1 OBJE\n2 FILE media/portrait.jpg\n1 OBJE @M1@');
+function showMedia(rows,demo){
+ if(!rows.length)return;
+ el('media').hidden=false;
+ el('media-demo').hidden=!demo;
+ const summary={web:'В интернете',path:'Пути к файлам',review:'Нужно уточнить'};
+ for(const [kind,title] of Object.entries(summary)){
+   const list=rows.filter(r=>r.kind===kind);
+   if(!list.length)continue;
+   const line=list.slice(0,4).map(r=>r.line).join(', ')+(list.length>4?'…':'');
+   const card=append('media-list','div','');
+   const head=document.createElement('b');
+   head.textContent=title+' · '+list.length;
+   const source=document.createElement('small');
+   source.textContent=(list.length===1?'Строка ':'Строки ')+line;
+   const body=document.createElement('p');
+   body.textContent=Transfer.mediaLabels[kind].replace(/^(Ссылка в интернете|Путь к файлу)\. /,'');
+   card.append(head,source,body);
+ }
+ el('media-save').onclick=()=>download('Вложения перед переносом.md',Transfer.mediaMarkdown(rows),'text/markdown;charset=utf-8');
+}
 async function run(file,pair=false,branch=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:example;
+   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:
+     mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage}=await Transfer.convert(text,Lineage.index);
+   const {changes,warnings,counts,lineage,attachments}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
@@ -160,8 +183,9 @@ async function run(file,pair=false,branch=false){
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
+   showMedia(attachments,!file);
    showBranch(lineage,people,names);
-   el('loss').textContent='В файле отмечено ссылок на файлы — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
+   el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
    if(warnings.length>12)append('warnings','p','Ещё замечаний — '+(warnings.length-12)+'.');
    el('export').hidden=el('personal').hidden=!file;
@@ -188,9 +212,12 @@ async function run(file,pair=false,branch=false){
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
+el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
+el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+if(location.hash==='#media')run(null);
 if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);
 el('clear').onclick=()=>{reset();el('file').focus()};

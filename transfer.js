@@ -58,7 +58,7 @@ const Transfer=(()=>{
      }
      for(const key of r.adoptions.keys())if(!ids.get(key)?.children?.has(r.id))r.special=true;
    }
-   return {people,families,ids,stats};
+   return {people,families,ids,stats,roots};
  }
  function date(s){
    const match=/^(\d{1,2}) ([A-Z]{3}) (\d{4})$/.exec(s);
@@ -66,9 +66,52 @@ const Transfer=(()=>{
    const mo='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').indexOf(match[2])+1;
    return mo?[match[1].padStart(2,'0'),String(mo).padStart(2,'0'),match[3]].join('.'):s;
  }
+ // Keep only line numbers and fixed labels. Never follow URLs or read files.
+ function mediaChecklist(roots,ids,offset){
+   const rows=[];
+   function add(item,kind){rows.push({line:item.line+offset,kind})}
+   function file(item){
+     const path=item.value;
+     if(!path||item.kids.some(n=>n.tag==='CONT'||n.tag==='CONC'))add(item,'review');
+     else if(/^https?:\/\/[^\s/]/i.test(path))add(item,'web');
+     else if(/^(?:[a-z]:[\\/]|file:)/i.test(path)||!/^([a-z][a-z0-9+.-]*:|[\\/]{2}|@)/i.test(path))add(item,'path');
+     else add(item,'review');
+   }
+   function walk(node){
+     if(node.tag==='OBJE'){
+       const files=many(node,'FILE');
+       if(node.value){
+         const ref=ids.get(node.value);
+         if(ref?.tag!=='OBJE'||ref.value||files.length)add(node,'review');
+       }else if(!files.length)add(node,'review');
+       for(const entry of files){
+         file(entry);
+         for(const translated of many(entry,'TRAN'))file(translated);
+       }
+     }
+     for(const child of node.kids)walk(child);
+   }
+   for(const root of roots)if(root.tag!=='HEAD')walk(root);
+   return rows.sort((a,b)=>a.line-b.line);
+ }
+ const mediaLabels={
+   web:'Ссылка в интернете. Сохраните оригинал из знакомого сервиса, пока есть доступ.',
+   path:'Путь к файлу. Сверьте его с папкой снимков или содержимым архива.',
+   review:'Проверьте описание вложения в исходном дереве. Путь может отсутствовать или иметь другой формат.'
+ };
+ function mediaMarkdown(rows){
+   if(!rows.length)return '';
+   return ['# Вложения перед переносом дерева','',
+     'Откройте копию GEDCOM в текстовом редакторе с нумерацией строк. Отметьте сохранённые вложения. Один файл может встречаться несколько раз.',
+     'Список не подтверждает наличие снимков. Адреса и имена файлов исключены.','',
+     ...rows.map(({line,kind})=>'- [ ] Строка '+line+' · '+mediaLabels[kind]),''].join('\n');
+ }
  async function convert(text,inspect){
-   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
-   const {people,families,ids,stats}=parse(text);
+   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+   const offset=(text.slice(0,text.length-text.trimStart().length).match(/\n/g)||[]).length;
+   text=text.trim();
+   const {people,families,ids,stats,roots}=parse(text);
+   const attachments=mediaChecklist(roots,ids,offset);
    const childFamilies=new Map();
    for(const f of families)for(const c of many(f,'CHIL')){
      if(!childFamilies.has(c.value))childFamilies.set(c.value,new Set());
@@ -137,12 +180,12 @@ const Transfer=(()=>{
      marks.set(id,1);for(const parent of parents.get(id)||[])visit(parent);marks.set(id,2);
    }
    for(const id of byId.values())visit(id);
-   const counts={families:families.length,media:stats.get('FILE')||0,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   const result={changes,warnings:[...warnings],counts};
+   const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
+   const result={changes,warnings:[...warnings],counts,attachments};
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies});
    return result;
  }
- return {decode,convert,MAX};
+ return {decode,convert,MAX,mediaLabels,mediaMarkdown};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 

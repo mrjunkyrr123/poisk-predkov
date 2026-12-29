@@ -15,6 +15,23 @@ const t=require('./transfer.js'),l=require('./sources.js'),s=t.decode(fs.readFil
  assert(g.plans[0].sources[0].url.endsWith('/1344143/'));
  const md=l.markdown(g,false);
  assert(!/Приватная заметка|Личный город|Примеров/.test(md));
+ {
+   const sample=['0 HEAD','1 SOUR SYNTHETIC','1 FILE Private.ged','1 CHAR UTF-8','0 @I1@ INDI',
+    '1 NAME Секрет /Тест/','1 OBJE @P@','1 OBJE @missing@','0 @I2@ INDI','1 OBJE @P@',
+    '0 @P@ OBJE','1 FILE https://example.invalid/Private.png?key=42','2 TRAN media/test.png',
+    '1 FILE file:///sample/Private.pdf','1 FILE','1 FILE javascript:alert(77)','1 FILE portrait.png',
+    '2 CONC secret','0 TRLR'].join('\r\n');
+   const {counts,attachments,changes}=await t.convert('\r\n\r\n'+sample);
+   assert.deepEqual(attachments.map(r=>[r.line,r.kind]),[[10,'review'],[14,'web'],[15,'path'],[16,'path'],[17,'review'],[18,'review'],[19,'review']]);
+   assert.equal(counts.media,3);
+   const report=t.mediaMarkdown(attachments);
+   assert(!/Private|example|https|test\.png|Секрет|Тест|file:|alert|secret|key=42|@P@/i.test(report));
+   assert.equal(report.split('- [ ]').length-1,7);
+   assert.deepEqual(changes,(await t.convert(sample)).changes);
+   const lone=await t.convert('0 HEAD\n1 FILE only.ged\n0 @I1@ INDI\n1 NAME A /B/\n0 TRLR');
+   assert.equal(lone.counts.media,0);assert.equal(t.mediaMarkdown(lone.attachments),'');
+   console.log('PASS attachment checklist, shared record, header, line numbers and redaction');
+ }
  const withMedia=s.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/photo.jpg?private=42');
  const result=await t.convert(withMedia);assert.equal(result.counts.media,1);assert(!JSON.stringify(result).includes('photo.jpg'));
  for(const [ped,n,w] of [['adopted',2,0],['birth',0,0],['foster',0,1],['sealing',0,1]]){

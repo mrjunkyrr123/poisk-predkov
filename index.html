@@ -2,11 +2,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<title>Переезд из Familio и поиск предков по GEDCOM · Моя родословная</title>
+<title>Переезд из Familio и Famiry по GEDCOM · Моя родословная</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <header><div><b>Моя родословная</b><span>Без регистрации</span></div></header>
 <main><small>ПЕРЕНОС ДЕРЕВА &nbsp; / &nbsp; GEDCOM</small>
-<h1>Из Familio <em>в семейный архив</em></h1>
+<h1>Из Familio и Famiry <em>в семейный архив</em></h1>
 <p>Посмотрите, какие карточки и связи можно перенести. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
@@ -15,9 +15,19 @@
 <p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
 <button id="branch">Проверить четыре поколения</button>
 <details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. Если скачан ZIP, распакуйте его и выберите .ged. Сохраните исходник отдельно.</p></details>
+<details><summary>Как скачать дерево из Famiry?</summary><p>На доске дерева откройте «Загрузить» → «Данные» → «Экспорт GEDCOM». Для выгрузки нужен расширенный тариф Famiry. <a href="https://famiry.ru/blog/p/346-backup" target="_blank" rel="noopener noreferrer">Инструкция Famiry ↗</a></p><p>Выберите полученный .ged. Если у вас только PDF или картинка, попробуйте учебный пример. Для проверки файла платить здесь не нужно.</p></details>
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
-<div id="counts"></div><section id="matches" hidden></section>
+<div id="counts"></div>
+<section id="media" hidden>
+<h2>Что сохранить отдельно</h2>
+<p>Фото и документы в карточки не копируются. Найдите эти строки в файле .ged.</p>
+<div id="media-list"></div>
+<div id="media-demo" hidden><p>Учебный пример. В нём специально пропущено одно вложение.</p><div class="row"><button id="media-own" class="primary">Выбрать свой файл .ged</button><button id="media-source">Скачать пример .ged</button></div></div>
+<button id="media-save">Список без имён и адресов · MD</button>
+<p class="muted">Считаем записи о вложениях. Один снимок может встречаться несколько раз. Ссылки не открываем.</p>
+</section>
+<section id="matches" hidden></section>
 <section id="line" hidden>
 <h2>Связи между поколениями</h2>
 <div class="cards">

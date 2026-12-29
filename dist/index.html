@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S0qClRP8hRw+qObIzfrmelF5Ly7FAkg8jg8ixKaCg1Y='; style-src 'sha256-I5y1rLZKaERatTdK54zCJiQvsVkGszgb7MD+BDrUrrY='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nKvUnw3d29WJShFvaCodiAwf+luZ/e/gjB+pA6x81qU='; style-src 'sha256-sxPoTO/Mx2GS37Psu63TN4t53NKlROLDcSglLQ+cZII='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<title>Переезд из Familio и поиск предков по GEDCOM · Моя родословная</title>
+<title>Переезд из Familio и Famiry по GEDCOM · Моя родословная</title>
 <style>*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px}
 .cards article{padding:18px;border:1px solid #d5c9ad;border-radius:12px;background:#fffcf4}
@@ -20,10 +20,15 @@ main{padding:42px 0}h1,h2{color:#143f33;font:clamp(34px,6vw,57px)/1.07 Georgia,s
 label,button{display:inline-block;background:transparent;color:#184d3e;border:1px solid #7d9084;border-radius:8px;font:600 16px/1.34 system-ui,sans-serif;text-align:center;padding:13px 20px;cursor:pointer}
 input{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+label,button:focus-visible{outline:3px solid #bc8545;outline-offset:3px}
 label,.primary{background:#124a39;color:white}label:hover,.primary:hover{background:#23644d}button:not(.primary):hover{background:#eee9dd}
-#error:empty{display:none}#error,#warnings{color:#923e1b}section{border-top:1px solid #cfc3a9;margin-top:22px;padding:16px 0}li{margin:10px 0}ol{padding-left:22px}#counts{font-weight:600;margin:18px 0}#preview{max-height:350px;overflow:auto}#preview p{padding:10px 0;margin:0;border-bottom:1px solid #d5c9ad}.muted,footer{color:#59665f}footer{margin-top:24px}#status{outline:none;scroll-margin:20px}[hidden]{display:none!important}@media(max-width:520px){label,button{width:100%}header span{display:none}main{padding:25px 0}}</style></head><body>
+#error:empty{display:none}#error,#warnings{color:#923e1b}section{border-top:1px solid #cfc3a9;margin-top:22px;padding:16px 0}li{margin:10px 0}ol{padding-left:22px}#counts{font-weight:600;margin:18px 0}#preview{max-height:350px;overflow:auto}#preview p{padding:10px 0;margin:0;border-bottom:1px solid #d5c9ad}.muted,footer{color:#59665f}footer{margin-top:24px}#status{outline:none;scroll-margin:20px}[hidden]{display:none!important}@media(max-width:520px){label,button{width:100%}header span{display:none}main{padding:25px 0}}
+#media-list>div{background:#fffcf4;border-left:3px solid #ac7234;margin:10px 0;padding:12px 16px}
+#media-list b,#media-list small{display:block;color:#164638}
+#media-list small{color:#785321;font-weight:600;margin:2px 0}
+#media-list p{margin:4px 0;font-size:16px}
+#media-save{margin-top:12px}</style></head><body>
 <header><div><b>Моя родословная</b><span>Без регистрации</span></div></header>
 <main><small>ПЕРЕНОС ДЕРЕВА &nbsp; / &nbsp; GEDCOM</small>
-<h1>Из Familio <em>в семейный архив</em></h1>
+<h1>Из Familio и Famiry <em>в семейный архив</em></h1>
 <p>Посмотрите, какие карточки и связи можно перенести. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
@@ -32,9 +37,19 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
 <button id="branch">Проверить четыре поколения</button>
 <details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. Если скачан ZIP, распакуйте его и выберите .ged. Сохраните исходник отдельно.</p></details>
+<details><summary>Как скачать дерево из Famiry?</summary><p>На доске дерева откройте «Загрузить» → «Данные» → «Экспорт GEDCOM». Для выгрузки нужен расширенный тариф Famiry. <a href="https://famiry.ru/blog/p/346-backup" target="_blank" rel="noopener noreferrer">Инструкция Famiry ↗</a></p><p>Выберите полученный .ged. Если у вас только PDF или картинка, попробуйте учебный пример. Для проверки файла платить здесь не нужно.</p></details>
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
-<div id="counts"></div><section id="matches" hidden></section>
+<div id="counts"></div>
+<section id="media" hidden>
+<h2>Что сохранить отдельно</h2>
+<p>Фото и документы в карточки не копируются. Найдите эти строки в файле .ged.</p>
+<div id="media-list"></div>
+<div id="media-demo" hidden><p>Учебный пример. В нём специально пропущено одно вложение.</p><div class="row"><button id="media-own" class="primary">Выбрать свой файл .ged</button><button id="media-source">Скачать пример .ged</button></div></div>
+<button id="media-save">Список без имён и адресов · MD</button>
+<p class="muted">Считаем записи о вложениях. Один снимок может встречаться несколько раз. Ссылки не открываем.</p>
+</section>
+<section id="matches" hidden></section>
 <section id="line" hidden>
 <h2>Связи между поколениями</h2>
 <div class="cards">
@@ -1300,7 +1315,7 @@ const Transfer=(()=>{
      }
      for(const key of r.adoptions.keys())if(!ids.get(key)?.children?.has(r.id))r.special=true;
    }
-   return {people,families,ids,stats};
+   return {people,families,ids,stats,roots};
  }
  function date(s){
    const match=/^(\d{1,2}) ([A-Z]{3}) (\d{4})$/.exec(s);
@@ -1308,9 +1323,52 @@ const Transfer=(()=>{
    const mo='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').indexOf(match[2])+1;
    return mo?[match[1].padStart(2,'0'),String(mo).padStart(2,'0'),match[3]].join('.'):s;
  }
+ // Keep only line numbers and fixed labels. Never follow URLs or read files.
+ function mediaChecklist(roots,ids,offset){
+   const rows=[];
+   function add(item,kind){rows.push({line:item.line+offset,kind})}
+   function file(item){
+     const path=item.value;
+     if(!path||item.kids.some(n=>n.tag==='CONT'||n.tag==='CONC'))add(item,'review');
+     else if(/^https?:\/\/[^\s/]/i.test(path))add(item,'web');
+     else if(/^(?:[a-z]:[\\/]|file:)/i.test(path)||!/^([a-z][a-z0-9+.-]*:|[\\/]{2}|@)/i.test(path))add(item,'path');
+     else add(item,'review');
+   }
+   function walk(node){
+     if(node.tag==='OBJE'){
+       const files=many(node,'FILE');
+       if(node.value){
+         const ref=ids.get(node.value);
+         if(ref?.tag!=='OBJE'||ref.value||files.length)add(node,'review');
+       }else if(!files.length)add(node,'review');
+       for(const entry of files){
+         file(entry);
+         for(const translated of many(entry,'TRAN'))file(translated);
+       }
+     }
+     for(const child of node.kids)walk(child);
+   }
+   for(const root of roots)if(root.tag!=='HEAD')walk(root);
+   return rows.sort((a,b)=>a.line-b.line);
+ }
+ const mediaLabels={
+   web:'Ссылка в интернете. Сохраните оригинал из знакомого сервиса, пока есть доступ.',
+   path:'Путь к файлу. Сверьте его с папкой снимков или содержимым архива.',
+   review:'Проверьте описание вложения в исходном дереве. Путь может отсутствовать или иметь другой формат.'
+ };
+ function mediaMarkdown(rows){
+   if(!rows.length)return '';
+   return ['# Вложения перед переносом дерева','',
+     'Откройте копию GEDCOM в текстовом редакторе с нумерацией строк. Отметьте сохранённые вложения. Один файл может встречаться несколько раз.',
+     'Список не подтверждает наличие снимков. Адреса и имена файлов исключены.','',
+     ...rows.map(({line,kind})=>'- [ ] Строка '+line+' · '+mediaLabels[kind]),''].join('\n');
+ }
  async function convert(text,inspect){
-   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
-   const {people,families,ids,stats}=parse(text);
+   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+   const offset=(text.slice(0,text.length-text.trimStart().length).match(/\n/g)||[]).length;
+   text=text.trim();
+   const {people,families,ids,stats,roots}=parse(text);
+   const attachments=mediaChecklist(roots,ids,offset);
    const childFamilies=new Map();
    for(const f of families)for(const c of many(f,'CHIL')){
      if(!childFamilies.has(c.value))childFamilies.set(c.value,new Set());
@@ -1379,12 +1437,12 @@ const Transfer=(()=>{
      marks.set(id,1);for(const parent of parents.get(id)||[])visit(parent);marks.set(id,2);
    }
    for(const id of byId.values())visit(id);
-   const counts={families:families.length,media:stats.get('FILE')||0,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   const result={changes,warnings:[...warnings],counts};
+   const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
+   const result={changes,warnings:[...warnings],counts,attachments};
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies});
    return result;
  }
- return {decode,convert,MAX};
+ return {decode,convert,MAX,mediaLabels,mediaMarkdown};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 ;
@@ -1500,6 +1558,7 @@ el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=bran
 let ticket=0;
 function reset(){
  ++ticket;
+ el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
  el('start').onchange=el('end').onchange=el('save-line').onclick=null;
@@ -1618,13 +1677,35 @@ function showBranch(index,people,names){
  };
  start.onchange();el('line').hidden=false;
 }
+const mediaDemo=example.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/snapshot.jpg\n1 OBJE\n2 FILE media/portrait.jpg\n1 OBJE @M1@');
+function showMedia(rows,demo){
+ if(!rows.length)return;
+ el('media').hidden=false;
+ el('media-demo').hidden=!demo;
+ const summary={web:'В интернете',path:'Пути к файлам',review:'Нужно уточнить'};
+ for(const [kind,title] of Object.entries(summary)){
+   const list=rows.filter(r=>r.kind===kind);
+   if(!list.length)continue;
+   const line=list.slice(0,4).map(r=>r.line).join(', ')+(list.length>4?'…':'');
+   const card=append('media-list','div','');
+   const head=document.createElement('b');
+   head.textContent=title+' · '+list.length;
+   const source=document.createElement('small');
+   source.textContent=(list.length===1?'Строка ':'Строки ')+line;
+   const body=document.createElement('p');
+   body.textContent=Transfer.mediaLabels[kind].replace(/^(Ссылка в интернете|Путь к файлу)\. /,'');
+   card.append(head,source,body);
+ }
+ el('media-save').onclick=()=>download('Вложения перед переносом.md',Transfer.mediaMarkdown(rows),'text/markdown;charset=utf-8');
+}
 async function run(file,pair=false,branch=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:example;
+   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:
+     mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage}=await Transfer.convert(text,Lineage.index);
+   const {changes,warnings,counts,lineage,attachments}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
@@ -1633,8 +1714,9 @@ async function run(file,pair=false,branch=false){
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
+   showMedia(attachments,!file);
    showBranch(lineage,people,names);
-   el('loss').textContent='В файле отмечено ссылок на файлы — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
+   el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
    if(warnings.length>12)append('warnings','p','Ещё замечаний — '+(warnings.length-12)+'.');
    el('export').hidden=el('personal').hidden=!file;
@@ -1661,9 +1743,12 @@ async function run(file,pair=false,branch=false){
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
+el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
+el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+if(location.hash==='#media')run(null);
 if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);
 el('clear').onclick=()=>{reset();el('file').focus()};

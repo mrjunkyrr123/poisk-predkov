@@ -1,11 +1,29 @@
 'use strict';
 const el=id=>document.getElementById(id);
-// Preserve a single public referral tag. Never propagate free-form URL values.
-const repoLink=new URLSearchParams(location.search).get('from')==='github';
-const tagged=s=>repoLink?s.replaceAll('https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#','https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#'):s;
+// Only fixed public channels. No requests, persistent tracking, URLs or names.
+const sourceChannel=(()=>{
+ const tag=new URLSearchParams(location.search).get('from');
+ if(['github','home','vk','google','yandex','web','ai'].includes(tag))return tag;
+ if(tag||location.origin!=='https://moya-rodoslovnaya.ru'||!document.referrer)return 'move';
+ try{
+   const url=new URL(document.referrer);
+   if(!['http:','https:'].includes(url.protocol))return 'move';
+   const host=url.hostname.replace(/^www\./,'');
+   const groups={
+     github:['github.com'],
+     ai:['chatgpt.com','chat.openai.com','perplexity.ai','claude.ai','gemini.google.com'],
+     vk:['vk.com','vk.ru','m.vk.com','m.vk.ru','away.vk.com','vkvideo.ru'],
+     yandex:['yandex.ru','ya.ru','yandex.com','yandex.kz','yandex.by'],
+     google:['google.ru','google.com','google.kz','google.by','google.de','google.co.uk'],
+     web:['bing.com','duckduckgo.com','search.yahoo.com','search.mail.ru','nova.rambler.ru']
+   };
+   return Object.keys(groups).find(k=>groups[k].includes(host))||'move';
+ }catch{return 'move'}
+})();
+const tagged=s=>s.replaceAll('https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#','https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+sourceChannel+'#');
 const offerLink=document.querySelector('.offer a');
 offerLink.href=tagged(offerLink.href);
-el('line-price').href=tagged(el('line-price').href);
+el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=branch#sverka');
 let ticket=0;
 function reset(){
  ++ticket;
@@ -141,6 +159,7 @@ async function run(file,pair=false,branch=false){
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
+   el('own-line').hidden=!!file;
    showBranch(lineage,people,names);
    el('loss').textContent='В файле отмечено ссылок на файлы — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
@@ -170,6 +189,7 @@ async function run(file,pair=false,branch=false){
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('alexey').onclick=()=>run(null,true);
+el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
 if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);

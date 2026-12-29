@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 // Only fixed public channels. No requests, persistent tracking, URLs or names.
 const sourceChannel=(()=>{
  const tag=new URLSearchParams(location.search).get('from');
- if(['github','home','vk','google','yandex','web','ai'].includes(tag))return tag;
+ if(['github','home','vk','vk_alex','google','yandex','web','ai'].includes(tag))return tag;
  if(tag||location.origin!=='https://moya-rodoslovnaya.ru'||!document.referrer)return 'move';
  try{
    const url=new URL(document.referrer);

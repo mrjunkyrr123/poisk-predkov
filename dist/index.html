@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nKvUnw3d29WJShFvaCodiAwf+luZ/e/gjB+pA6x81qU='; style-src 'sha256-sxPoTO/Mx2GS37Psu63TN4t53NKlROLDcSglLQ+cZII='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IFpaSv2kM5uQ+938O7S3Yg6kq9I01fPtOp8caZ8o7QE='; style-src 'sha256-sxPoTO/Mx2GS37Psu63TN4t53NKlROLDcSglLQ+cZII='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Переезд из Familio и Famiry по GEDCOM · Моя родословная</title>
 <style>*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
@@ -1534,7 +1534,7 @@ const el=id=>document.getElementById(id);
 // Only fixed public channels. No requests, persistent tracking, URLs or names.
 const sourceChannel=(()=>{
  const tag=new URLSearchParams(location.search).get('from');
- if(['github','home','vk','google','yandex','web','ai'].includes(tag))return tag;
+ if(['github','home','vk','vk_alex','google','yandex','web','ai'].includes(tag))return tag;
  if(tag||location.origin!=='https://moya-rodoslovnaya.ru'||!document.referrer)return 'move';
  try{
    const url=new URL(document.referrer);

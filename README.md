@@ -6,7 +6,7 @@
 
 ## Поиск предков в Codex и Claude Code
 
-[Подключить навык одной командой](MCP.md#install) · [Попробовать без установки](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#po-imeni)
+[Подключить навык одной командой](MCP.md#install) · [Сравнить двух Алексеев без установки](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#dva-alekseya)
 
 Верхние Серги, 19 февраля 1916 года. В указателе два Алексея с одной датой рождения по новому стилю. Как найти нужного?
 
@@ -14,6 +14,20 @@
 2. Уточните, что отца зовут Николай, мать — Анна. Останется [М16](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m16). Сверьте имена в графе родителей с оригиналом.
 
 **Russian genealogy skill for Codex and Claude Code.** Search parish registers in Russia by place and year, compare baptism entries with the original scans, or check a GEDCOM file in your browser. [Installation and sample search](MCP.md#install). The index uses Russian names and Cyrillic spelling.
+
+## Почему одно совпадение может вести к чужой семье
+
+В семейной выписке «Василий, отец Андрей, 14 апреля 1916 года». Если считать эту дату днём рождения по новому стилю, подходит только [М42](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m42). Но на [том же развороте](https://metriki.gaso-ural.ru/show/images/1344040/) есть ещё один Василий, сын Андрея. Его в этот день крестили. Если мать звали Матрона, проверьте [М41](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m41).
+
+Мы подставили даты крещения вместо дат рождения в 354 запросах к указателю этой книги. В 18 случаях поиск по имени ребёнка и дате выдал единственную чужую запись. [Как повторить расчёт и проверить все пары](date-audit.md). Это испытание на заданной ошибке в дате. Оно не оценивает качество чтения рукописи.
+
+Сравните оба события по двум календарям. Команда из корня репозитория работает без сети с Python 3.9 или новее. Она оставит видимыми и записи, в которых имена родителей отличаются или пропущены.
+
+~~~sh
+python -I -S -B check-dates.py --child Василий --father Андрей --mother Матрона --date 1916-04-14
+~~~
+
+Для сохранения добавьте `--save dates.md`. Файл создаётся при наличии совпадений. [Как задать тот же вопрос в чате](MCP.md#dates).
 
 ## В каком ГАТО искать венчание?
 

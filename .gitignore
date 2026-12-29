@@ -36,3 +36,5 @@
 !/archive-clues/references/sources.md
 !/archive-clues/references/LICENSE-catalog.txt
 !/test-mcp.py
+!/check-dates.py
+!/date-audit.md

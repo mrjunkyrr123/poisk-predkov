@@ -181,6 +181,50 @@ class Search(unittest.TestCase):
                 self.assertEqual(date.fromisoformat(item[event]['new']),
                                  date.fromisoformat(row[event]) + timedelta(days=13))
 
+    def test_date_comparison(self):
+        def run(*args, expected=0):
+            p = subprocess.run([sys.executable, '-I', '-S', '-B', str(ROOT / 'check-dates.py'), *args],
+                               encoding='utf-8', capture_output=True, timeout=30)
+            self.assertIsNotNone(p.stderr)
+            self.assertEqual(p.returncode, expected, p.stderr)
+            if expected:
+                self.assertIn("error:", p.stderr)
+            return p.stdout
+
+        query = ('--child', 'Василий', '--date', '1916-04-14', '--father', 'Андрей', '--mother', 'Матрона')
+        result = run(*query)
+        self.assertIn('Рождение — 31.03.1916 ст. ст. / 13.04.1916 н. ст.', result)
+        self.assertIn('[М41](' + URL + 'zapis-m41)', result)
+        self.assertIn('[М42](' + URL + 'zapis-m42)', result)
+        self.assertIn('крещение по новому стилю', result)
+        self.assertIn('рождение по новому стилю', result)
+        self.assertEqual(result.count('1344040/'), 2)
+        self.assertIn('проверьте расхождение', result)
+        self.assertIn('есть пропуск', run('--child', 'Анатолий', '--date', '1916-02-27', '--father', 'Андрей'))
+        self.assertIn('или крещение', run('--child', 'Анатолий', '--date', '1916-02-27'))
+        self.assertIn('1915', run('--child', 'Мария', '--date', '1916-01-12'))
+        run('--date', '1916-02-31', '--child', 'Мария', expected=2)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'разбор.md'
+            self.assertEqual(run('--child', 'Неттакогоимени', '--date', DAY, '--save', str(out)), '')
+            self.assertFalse(out.exists())
+            run(*query, '--save', str(out))
+            run('--audit', '--save', str(out), expected=2)
+            self.assertEqual(out.read_text('utf-8'), result)
+        report = run('--audit')
+        self.assertEqual(report, (ROOT / 'date-audit.md').read_text('utf-8'))
+        self.assertIn('| 354 | 102 | 17 | 18 | 1 | 216 |', report)
+        self.assertIn('| 348 | 117 | 1 | 4 | 0 | 226 |', report)
+
+    def test_date_ambiguity_in_chat(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        def ids(**fields):
+            q = dict(child='Василий', day='1916-04-14', father='Андрей', **fields)
+            return [x['number'] for x in lookup('sergi_baptisms', q)['items']]
+        self.assertEqual(ids(event='birth', style='new'), ['М42'])
+        self.assertEqual(ids(), ['М41', 'М42'])
+        self.assertEqual(ids(mother='Матрона'), ['М41'])
+
     def test_report(self):
         report = execute('find.py', 'list', str(REF / 'primer.csv'))
         self.assertEqual(report.strip(), (ROOT / 'sergi-list.md').read_text('utf-8').strip())

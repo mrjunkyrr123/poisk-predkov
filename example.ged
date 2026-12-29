@@ -1,0 +1,49 @@
+0 HEAD
+1 SOUR TEST_FAMILY
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Варвара /Тестова/
+1 BIRT
+2 DATE 13 JAN 1917
+2 PLAC Верхние Серги, Свердловская область
+1 DEAT Y
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Спиридон /Тестов/
+1 BIRT
+2 DATE ABT 1888
+2 PLAC Покровка, Самарская область
+1 DEAT Y
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Ксения /Учебная/
+1 BIRT
+2 DATE 15 APR 1890
+2 PLAC Покровка
+1 DEAT Y
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Приватный /Примеров/
+1 BIRT
+2 DATE 20 MAY 2010
+2 PLAC Личный город
+1 NOTE Приватная заметка
+0 @I5@ INDI
+1 NAME Татьяна /Тестова/
+1 BIRT
+2 DATE 1910
+2 PLAC Покровка, Новоторжский уезд, Тверская губерния
+1 DEAT Y
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+1 CHIL @I5@
+1 MARR
+2 DATE 1909
+2 PLAC Покровка, Новоторжский уезд, Тверская губерния
+0 TRLR

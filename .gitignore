@@ -1,0 +1,19 @@
+*
+!/dist/
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Для ИИ.md
+!/app.js
+!/style.css
+!/index.html
+!/cli.cjs
+!/test.cjs
+!/build.cjs
+!/example.ged
+!/example.js
+!/transfer.js
+!/sources.js
+!/book.js
+!/test-book.cjs
+!/dist/index.html

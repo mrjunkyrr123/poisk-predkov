@@ -2,6 +2,18 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const t=require('./transfer.js'),l=require('./sources.js'),s=t.decode(fs.readFileSync(path.join(__dirname,'example.ged')));
 (async()=>{
+ const married=await t.convert(s.replace('1 NAME Варвара /Тестова/',
+   '1 NAME Варвара /Тестова/\n2 _MARNM Полевая\n2 _MARNM Полевая\n1 _MARNM Садовая'));
+ const first=married.changes.people[0];
+ assert.equal(first.profile.name,'Варвара Тестова');
+ assert.equal(first.profile.surname,'Тестова');
+ assert.equal(married.marriages.size,1);
+ assert.equal(married.marriages.get(first.id),'Полевая, Садовая');
+ assert(first.profile.note.endsWith('Фамилия в браке по GEDCOM — Полевая, Садовая'));
+ assert.deepEqual(married.warnings,[]);
+ const legacy=await t.convert(s.replace('Варвара /Тестова/','Варвара /Тестова (Иванова)/'));
+ assert.equal(legacy.marriages.size,0);
+ assert.equal(legacy.changes.people[0].profile.name,'Варвара Тестова (Иванова)');
  const {changes:x}=await t.convert(s);
  assert.equal(x.people.length,5);assert.equal(x.links.length,5);
  assert.equal(x.people[0].profile.name,'Варвара Тестова');

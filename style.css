@@ -21,3 +21,12 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #media-list small{color:#785321;font-weight:600;margin:2px 0}
 #media-list p{margin:4px 0;font-size:16px}
 #media-save{margin-top:12px}
+#crosscheck{padding:16px;background:#efe9d9;border-radius:12px;margin:12px 0 20px}
+#expected{position:static;opacity:1;width:min(100%,230px);height:auto;min-height:46px;color:#143f33;font:inherit;border:1px solid #7d9084;border-radius:8px;padding:8px 12px}
+#expected-label{display:block;font-weight:600;margin-bottom:10px}
+#difference{color:#75451d;margin:10px 0 0}
+#difference:empty{margin:0}
+#marriages{margin-top:12px}
+#drevo[open]{border-bottom:1px solid #d5c9ad;padding-bottom:16px}
+#drevo{scroll-margin:20px}
+@media(max-width:520px){#expected{width:100%}}

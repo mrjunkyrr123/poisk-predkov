@@ -27,6 +27,9 @@ el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=bran
 let ticket=0;
 function reset(){
  ++ticket;
+ el('expected').value='';el('expected').oninput=el('audit-save').onclick=null;
+ el('marriages').replaceChildren();el('difference').textContent='';
+ el('marriages').hidden=el('drevo-task').hidden=true;
  el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
@@ -167,23 +170,89 @@ function showMedia(rows,demo){
  }
  el('media-save').onclick=()=>download('Вложения перед переносом.md',Transfer.mediaMarkdown(rows),'text/markdown;charset=utf-8');
 }
-async function run(file,pair=false,branch=false){
+const drevoExample=`0 HEAD
+1 SOUR TEST_FAMILY
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Анна /Полевая/
+2 _MARNM Садовая
+1 BIRT
+2 DATE 19 FEB 1916
+1 FAMS @F1@
+1 OBJE
+2 FILE example.files/photo.jpg
+0 @I2@ INDI
+1 NAME Пётр /Садовый/
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Нина /Садовая/
+1 FAMC @F1@
+0 @F1@ FAM
+1 WIFE @I1@
+1 HUSB @I2@
+1 CHIL @I3@
+0 TRLR`;
+function compareCount(n){
+ const input=el('expected'),s=input.value.trim();
+ const valid=/^[1-9][0-9]{0,6}$/.test(s);
+ const diff=n-Number(s);
+ const message=!s?'':!valid?'Укажите целое число людей от 1.':!diff?
+   'Число людей совпало. Проверьте имена и связи в нескольких семьях.':
+   'В файле на '+Math.abs(diff)+(diff<0?' меньше':' больше')+', чем ожидалось. Проверьте выбранную ветку, фильтры и настройки экспорта.';
+ el('difference').textContent=message;
+ input.setAttribute('aria-invalid',String(!!s&&!valid));
+ el('audit-save').disabled=!!s&&!valid;
+ return valid?'Ожидалось людей — '+Number(s)+'. '+message:'';
+}
+function showCheck(people,links,counts,marriages,demo,training){
+ const n=people.length;
+ el('drevo-task').hidden=!demo;
+ el('marriages').hidden=!marriages.size;
+ if(marriages.size){
+   append('marriages','b','Карточек с фамилией в браке — '+marriages.size);
+   for(const [id,value] of Array.from(marriages).slice(0,3)){
+     const p=people.find(row=>row.id===id).profile;
+     append('marriages','p',p.name+' · в браке — '+value);
+   }
+   append('marriages','p','Основное имя остаётся как в файле. Фамилия из _MARNM сохранится в тексте карточки. Сравните с записью о браке.');
+ }
+ const input=el('expected');
+ input.value=demo?'4':'';
+ input.oninput=()=>compareCount(n);
+ compareCount(n);
+ el('audit-save').onclick=()=>{
+   const expected=compareCount(n);
+   if(el('audit-save').disabled)return;
+   const md=['# Проверка переноса GEDCOM'+(training?' · учебный пример':''),'',
+     'Людей — '+n+'. Семей — '+counts.families+'. Связей — '+links.length+'.',
+     ...(expected?[expected]:[]),'',
+     '- [ ] Сверить состав ветки и фильтры выгрузки с исходным деревом.',
+     '- [ ] Сравнить карточки и связи в нескольких поколениях.',
+     '- [ ] Сверить даты рождения. Проверить, менялся ли календарный стиль при экспорте.',
+     ...(marriages.size?['- [ ] Сверить фамилии в браке с документами. Карточек с полем _MARNM — '+marriages.size+'.']:[]),
+     ...(counts.media?['- [ ] Сохранить вложения отдельно. Ссылок и путей к файлам — '+counts.media+'.']:[]),
+     '- [ ] Сохранить исходную базу до проверки нового архива.',''].join('\n');
+   download('Проверка переноса.md',md,'text/markdown;charset=utf-8');
+ };
+}
+async function run(file,pair=false,branch=false,demo=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):demo?drevoExample:pair?comparison:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage,attachments}=await Transfer.convert(text,Lineage.index);
+   const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
    el('counts').textContent='Людей — '+people.length+' · Семей — '+counts.families+' · Связей — '+links.length;
+   showCheck(people,links,counts,marriages,demo,!file);
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
-   for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
+   for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
-   showMedia(attachments,!file);
+   showMedia(attachments,!file&&!demo);
    showBranch(lineage,people,names);
    el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
@@ -217,6 +286,9 @@ el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+el('drevo-demo').onclick=()=>run(null,false,false,true);
+el('drevo-own').onclick=()=>el('file').click();
+if(location.hash==='#drevo')el('drevo').open=true;
 if(location.hash==='#media')run(null);
 if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);

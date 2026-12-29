@@ -111,7 +111,7 @@ const Transfer=(()=>{
    const offset=(text.slice(0,text.length-text.trimStart().length).match(/\n/g)||[]).length;
    text=text.trim();
    const {people,families,ids,stats,roots}=parse(text);
-   const attachments=mediaChecklist(roots,ids,offset);
+   const attachments=mediaChecklist(roots,ids,offset),marriages=new Map();
    const childFamilies=new Map();
    for(const f of families)for(const c of many(f,'CHIL')){
      if(!childFamilies.has(c.value))childFamilies.set(c.value,new Set());
@@ -133,9 +133,13 @@ const Transfer=(()=>{
      const profile={name:name||'Без имени · строка '+r.line,surname:surname.trim(),dates,place:get(born,'PLAC'),
        status:d||dead?.value==='Y'?'deceased':'unknown',sex:new Map([['M','male'],['F','female'],['X','other']]).get(get(r,'SEX'))||'',
        residence:get(one(r,'RESI'),'PLAC'),occupation:get(r,'OCCU'),note:'GEDCOM · карточка со строки '+r.line+(get(dead,'PLAC')?'\nМесто смерти по выгрузке — '+get(dead,'PLAC'):'')};
+     // Only explicit married names. Do not infer identity or maiden names from parentheses.
+     const married=[...new Set([...many(n,'_MARNM'),...many(r,'_MARNM')].map(v=>v.value).filter(Boolean))];
+     if(married.length)profile.note+='\nФамилия в браке по GEDCOM — '+married.join(', ');
      for(const [k,max] of Object.entries({name:120,surname:60,place:160,dates:100,residence:160,occupation:1800,note:4000}))
        if(profile[k].length>max)throw Error('Слишком длинное поле в карточке со строки '+r.line+'. Сократите его в копии файла.');
      const id=prefix+(i+1);
+     if(married.length)marriages.set(id,married.join(', '));
      byId.set(r.id,id);changes.people.push({id,anchor:'',profile});
    }
    function connect(a,b,type){
@@ -181,7 +185,7 @@ const Transfer=(()=>{
    }
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   const result={changes,warnings:[...warnings],counts,attachments};
+   const result={changes,warnings:[...warnings],counts,attachments,marriages};
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies});
    return result;
  }

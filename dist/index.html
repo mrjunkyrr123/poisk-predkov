@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IFpaSv2kM5uQ+938O7S3Yg6kq9I01fPtOp8caZ8o7QE='; style-src 'sha256-sxPoTO/Mx2GS37Psu63TN4t53NKlROLDcSglLQ+cZII='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Loqxz2yIb7yWrZvVmC3ZvP+kMuR1b6xmjnAgJgTeSTQ='; style-src 'sha256-oRdf1/gd5C9AshPVKdFLVz8mAOKk48FvqSZas5+SvAk='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<title>Переезд из Familio и Famiry по GEDCOM · Моя родословная</title>
+<title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px}
 .cards article{padding:18px;border:1px solid #d5c9ad;border-radius:12px;background:#fffcf4}
@@ -25,13 +25,32 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #media-list b,#media-list small{display:block;color:#164638}
 #media-list small{color:#785321;font-weight:600;margin:2px 0}
 #media-list p{margin:4px 0;font-size:16px}
-#media-save{margin-top:12px}</style></head><body>
+#media-save{margin-top:12px}
+#crosscheck{padding:16px;background:#efe9d9;border-radius:12px;margin:12px 0 20px}
+#expected{position:static;opacity:1;width:min(100%,230px);height:auto;min-height:46px;color:#143f33;font:inherit;border:1px solid #7d9084;border-radius:8px;padding:8px 12px}
+#expected-label{display:block;font-weight:600;margin-bottom:10px}
+#difference{color:#75451d;margin:10px 0 0}
+#difference:empty{margin:0}
+#marriages{margin-top:12px}
+#drevo[open]{border-bottom:1px solid #d5c9ad;padding-bottom:16px}
+#drevo{scroll-margin:20px}
+@media(max-width:520px){#expected{width:100%}}</style></head><body>
 <header><div><b>Моя родословная</b><span>Без регистрации</span></div></header>
 <main><small>ПЕРЕНОС ДЕРЕВА &nbsp; / &nbsp; GEDCOM</small>
-<h1>Из Familio и Famiry <em>в семейный архив</em></h1>
-<p>Посмотрите, какие карточки и связи можно перенести. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
+<h1>Перенесите дерево <em>из файла GEDCOM</em></h1>
+<p>Проверьте карточки и связи из «Древа Жизни», Familio или Famiry. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<details id="drevo"><summary>Как перенести дерево из «Древа Жизни»?</summary>
+<p>Сохраните исходную базу. Для проверки выберите отдельный файл .ged. Архив резервной копии и картинка дерева для переноса не подходят.</p>
+<ol>
+<li><a href="https://genery.com/wiki6/ru:file_gedcom" target="_blank" rel="noopener noreferrer">Древо Жизни 6 ↗</a> — в меню «Файл» выберите «Экспорт» и формат Gedcom. Для целого дерева проверьте фильтры, уровни конфиденциальности и достоверности. Отметьте для себя, меняли ли вы старый стиль дат на новый.</li>
+<li><a href="https://genery.com/wiki/ru:file_gedcom" target="_blank" rel="noopener noreferrer">Древо Жизни 5 ↗</a> — «Все действия» → «Файл» → «Экспорт» → Gedcom. Активные фильтры ограничивают состав выгрузки. Выберите UTF-8.</li>
+<li>Если хотите сохранить снимки, включите копирование фото. Перенесите папку .files вместе с .ged на новый компьютер. Фотографии в карточки автоматически не попадут.</li>
+</ol>
+<p>Запишите число людей в выбранной ветке. Выберите .ged выше и сравните количество. Затем откройте несколько карточек. Сравните дату рождения и фамилии до и после брака. Для нового личного архива выберите тот же файл при создании дерева.</p>
+<button id="drevo-demo">Попробовать на примере с двумя фамилиями</button>
+</details>
 <p class="try"><b>Два Алексея, один день рождения</b><br>У обоих в книге указано 6 февраля 1916 года. Как выбрать запись, если в дереве стоит 19 февраля, а родителей зовут Николай и Анна?</p>
 <button id="alexey">Сравнить две записи</button>
 <p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
@@ -41,6 +60,12 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
 <div id="counts"></div>
+<div id="crosscheck">
+<span id="expected-label">Сколько человек вы хотели перенести?</span>
+<div class="row"><input id="expected" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Человек в исходнике" aria-labelledby="expected-label" aria-describedby="difference"><button id="audit-save">Скачать проверку · MD</button></div>
+<p id="difference" role="status"></p><div id="marriages" hidden></div>
+<div id="drevo-task" hidden><p>Учебная ветка из трёх человек. Если вы ожидали четверых, сравните состав выгрузки с исходным деревом. У Анны отдельно указана фамилия в браке. Откройте карточки ниже и сверьте обе фамилии.</p><button id="drevo-own" class="primary">Проверить свой .ged</button></div>
+</div>
 <section id="media" hidden>
 <h2>Что сохранить отдельно</h2>
 <p>Фото и документы в карточки не копируются. Найдите эти строки в файле .ged.</p>
@@ -65,7 +90,7 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 </section>
 <details><summary>Проверить карточки и связи</summary><div id="preview"></div></details>
 <section><h2>Что останется в оригинале</h2><p id="loss"></p>
-<p>Заметки, документы, фото и ссылки на них, даты браков, дополнительные имена, нестандартные поля и события не копируются. Сохраните их отдельно. Ссылка на фото может перестать работать.</p><div id="warnings"></div>
+<p>Заметки, документы, фото и ссылки на них, даты браков, дополнительные имена, прочие нестандартные поля и события не копируются. Фамилии из поля _MARNM сохраняются в тексте карточки. Сохраните их отдельно. Ссылка на фото может перестать работать.</p><div id="warnings"></div>
 <p>Совпадение имени не объединяет людей. Перед переносом сравните исходный GEDCOM в разделе «Связи» общего архива. В изменённой выгрузке номера карточек могут отличаться.</p></section>
 <section id="personal"><h2>Создать личный архив</h2>
 <p>Откройте личный кабинет. В форме создания архива укажите название, выберите тот же .ged и человека, с которого откроется дерево. Подтвердите сохранение. Добавить файл в действующее дерево личного кабинета пока нельзя.</p>
@@ -1368,7 +1393,7 @@ const Transfer=(()=>{
    const offset=(text.slice(0,text.length-text.trimStart().length).match(/\n/g)||[]).length;
    text=text.trim();
    const {people,families,ids,stats,roots}=parse(text);
-   const attachments=mediaChecklist(roots,ids,offset);
+   const attachments=mediaChecklist(roots,ids,offset),marriages=new Map();
    const childFamilies=new Map();
    for(const f of families)for(const c of many(f,'CHIL')){
      if(!childFamilies.has(c.value))childFamilies.set(c.value,new Set());
@@ -1390,9 +1415,13 @@ const Transfer=(()=>{
      const profile={name:name||'Без имени · строка '+r.line,surname:surname.trim(),dates,place:get(born,'PLAC'),
        status:d||dead?.value==='Y'?'deceased':'unknown',sex:new Map([['M','male'],['F','female'],['X','other']]).get(get(r,'SEX'))||'',
        residence:get(one(r,'RESI'),'PLAC'),occupation:get(r,'OCCU'),note:'GEDCOM · карточка со строки '+r.line+(get(dead,'PLAC')?'\nМесто смерти по выгрузке — '+get(dead,'PLAC'):'')};
+     // Only explicit married names. Do not infer identity or maiden names from parentheses.
+     const married=[...new Set([...many(n,'_MARNM'),...many(r,'_MARNM')].map(v=>v.value).filter(Boolean))];
+     if(married.length)profile.note+='\nФамилия в браке по GEDCOM — '+married.join(', ');
      for(const [k,max] of Object.entries({name:120,surname:60,place:160,dates:100,residence:160,occupation:1800,note:4000}))
        if(profile[k].length>max)throw Error('Слишком длинное поле в карточке со строки '+r.line+'. Сократите его в копии файла.');
      const id=prefix+(i+1);
+     if(married.length)marriages.set(id,married.join(', '));
      byId.set(r.id,id);changes.people.push({id,anchor:'',profile});
    }
    function connect(a,b,type){
@@ -1438,7 +1467,7 @@ const Transfer=(()=>{
    }
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   const result={changes,warnings:[...warnings],counts,attachments};
+   const result={changes,warnings:[...warnings],counts,attachments,marriages};
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies});
    return result;
  }
@@ -1558,6 +1587,9 @@ el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=bran
 let ticket=0;
 function reset(){
  ++ticket;
+ el('expected').value='';el('expected').oninput=el('audit-save').onclick=null;
+ el('marriages').replaceChildren();el('difference').textContent='';
+ el('marriages').hidden=el('drevo-task').hidden=true;
  el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
@@ -1698,23 +1730,89 @@ function showMedia(rows,demo){
  }
  el('media-save').onclick=()=>download('Вложения перед переносом.md',Transfer.mediaMarkdown(rows),'text/markdown;charset=utf-8');
 }
-async function run(file,pair=false,branch=false){
+const drevoExample=`0 HEAD
+1 SOUR TEST_FAMILY
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Анна /Полевая/
+2 _MARNM Садовая
+1 BIRT
+2 DATE 19 FEB 1916
+1 FAMS @F1@
+1 OBJE
+2 FILE example.files/photo.jpg
+0 @I2@ INDI
+1 NAME Пётр /Садовый/
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Нина /Садовая/
+1 FAMC @F1@
+0 @F1@ FAM
+1 WIFE @I1@
+1 HUSB @I2@
+1 CHIL @I3@
+0 TRLR`;
+function compareCount(n){
+ const input=el('expected'),s=input.value.trim();
+ const valid=/^[1-9][0-9]{0,6}$/.test(s);
+ const diff=n-Number(s);
+ const message=!s?'':!valid?'Укажите целое число людей от 1.':!diff?
+   'Число людей совпало. Проверьте имена и связи в нескольких семьях.':
+   'В файле на '+Math.abs(diff)+(diff<0?' меньше':' больше')+', чем ожидалось. Проверьте выбранную ветку, фильтры и настройки экспорта.';
+ el('difference').textContent=message;
+ input.setAttribute('aria-invalid',String(!!s&&!valid));
+ el('audit-save').disabled=!!s&&!valid;
+ return valid?'Ожидалось людей — '+Number(s)+'. '+message:'';
+}
+function showCheck(people,links,counts,marriages,demo,training){
+ const n=people.length;
+ el('drevo-task').hidden=!demo;
+ el('marriages').hidden=!marriages.size;
+ if(marriages.size){
+   append('marriages','b','Карточек с фамилией в браке — '+marriages.size);
+   for(const [id,value] of Array.from(marriages).slice(0,3)){
+     const p=people.find(row=>row.id===id).profile;
+     append('marriages','p',p.name+' · в браке — '+value);
+   }
+   append('marriages','p','Основное имя остаётся как в файле. Фамилия из _MARNM сохранится в тексте карточки. Сравните с записью о браке.');
+ }
+ const input=el('expected');
+ input.value=demo?'4':'';
+ input.oninput=()=>compareCount(n);
+ compareCount(n);
+ el('audit-save').onclick=()=>{
+   const expected=compareCount(n);
+   if(el('audit-save').disabled)return;
+   const md=['# Проверка переноса GEDCOM'+(training?' · учебный пример':''),'',
+     'Людей — '+n+'. Семей — '+counts.families+'. Связей — '+links.length+'.',
+     ...(expected?[expected]:[]),'',
+     '- [ ] Сверить состав ветки и фильтры выгрузки с исходным деревом.',
+     '- [ ] Сравнить карточки и связи в нескольких поколениях.',
+     '- [ ] Сверить даты рождения. Проверить, менялся ли календарный стиль при экспорте.',
+     ...(marriages.size?['- [ ] Сверить фамилии в браке с документами. Карточек с полем _MARNM — '+marriages.size+'.']:[]),
+     ...(counts.media?['- [ ] Сохранить вложения отдельно. Ссылок и путей к файлам — '+counts.media+'.']:[]),
+     '- [ ] Сохранить исходную базу до проверки нового архива.',''].join('\n');
+   download('Проверка переноса.md',md,'text/markdown;charset=utf-8');
+ };
+}
+async function run(file,pair=false,branch=false,demo=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):demo?drevoExample:pair?comparison:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage,attachments}=await Transfer.convert(text,Lineage.index);
+   const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
    el('counts').textContent='Людей — '+people.length+' · Семей — '+counts.families+' · Связей — '+links.length;
+   showCheck(people,links,counts,marriages,demo,!file);
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
-   for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
+   for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
-   showMedia(attachments,!file);
+   showMedia(attachments,!file&&!demo);
    showBranch(lineage,people,names);
    el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
@@ -1748,6 +1846,9 @@ el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+el('drevo-demo').onclick=()=>run(null,false,false,true);
+el('drevo-own').onclick=()=>el('file').click();
+if(location.hash==='#drevo')el('drevo').open=true;
 if(location.hash==='#media')run(null);
 if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);

@@ -30,3 +30,17 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #drevo[open]{border-bottom:1px solid #d5c9ad;padding-bottom:16px}
 #drevo{scroll-margin:20px}
 @media(max-width:520px){#expected{width:100%}}
+#sergey-entry{padding:16px 0;border-top:1px solid #d5c9ad;margin-top:12px}
+#sergey-entry p{margin:6px 0 12px}
+#sergey-task{padding:clamp(14px,3vw,26px);border:1px solid #bcc9b4;border-radius:12px;background:#edf2e5}
+#sergey-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sergey-options button{text-align:left;padding:14px;background:#fffdf6}
+#sergey-options strong{display:block;color:#805527;font:24px Georgia,serif;margin-bottom:6px}
+#sergey-options button:hover{border-color:#124a39;background:#fff2d6}
+#sergey-options button[aria-pressed=true]{background:#124a39;color:white}
+#sergey-options button[aria-pressed=true] strong{color:#f9da98}
+#sergey-verdict:not(:empty){border-left:3px solid #ac7234;padding-left:14px}
+#sergey-next .row{gap:12px 24px}
+#sergey-save{background:#fffcf4}
+#sergey-next a{font-weight:bold}
+@media(max-width:680px){#sergey-options{grid-template-columns:1fr}#sergey-options button{display:flex;align-items:center;gap:14px}#sergey-options strong{margin:0}}

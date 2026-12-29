@@ -38,3 +38,5 @@
 !/test-mcp.py
 !/check-dates.py
 !/date-audit.md
+!/name-audit.md
+!/test-names.cjs

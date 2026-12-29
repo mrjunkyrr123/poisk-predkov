@@ -23,6 +23,34 @@ const hidden=pair.replace('Алексей','Алексей /Тайный/').repl
 const md=lookup.markdown(lookup.outline(hidden),false);
 assert(!/Тайный|Приватный|Тестовыйотец|Записочка/.test(md));
 assert(md.includes('#zapis-m16')&&md.includes('#zapis-m15'));
+// The father's surname must be explicit, unambiguous and linked. Do not copy
+// the surname of the child or a married name into the comparison.
+const trio=pair.replace('Алексей','Сергей /Тайный/').replace('19 FEB 1916','@#DGREGORIAN@ 18 OCT 1916').replace('Николай','Николай /Сидоров/').replace('Анна','Мария');
+const variants=select(trio);
+assert.deepEqual(variants.map(x=>x.id),['М124','М125','М126']);
+assert(variants.every(x=>x.variant));
+assert.deepEqual(variants[1].checks,['имя отца совпадает','имя матери совпадает','фамилия отца совпадает']);
+assert(variants[0].checks.every(s=>!s.includes('фамилия')));
+assert(select(trio.replace('Сергей','Сергий')).every(x=>!x.variant));
+assert.deepEqual(select(trio.replace('Сергей','Серёжа')),[]);
+assert(select(trio.replace(' /Сидоров/','\n2 SURN СИДОРОВ'))[1].checks.includes('фамилия отца совпадает'));
+assert(select(trio.replace('Сидоров','Приватный'))[1].checks.includes('фамилия отца отличается'));
+for(const edit of [
+ 'Николай','Николай /Сидоров/\n2 SURN Другой','Николай /Сидоров/\n1 NAME Николай /Другой/',
+ 'Николай\n2 _MARNM Сидоров','Николай /Сидоров/\n2 SURN Сидоров\n3 CONC ский',
+ 'Николай /Сидоров (Второй)/','Николай /Сидоров'
+])assert(!select(trio.replace('Николай /Сидоров/',edit))[1].checks.some(x=>x.includes('фамилия')),edit);
+for(const extra of ['2 PEDI adopted','2 STAT disproven','1 ADOP','1 _FREL adopted','2 PEDI birth\n2 PEDI birth','2 _MREL foster']){
+ const report=select(trio.replace('1 FAMC @F1@','1 FAMC @F1@\n'+extra));
+ assert.equal(report.length,3);assert(report.every(x=>!x.checks.length),extra);
+}
+const elizabeth=pair.replace('Алексей','Елизавета').replace('19 FEB 1916','@#DJULIAN@ 12 OCT 1916').replace('Николай','Степан /Карпов/').replace('Анна','Елена');
+const eliz=select(elizabeth).find(x=>x.id==='Ж154');
+assert(eliz.variant&&eliz.checks.includes('имя отца имеет вариант написания')&&eliz.checks.includes('фамилия отца совпадает'));
+const report=lookup.markdown(lookup.outline(trio.replace('Сидоров','Приватный')),false);
+assert(!/Тайный|Приватный/.test(report));
+assert(report.includes('Возможный вариант имени ребёнка')&&report.includes('фамилия отца отличается'));
+console.log('PASS three Sergeys, two Elizabeths, surname provenance, adoption, spelling and privacy');
 assert.equal(rows.length,354);
 let tests=0,ambiguous=0;
 for(const [id,name,,,,birth,baptism,newBirth,newBaptism,,url] of rows){

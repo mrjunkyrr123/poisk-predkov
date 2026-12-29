@@ -423,11 +423,26 @@ for(const [id,child,father,surname,mother,birth,baptism,newBirth,newBaptism,leaf
     bookByDate.get(k).push({id,child,father,surname,mother,birth,baptism,leaf,scan,card,style});
   }
 }
+const namePairs=[["Анфиса","Анфуса"],["Иван","Иоанн"],["Степан","Стефан"],["Фёдор","Феодор"],["Татьяна","Татиана"],["Дмитрий","Димитрий"],["Сергей","Сергий"],["Елизавета","Елисавета"],["Наталья","Наталия"],["Семён","Симеон"],["Дарья","Дария"],["Яков","Иаков"],["Прасковья","Параскева"],["Алексей","Алексий"],["Илья","Илия"],["Авдотья","Евдокия"]];
+// A variant produces a separate candidate, never a correction to the tree.
+const secondForm=new Map();
+for(const [a,b] of namePairs){
+  secondForm.set(keyName(a),keyName(b));
+  secondForm.set(keyName(b),keyName(a));
+}
+function explicitSurname(p){
+  if(!p||p.skip||p.uncertain||p.nameCount!==1||p.surnameUnknown)return;
+  const values=new Set(p.surnames.map(s=>keyName(s.trim())).filter(Boolean));
+  if(values.size!==1)return;
+  const [value]=values;
+  if(/^[а-я]{2,45}(?:-[а-я]{2,45})?$/.test(value)&&!['нет','неизвестно','неизвестен','без','нн','фамилия'].includes(value))return value;
+}
 function findBookRows(records,parents,families,found){
   for(const person of records.values()){
     const name=birthName(person);
     if(!name||person.uncertain)continue;
     const fam=parents.has(person.id)&&families.get(person.parents[0].family);
+    const surname=explicitSurname(fam&&records.get(fam.adults.get('HUSB')));
     const parentName=role=>{
       const parent=fam&&records.get(fam.adults.get(role));
       if(parent&&!parent.uncertain&&!parent.skip)return birthName(parent);
@@ -438,13 +453,19 @@ function findBookRows(records,parents,families,found){
       const kind=r.tag==='BIRT'?'BIRT':'CHR';
       const hits=[];
       for(const style of r.style==='both'?['old','new']:[r.style]){
-        for(const entry of bookByDate.get([name,kind,style,date].join('/'))||[]){
-          const checks=[];
-          for(const [role,label,source] of [['HUSB','отца',entry.father],['WIFE','матери',entry.mother]]){
-            const candidate=parentName(role);
-            if(candidate&&source)checks.push('имя '+label+(candidate===keyName(source)?' совпадает':' отличается'));
+        for(const candidate of [name,secondForm.get(name)].filter(Boolean)){
+          for(const entry of bookByDate.get([candidate,kind,style,date].join('/'))||[]){
+            const checks=[];
+            for(const [role,label,source] of [['HUSB','отца',entry.father],['WIFE','матери',entry.mother]]){
+              const parent=parentName(role);
+              if(parent&&source){
+                const result=parent===keyName(source)?' совпадает':secondForm.get(parent)===keyName(source)?' имеет вариант написания':' отличается';
+                checks.push('имя '+label+result);
+              }
+            }
+            if(surname&&entry.surname)checks.push('фамилия отца '+(surname===keyName(entry.surname)?'совпадает':'отличается'));
+            hits.push({...entry,checks,variant:candidate!==name});
           }
-          hits.push({...entry,checks});
         }
       }
       if(hits.length)found.set(r.line,hits);
@@ -452,12 +473,13 @@ function findBookRows(records,parents,families,found){
   }
 }
 const prettyDate=d=>d.split('-').reverse().join('.');
-const bookNote='Предварительное чтение по указателю Введенской церкви. По месту выбрана книга. Совпали имя ребёнка и дата события. Сверьте населённый пункт, родителей и обе даты по рукописи. Связи в дереве не меняются.';
+const bookNote='Предварительное чтение по указателю Введенской церкви. По месту выбрана книга. Совпала дата события. Другие формы имени отмечены отдельно. Сверьте населённый пункт, родителей и обе даты по рукописи. Связи в дереве не меняются.';
 function bookText(x){
   const date='В книге по старому стилю рождение '+prettyDate(x.birth)+', крещение '+prettyDate(x.baptism)+'.';
   const people='Отец — '+([x.father,x.surname].filter(Boolean).join(' ')||'в указателе не указан')+'. Мать — '+(x.mother||'в указателе не указана')+'.';
+  const variant=x.variant?'Возможный вариант имени ребёнка. Сравните с рукописью.':'';
   const check=x.checks.length?'Сравнение с деревом — '+x.checks.join(', ')+'.':'';
-  return [x.id+' · '+x.child+' · '+(x.style==='old'?'совпадает по старому стилю':'совпадает по новому стилю'),date,people,check,x.leaf].filter(Boolean);
+  return [x.id+' · '+x.child+' · '+(x.style==='old'?'совпадает по старому стилю':'совпадает по новому стилю'),variant,date,people,check,x.leaf].filter(Boolean);
 }
 
 function priorities(text,rows,pairs=[],found=new Map()){
@@ -482,7 +504,7 @@ function priorities(text,rows,pairs=[],found=new Map()){
       taken.add(id);
       if(tag==='INDI'){
         if(records.size>=5000)return [];
-        who={id,line,parents:[],partners:new Set(),events:[],eventFamilies:[],names:[],dates:[]};
+        who={id,line,parents:[],partners:new Set(),events:[],eventFamilies:[],names:[],dates:[],nameCount:0,surnames:[]};
         records.set(id,who);
       }else if(tag==='FAM'){
         fam={adults:new Map(),children:new Set()};
@@ -499,9 +521,15 @@ function priorities(text,rows,pairs=[],found=new Map()){
     }else if(who&&level==='1'){
       event=link=null;
       readingName=tag==='NAME';
-      if(readingName)who.names.push(value.split('/')[0]);
+      if(readingName){
+        who.nameCount++;
+        const parts=value.split('/');
+        who.names.push(parts[0]);
+        if(parts.length===3)who.surnames.push(parts[1]);
+        else if(parts.length!==1)who.surnameUnknown=true;
+      }
       if((tag==='BIRT'||tag==='DEAT')&&value.toUpperCase()==='N')who.uncertain=true;
-      if(tag==='ADOP')who.skip=true;
+      if(tag==='ADOP'||/^_(FREL|MREL|REL|PEDI)/.test(tag))who.skip=true;
       if(tag==='FAMC'){
         link={family:pointer(value)};
         who.parents.push(link);
@@ -516,9 +544,14 @@ function priorities(text,rows,pairs=[],found=new Map()){
         who.dates.push(event);
       }
     }else if(who&&level==='2'){
+      if(readingName&&tag==='SURN')who.surnames.push(value);
       if(readingName&&tag==='GIVN')who.names.push(value);
       if(readingName&&['CONT','CONC'].includes(tag))who.uncertain=true;
-      if(link&&tag==='PEDI'&&value.toLowerCase()!=='birth')who.skip=true;
+      if(link&&/^_(FREL|MREL|REL|PEDI)/.test(tag))who.skip=true;
+      if(link&&tag==='PEDI'){
+        if(link.pedigree||value.toLowerCase()!=='birth')who.skip=true;
+        link.pedigree=true;
+      }
       if(link&&tag==='STAT'&&value.toLowerCase()!=='proven')who.skip=true;
       if(event&&tag==='FAMC'&&event.tag!=='DEAT')who.eventFamilies.push(pointer(value));
       if(event&&tag==='DATE'){
@@ -527,6 +560,8 @@ function priorities(text,rows,pairs=[],found=new Map()){
         event.when.push(time);
       }
       if(event&&tag==='SOUR'&&value)event.refs.push(value.startsWith('@')?pointer(value):true);
+    }else if(who&&readingName&&level==='3'&&['CONT','CONC'].includes(tag)){
+      who.surnameUnknown=true;
     }else if(who&&event&&level==='3'&&['CONT','CONC'].includes(tag)){
       who.uncertain=true;
     }
@@ -813,5 +848,5 @@ function markdown({plans,unclear,priority,pairs=[]},demo,pair=false){
   return lines.join('\n');
 }
 
-return {outline,markdown,title,proofLabel,siblingLines,bookNote,bookText};})(typeof module!=='undefined'?require('./book.js'):sergiRows);
+return {outline,markdown,title,proofLabel,siblingLines,bookNote,bookText,namePairs};})(typeof module!=='undefined'?require('./book.js'):sergiRows);
 if(typeof module!=='undefined')module.exports=ArchiveLookup;

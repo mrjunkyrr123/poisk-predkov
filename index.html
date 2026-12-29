@@ -12,10 +12,25 @@
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
 <p class="try"><b>Два Алексея, один день рождения</b><br>У обоих в книге указано 6 февраля 1916 года. Как выбрать запись, если в дереве стоит 19 февраля, а родителей зовут Николай и Анна?</p>
 <button id="alexey">Сравнить две записи</button>
+<p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
+<button id="branch">Проверить четыре поколения</button>
 <details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. Если скачан ZIP, распакуйте его и выберите .ged. Сохраните исходник отдельно.</p></details>
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
 <div id="counts"></div><section id="matches" hidden></section>
+<section id="line" hidden>
+<h2>Связи между поколениями</h2>
+<div class="cards">
+<div><span id="from-label">От кого начать</span><select id="start" aria-labelledby="from-label"></select></div>
+<div><span id="to-label">До какого предка</span><select id="end" aria-labelledby="to-label"></select></div>
+</div>
+<p id="advice" aria-live="polite"></p>
+<ol id="steps"></ol>
+<button id="save-line">Скачать ветку без имён · MD</button>
+<a id="line-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки одной записи ↗</a>
+<p class="muted">Ссылка помогает найти документ. Проверьте его содержание по оригиналу.</p>
+<details><summary>Как выбрана ветка?</summary><p>Показан один из кратчайших путей. Пропускаем спорные связи, случаи с несколькими родительскими семьями и связи без обратной ссылки от ребёнка к семье. В выгрузке указаны номера карточек и строк файла.</p></details>
+</section>
 <details><summary>Проверить карточки и связи</summary><div id="preview"></div></details>
 <section><h2>Что останется в оригинале</h2><p id="loss"></p>
 <p>Заметки, документы, фото и ссылки на них, даты браков, дополнительные имена, нестандартные поля и события не копируются. Сохраните их отдельно. Ссылка на фото может перестать работать.</p><div id="warnings"></div>
@@ -33,5 +48,5 @@
 <p>Подготовьте ссылку на лист и один вопрос. Стоимость и срок согласуем до начала работы. Дерево и имена к письму не прикладываются.</p>
 <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Запросить цену сверки ↗</a></section></div>
 <footer>Бесплатно · перенос, подбор архивов и план проверки. Внешние сайты открываются только по выбранной ссылке. Подбор по имени доступен для 354 записей Введенской церкви Верхних Серёг за 1916 год.</footer></main>
-<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="example.js"></script><script src="app.js"></script>
+<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="example.js"></script><script src="app.js"></script>
 </body></html>

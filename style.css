@@ -2,6 +2,10 @@
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px}
 .cards article{padding:18px;border:1px solid #d5c9ad;border-radius:12px;background:#fffcf4}
 .cards article p{margin:10px 0}.cards a{display:block;padding:7px 0}
+#line-price{display:block;margin:16px 0 0}
+#line .cards>*{min-width:0}#line select{width:100%;margin-top:5px;font:inherit;font-size:16px;background:#fffcf4;color:#143f33;border:1px solid #7d9084;border-radius:8px;padding:10px}
+#advice{padding:14px 16px;border-left:3px solid #ac7234;background:#f6ebd7}
+#steps li{padding:4px 0}#steps span{display:block;color:#54685f;font-size:15px}#steps .gap{color:#8d3d13;font-weight:600}
 #matches h3{font-size:18px;margin:18px 0 10px}
 body{margin:0;color:#233b32;background:#faf6ec;font:17px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
 header{background:#113f34;color:#fff9e9}main,header div{width:min(780px,90%);margin:auto}header div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0}header b{font:23px Georgia,serif}header span,.muted,footer{font-size:14px}header span{color:#f5e1b4}

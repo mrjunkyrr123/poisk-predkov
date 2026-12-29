@@ -5,9 +5,13 @@ const repoLink=new URLSearchParams(location.search).get('from')==='github';
 const tagged=s=>repoLink?s.replaceAll('https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#','https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#'):s;
 const offerLink=document.querySelector('.offer a');
 offerLink.href=tagged(offerLink.href);
+el('line-price').href=tagged(el('line-price').href);
 let ticket=0;
 function reset(){
  ++ticket;
+ el('line').hidden=true;
+ for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
+ el('start').onchange=el('end').onchange=el('save-line').onclick=null;
  el('matches').hidden=true;el('matches').replaceChildren();
  el('file').value='';el('result').hidden=el('clear').hidden=el('plan').hidden=true;
  for(const id of ['status','preview','lookup','warnings','counts','loss','error'])el(id).replaceChildren();
@@ -52,13 +56,84 @@ function showRows(plan,pair){
  box.hidden=false;
 }
 const comparison="0 HEAD\n1 SOUR TEST\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Алексей\n1 BIRT\n2 DATE 19 FEB 1916\n2 PLAC Верхние Серги\n1 FAMC @F1@\n0 @I2@ INDI\n1 NAME Николай\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Анна\n1 FAMS @F1@\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n0 TRLR";
-async function run(file,pair=false){
+const branchExample=`0 HEAD
+1 SOUR TEST
+1 CHAR UTF-8
+0 @1@ INDI
+1 NAME Вера /Луговая/
+1 BIRT
+2 DATE 1916
+2 SOUR @A@
+1 FAMC @F1@
+0 @2@ INDI
+1 NAME Андрей /Луговой/
+1 BIRT
+2 DATE 1888
+1 FAMC @F2@
+1 FAMS @F1@
+0 @3@ INDI
+1 NAME Мария /Речная/
+1 CHR
+2 DATE 1863
+2 SOUR @B@
+1 FAMS @F2@
+1 FAMC @F3@
+0 @4@ INDI
+1 NAME Степан /Речной/
+1 BIRT
+2 DATE 1839
+1 FAMS @F3@
+0 @F1@ FAM
+1 HUSB @2@
+1 CHIL @1@
+0 @F2@ FAM
+1 WIFE @3@
+1 CHIL @2@
+0 @F3@ FAM
+1 HUSB @4@
+1 CHIL @3@
+0 @A@ SOUR
+1 TITL Учебная запись 1
+0 @B@ SOUR
+1 TITL Учебная запись 2
+0 TRLR`;
+function showBranch(index,people,names){
+ if(!index.starts.length)return;
+ const start=el('start'),end=el('end');
+ const counts=new Map();
+ for(const {profile:{name}} of people)counts.set(name,1+(counts.get(name)||0));
+ const option=id=>new Option(names.get(id),id);
+ start.replaceChildren(...index.starts.map(option));
+ start.onchange=()=>{
+   const trace=index.trace(start.value);
+   end.replaceChildren(...trace.ancestors.map(option));
+   end.selectedIndex=end.options.length-1;
+   end.onchange=()=>{
+     const steps=trace.path(end.value);
+     el('steps').replaceChildren();
+     for(const e of steps){
+       const name=ref=>{
+         const value=people[ref.number-1].profile.name;
+         return counts.get(value)>1?'№ '+ref.number+' '+value:value;
+       };
+       const li=append('steps','li',name(e.child)+' → '+(e.adopted?'приёмный родитель · ':'')+name(e.parent));
+       const note=document.createElement('span');
+       note.textContent=Lineage.label(e);if(!e.hit)note.className='gap';li.append(note);
+     }
+     el('advice').textContent=Lineage.next(steps);
+     el('save-line').onclick=()=>download('Проверка ветки.md',Lineage.markdown(steps),'text/markdown;charset=utf-8');
+   };
+   end.onchange();
+ };
+ start.onchange();el('line').hidden=false;
+}
+async function run(file,pair=false,branch=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:example;
+   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:example;
    if(ticket!==current)return;
-   const {changes,warnings,counts}=await Transfer.convert(text);
+   const {changes,warnings,counts,lineage}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
@@ -66,6 +141,7 @@ async function run(file,pair=false){
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
+   showBranch(lineage,people,names);
    el('loss').textContent='В файле отмечено ссылок на файлы — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
    if(warnings.length>12)append('warnings','p','Ещё замечаний — '+(warnings.length-12)+'.');
@@ -94,6 +170,8 @@ async function run(file,pair=false){
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('alexey').onclick=()=>run(null,true);
+el('branch').onclick=()=>run(null,false,true);
+if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);
 el('clear').onclick=()=>{reset();el('file').focus()};
 window.addEventListener('pagehide',reset);

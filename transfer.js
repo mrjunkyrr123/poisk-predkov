@@ -66,7 +66,7 @@ const Transfer=(()=>{
    const mo='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').indexOf(match[2])+1;
    return mo?[match[1].padStart(2,'0'),String(mo).padStart(2,'0'),match[3]].join('.'):s;
  }
- async function convert(text){
+ async function convert(text,inspect){
    text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
    const {people,families,ids,stats}=parse(text);
    const childFamilies=new Map();
@@ -138,7 +138,9 @@ const Transfer=(()=>{
    }
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:stats.get('FILE')||0,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   return {changes,warnings:[...warnings],counts};
+   const result={changes,warnings:[...warnings],counts};
+   if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies});
+   return result;
  }
  return {decode,convert,MAX};
 })();

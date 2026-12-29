@@ -1,12 +1,16 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1fHUIMO1yxEkJyHDDkSgh/mQp5Qp4pJRbj+et74l96M='; style-src 'sha256-FvNgiyszGkYxq9HOkqjcW1Ci0euWH45/732rcCnYu2c='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ljG0EB5IFmUuOvB3u6gbducGfp4YsPpNPxoVM+0+U0M='; style-src 'sha256-I5y1rLZKaERatTdK54zCJiQvsVkGszgb7MD+BDrUrrY='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Переезд из Familio и поиск предков по GEDCOM · Моя родословная</title>
 <style>*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px}
 .cards article{padding:18px;border:1px solid #d5c9ad;border-radius:12px;background:#fffcf4}
 .cards article p{margin:10px 0}.cards a{display:block;padding:7px 0}
+#line-price{display:block;margin:16px 0 0}
+#line .cards>*{min-width:0}#line select{width:100%;margin-top:5px;font:inherit;font-size:16px;background:#fffcf4;color:#143f33;border:1px solid #7d9084;border-radius:8px;padding:10px}
+#advice{padding:14px 16px;border-left:3px solid #ac7234;background:#f6ebd7}
+#steps li{padding:4px 0}#steps span{display:block;color:#54685f;font-size:15px}#steps .gap{color:#8d3d13;font-weight:600}
 #matches h3{font-size:18px;margin:18px 0 10px}
 body{margin:0;color:#233b32;background:#faf6ec;font:17px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
 header{background:#113f34;color:#fff9e9}main,header div{width:min(780px,90%);margin:auto}header div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0}header b{font:23px Georgia,serif}header span,.muted,footer{font-size:14px}header span{color:#f5e1b4}
@@ -25,10 +29,25 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
 <p class="try"><b>Два Алексея, один день рождения</b><br>У обоих в книге указано 6 февраля 1916 года. Как выбрать запись, если в дереве стоит 19 февраля, а родителей зовут Николай и Анна?</p>
 <button id="alexey">Сравнить две записи</button>
+<p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
+<button id="branch">Проверить четыре поколения</button>
 <details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. Если скачан ZIP, распакуйте его и выберите .ged. Сохраните исходник отдельно.</p></details>
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
 <div id="counts"></div><section id="matches" hidden></section>
+<section id="line" hidden>
+<h2>Связи между поколениями</h2>
+<div class="cards">
+<div><span id="from-label">От кого начать</span><select id="start" aria-labelledby="from-label"></select></div>
+<div><span id="to-label">До какого предка</span><select id="end" aria-labelledby="to-label"></select></div>
+</div>
+<p id="advice" aria-live="polite"></p>
+<ol id="steps"></ol>
+<button id="save-line">Скачать ветку без имён · MD</button>
+<a id="line-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки одной записи ↗</a>
+<p class="muted">Ссылка помогает найти документ. Проверьте его содержание по оригиналу.</p>
+<details><summary>Как выбрана ветка?</summary><p>Показан один из кратчайших путей. Пропускаем спорные связи, случаи с несколькими родительскими семьями и связи без обратной ссылки от ребёнка к семье. В выгрузке указаны номера карточек и строк файла.</p></details>
+</section>
 <details><summary>Проверить карточки и связи</summary><div id="preview"></div></details>
 <section><h2>Что останется в оригинале</h2><p id="loss"></p>
 <p>Заметки, документы, фото и ссылки на них, даты браков, дополнительные имена, нестандартные поля и события не копируются. Сохраните их отдельно. Ссылка на фото может перестать работать.</p><div id="warnings"></div>
@@ -1289,7 +1308,7 @@ const Transfer=(()=>{
    const mo='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').indexOf(match[2])+1;
    return mo?[match[1].padStart(2,'0'),String(mo).padStart(2,'0'),match[3]].join('.'):s;
  }
- async function convert(text){
+ async function convert(text,inspect){
    text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
    const {people,families,ids,stats}=parse(text);
    const childFamilies=new Map();
@@ -1361,11 +1380,94 @@ const Transfer=(()=>{
    }
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:stats.get('FILE')||0,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   return {changes,warnings:[...warnings],counts};
+   const result={changes,warnings:[...warnings],counts};
+   if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies});
+   return result;
  }
  return {decode,convert,MAX};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
+;
+'use strict';
+// A source on an event is a lead. It never authenticates the parent.
+const Lineage=(()=>{
+ const fields=(r,tag)=>r.kids.filter(t=>t.tag===tag);
+ function index({people,ids,changes,byId,childFamilies}){
+   const info=new Map(),edges=new Map();
+   for(const [i,p] of people.entries()){
+     const id=byId.get(p.id);
+     info.set(id,{record:p,number:i+1,line:p.line});
+   }
+   for(const {a,b,type} of changes.links){
+     if(type==='partner')continue;
+     const child=info.get(b).record,adult=info.get(a).record;
+     // Only consider unambiguous families with reciprocal child pointers.
+     if(childFamilies.get(child.id)?.size!==1||child.childRefs.size!==1)continue;
+     const [fid,refs]=child.childRefs.entries().next().value;
+     if(refs.length!==1||!ids.get(fid).adults.has(adult.id))continue;
+     const states=fields(refs[0],'STAT');
+     if(states.length>1||states.some(x=>x.value.toLowerCase()!=='proven'))continue;
+     const adopted=type==='adoptive';
+     const events=child.kids.filter(x=>(adopted?['ADOP']:['BIRT','CHR','BAPM']).includes(x.tag));
+     let broken=false,hit=null;
+     for(const event of events){
+       const family=fields(event,'FAMC');
+       if(family.length>1||family.some(f=>f.value!==fid)||event.value.toUpperCase()==='N')continue;
+       for(const s of fields(event,'SOUR')){
+         const v=s.value;
+         if(!v||(v.startsWith('@')&&ids.get(v)?.tag!=='SOUR')){
+           broken=true;continue;
+         }
+         hit={line:s.line,event:event.tag};break;
+       }
+       if(hit)break;
+     }
+     if(!edges.has(b))edges.set(b,[]);
+     edges.get(b).push({from:b,to:a,adopted,hit,broken:!hit&&broken});
+   }
+   for(const entry of info.values())delete entry.record;
+   const position=id=>({number:info.get(id).number,line:info.get(id).line});
+   function trace(start){
+     const queue=[start],via=new Map(),distance=new Map([[start,0]]);
+     // Retain one shortest route, even with repeated ancestors.
+     for(const id of queue)for(const edge of edges.get(id)||[]){
+       if(distance.has(edge.to))continue;
+       via.set(edge.to,edge);distance.set(edge.to,distance.get(id)+1);queue.push(edge.to);
+     }
+     function path(end){
+       const result=[];
+       while(via.has(end)){
+         const e=via.get(end);
+         result.push({child:position(e.from),parent:position(end),adopted:e.adopted,hit:e.hit,broken:e.broken});
+         end=e.from;
+       }
+       return result.reverse();
+     }
+     return {distance,path,ancestors:queue.slice(1)};
+   }
+   return {starts:[...info.keys()].filter(id=>edges.has(id)),trace};
+ }
+ function label(e){
+   if(e.hit)return ({ADOP:'Усыновление',BIRT:'Рождение',CHR:'Крещение',BAPM:'Крещение'})[e.hit.event]+' · источник в строке '+e.hit.line;
+   if(e.broken)return 'Проверьте ссылку на источник в файле';
+   return 'Нет ссылки у '+(e.adopted?'усыновления':'рождения или крещения');
+ }
+ function next(path){
+   const i=path.findIndex(e=>!e.hit),e=path[Math.max(0,i)];
+   const lead=i<0?'У каждого шага есть зацепка. Откройте первый документ.':'Начните с шага '+(i+1)+'.';
+   return lead+' '+(e.adopted?'Сверьте ребёнка и приёмного родителя по акту об усыновлении.':'В записи о рождении или крещении проверьте, кто указан родителем. Сравните с другим документом этой семьи.');
+ }
+ function markdown(path){
+   if(!path.length)throw Error('Выберите предка из списка.');
+   const rows=['# Ветка по GEDCOM','',next(path),'',
+     'Один из кратчайших путей в файле. Ссылки нужно открыть и проверить. Номера карточек соответствуют порядку в файле.',''];
+   for(const [i,e] of path.entries())rows.push((i+1)+'. № '+e.child.number+' (строка '+e.child.line+') → '+(e.adopted?'приёмный родитель':'родитель')+' № '+e.parent.number+' (строка '+e.parent.line+'). '+label(e)+'.');
+   rows.push('','## Вопрос для ИИ','','По предоставленному фрагменту выпиши отдельно ребёнка, родителей и свидетелей. Укажи графу и строку для каждого имени. Если документ не позволяет установить связь, назови недостающий факт. Не восстанавливай поколения по сходству фамилий.','');
+   return rows.join('\n');
+ }
+ return {index,label,next,markdown};
+})();
+if(typeof module!=='undefined')module.exports=Lineage;
 ;
 const example="0 HEAD\n1 SOUR TEST_FAMILY\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Варвара /Тестова/\n1 BIRT\n2 DATE 13 JAN 1917\n2 PLAC Верхние Серги, Свердловская область\n1 DEAT Y\n1 FAMC @F1@\n0 @I2@ INDI\n1 NAME Спиридон /Тестов/\n1 BIRT\n2 DATE ABT 1888\n2 PLAC Покровка, Самарская область\n1 DEAT Y\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Ксения /Учебная/\n1 BIRT\n2 DATE 15 APR 1890\n2 PLAC Покровка\n1 DEAT Y\n1 FAMS @F1@\n0 @I4@ INDI\n1 NAME Приватный /Примеров/\n1 BIRT\n2 DATE 20 MAY 2010\n2 PLAC Личный город\n1 NOTE Приватная заметка\n0 @I5@ INDI\n1 NAME Татьяна /Тестова/\n1 BIRT\n2 DATE 1910\n2 PLAC Покровка, Новоторжский уезд, Тверская губерния\n1 DEAT Y\n1 FAMC @F1@\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n1 CHIL @I5@\n1 MARR\n2 DATE 1909\n2 PLAC Покровка, Новоторжский уезд, Тверская губерния\n0 TRLR\n";
 ;
@@ -1376,9 +1478,13 @@ const repoLink=new URLSearchParams(location.search).get('from')==='github';
 const tagged=s=>repoLink?s.replaceAll('https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#','https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#'):s;
 const offerLink=document.querySelector('.offer a');
 offerLink.href=tagged(offerLink.href);
+el('line-price').href=tagged(el('line-price').href);
 let ticket=0;
 function reset(){
  ++ticket;
+ el('line').hidden=true;
+ for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
+ el('start').onchange=el('end').onchange=el('save-line').onclick=null;
  el('matches').hidden=true;el('matches').replaceChildren();
  el('file').value='';el('result').hidden=el('clear').hidden=el('plan').hidden=true;
  for(const id of ['status','preview','lookup','warnings','counts','loss','error'])el(id).replaceChildren();
@@ -1423,13 +1529,84 @@ function showRows(plan,pair){
  box.hidden=false;
 }
 const comparison="0 HEAD\n1 SOUR TEST\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Алексей\n1 BIRT\n2 DATE 19 FEB 1916\n2 PLAC Верхние Серги\n1 FAMC @F1@\n0 @I2@ INDI\n1 NAME Николай\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Анна\n1 FAMS @F1@\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n0 TRLR";
-async function run(file,pair=false){
+const branchExample=`0 HEAD
+1 SOUR TEST
+1 CHAR UTF-8
+0 @1@ INDI
+1 NAME Вера /Луговая/
+1 BIRT
+2 DATE 1916
+2 SOUR @A@
+1 FAMC @F1@
+0 @2@ INDI
+1 NAME Андрей /Луговой/
+1 BIRT
+2 DATE 1888
+1 FAMC @F2@
+1 FAMS @F1@
+0 @3@ INDI
+1 NAME Мария /Речная/
+1 CHR
+2 DATE 1863
+2 SOUR @B@
+1 FAMS @F2@
+1 FAMC @F3@
+0 @4@ INDI
+1 NAME Степан /Речной/
+1 BIRT
+2 DATE 1839
+1 FAMS @F3@
+0 @F1@ FAM
+1 HUSB @2@
+1 CHIL @1@
+0 @F2@ FAM
+1 WIFE @3@
+1 CHIL @2@
+0 @F3@ FAM
+1 HUSB @4@
+1 CHIL @3@
+0 @A@ SOUR
+1 TITL Учебная запись 1
+0 @B@ SOUR
+1 TITL Учебная запись 2
+0 TRLR`;
+function showBranch(index,people,names){
+ if(!index.starts.length)return;
+ const start=el('start'),end=el('end');
+ const counts=new Map();
+ for(const {profile:{name}} of people)counts.set(name,1+(counts.get(name)||0));
+ const option=id=>new Option(names.get(id),id);
+ start.replaceChildren(...index.starts.map(option));
+ start.onchange=()=>{
+   const trace=index.trace(start.value);
+   end.replaceChildren(...trace.ancestors.map(option));
+   end.selectedIndex=end.options.length-1;
+   end.onchange=()=>{
+     const steps=trace.path(end.value);
+     el('steps').replaceChildren();
+     for(const e of steps){
+       const name=ref=>{
+         const value=people[ref.number-1].profile.name;
+         return counts.get(value)>1?'№ '+ref.number+' '+value:value;
+       };
+       const li=append('steps','li',name(e.child)+' → '+(e.adopted?'приёмный родитель · ':'')+name(e.parent));
+       const note=document.createElement('span');
+       note.textContent=Lineage.label(e);if(!e.hit)note.className='gap';li.append(note);
+     }
+     el('advice').textContent=Lineage.next(steps);
+     el('save-line').onclick=()=>download('Проверка ветки.md',Lineage.markdown(steps),'text/markdown;charset=utf-8');
+   };
+   end.onchange();
+ };
+ start.onchange();el('line').hidden=false;
+}
+async function run(file,pair=false,branch=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:example;
+   const text=file?Transfer.decode(await file.arrayBuffer()):pair?comparison:branch?branchExample:example;
    if(ticket!==current)return;
-   const {changes,warnings,counts}=await Transfer.convert(text);
+   const {changes,warnings,counts,lineage}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
@@ -1437,6 +1614,7 @@ async function run(file,pair=false){
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
+   showBranch(lineage,people,names);
    el('loss').textContent='В файле отмечено ссылок на файлы — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
    if(warnings.length>12)append('warnings','p','Ещё замечаний — '+(warnings.length-12)+'.');
@@ -1465,6 +1643,8 @@ async function run(file,pair=false){
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('alexey').onclick=()=>run(null,true);
+el('branch').onclick=()=>run(null,false,true);
+if(location.hash==='#branch')run(null,false,true);
 if(location.hash==='#alexey')run(null,true);
 el('clear').onclick=()=>{reset();el('file').focus()};
 window.addEventListener('pagehide',reset);</script>

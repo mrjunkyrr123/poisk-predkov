@@ -13,6 +13,8 @@
 !/example.ged
 !/example.js
 !/transfer.js
+!/lineage.js
+!/test-lineage.cjs
 !/sources.js
 !/book.js
 !/test-book.cjs

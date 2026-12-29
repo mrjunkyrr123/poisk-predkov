@@ -1,0 +1,277 @@
+"""Search public indexes without network access. Optional new Markdown file for a list."""
+import argparse
+import csv
+from datetime import date, timedelta
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1] / "references"
+SHIFT = timedelta(days=13)  # Only for dates surrounding this specific register.
+VARIANTS = [
+    ("Анфиса", "Анфуса"), ("Иван", "Иоанн"), ("Степан", "Стефан"), ("Фёдор", "Феодор"), ("Татьяна", "Татиана"),
+    ("Дмитрий", "Димитрий"), ("Сергей", "Сергий"), ("Елизавета", "Елисавета"),
+    ("Наталья", "Наталия"), ("Семён", "Симеон"), ("Дарья", "Дария"), ("Яков", "Иаков"),
+    ("Прасковья", "Параскева"), ("Алексей", "Алексий"), ("Илья", "Илия"), ("Авдотья", "Евдокия")
+]
+
+
+def rows(name):
+    with (ROOT / name).open(encoding="utf-8", newline="") as src:
+        return list(csv.DictReader(src, delimiter="\t"))
+
+
+def key(text):
+    return text.casefold().replace("ё", "е")
+
+
+def forms(text):
+    word = key(text)
+    for pair in VARIANTS:
+        group = set(map(key, pair))
+        if word in group:
+            return group
+    return {word}
+
+
+def words(text):
+    return re.findall(r"[^\W_]+", key(text))
+
+
+def stem(word):
+    if word in ("область", "области"):
+        return "област"
+    if word in ("край", "края"):
+        return "кра"
+    return re.sub(r"ск(?:ая|ой|ую|ие|их|ий|ого|ом)$", "ск", word)
+
+
+def find_sources(catalog, term):
+    wanted = [stem(w) for w in words(term)]
+    hits = {}
+    if wanted:
+        for record in catalog:
+            title = record["title"]
+            tokens = words(title)
+            if all(any(token.startswith(s) for token in tokens) for s in wanted):
+                hits.setdefault(record["url"], []).append(title)
+    return hits
+
+
+def find_records(book, *, number="", child="", father="", mother="", day=None,
+                 event="either", style="either"):
+    number = number.strip().upper()
+    names = {field: forms(name.strip()) for field, name in
+             (("child", child), ("father", father), ("mother", mother)) if name.strip()}
+    if not (names or number or day):
+        raise ValueError("Нужно имя, номер или дата.")
+    if number and not re.fullmatch(r"[МЖ]?[1-9]\d{0,2}", number):
+        raise ValueError("Пример номера — М27, Ж36 или 36.")
+    hits = []
+    for row in book:
+        if number and number not in (row["number"], row["number"][1:]):
+            continue
+        if not all(key(row[k]) in v for k, v in names.items()):
+            continue
+        reasons = []
+        if day:
+            for field, label in (("birth", "рождение"), ("baptism", "крещение")):
+                if event not in ("either", field):
+                    continue
+                old = date.fromisoformat(row[field])
+                if style in ("either", "old") and old == day:
+                    reasons.append(label + " по старому стилю")
+                if style in ("either", "new") and old + SHIFT == day:
+                    reasons.append(label + " по новому стилю")
+            if not reasons:
+                continue
+        hits.append((row, reasons))
+    return hits
+
+
+def card_url(number):
+    slug = ("m" if number[0] == "М" else "zh") + number[1:]
+    return PICKER + "zapis-" + slug
+
+
+def render(hits):
+    yield "# Верхние Серги · Введенская церковь · книга 1916 года"
+    yield ""
+    yield f"Совпадений в предварительном указателе крещений — {len(hits)}. Даты в книге по старому стилю."
+    for row, reasons in hits:
+        yield ""
+        yield f"## {row['number']} · {row['child']}"
+        if reasons:
+            yield "Совпадение по дате — " + " или ".join(reasons) + "."
+        for col, label in (("birth", "Рождение"), ("baptism", "Крещение")):
+            old = date.fromisoformat(row[col])
+            yield f"- {label} — {old:%d.%m.%Y} ст. ст. / {old+SHIFT:%d.%m.%Y} н. ст."
+        for col, label in (("father", "Имя отца"), ("mother", "Имя матери")):
+            yield f"- {label} — " + (row[col] or "нет в указателе") + "."
+        yield f"- [Карточка и сверка записи]({card_url(row['number'])})"
+        leaf = int(row["leaf"])
+        yield f"- [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']})"
+    if hits:
+        yield ""
+        yield "Проверьте строки по оригиналу. Совпадение имён само по себе не устанавливает родство."
+
+
+HEADERS = "Ресурс Ребёнок Отец Мать Дата Событие Стиль Номер".split()
+EVENTS = {"": "either", "рождение": "birth", "крещение": "baptism"}
+STYLES = {"": "either", "старый": "old", "новый": "new"}
+PICKER = "https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#"
+
+
+def batch(path):
+    if path.suffix.lower() not in (".csv", ".tsv") or not path.is_file() or path.stat().st_size > 1024*1024:
+        raise ValueError("Выберите таблицу CSV или TSV до 1 МБ.")
+    book, catalog = rows("sergi.tsv"), rows("sources.tsv")
+    records, resources, counts = {}, {}, {}
+    with path.open(encoding="utf-8-sig", newline="") as src:
+        head = src.readline()
+        sep = "\t" if "\t" in head else ";" if ";" in head else ","
+        src.seek(0)
+        data = csv.reader(src, delimiter=sep, strict=True)
+        if [key(s.strip()) for s in next(data, [])] != [key(s) for s in HEADERS]:
+            raise ValueError("Нужны восемь граф в порядке из primer.csv.")
+        for n, fields in enumerate(data, 1):
+            if n > 500:
+                raise ValueError("В одном списке допустимо до 500 строк.")
+            if not any(item.strip() for item in fields):
+                continue
+            if len(fields) != 8:
+                raise ValueError(f"В строке {n} нужно восемь граф.")
+            term, child, father, mother, when, event, style, number = (item.strip() for item in fields)
+            if term:
+                if any((child, father, mother, when, event, style, number)):
+                    raise ValueError(f"Строка {n}. Запрос к каталогу и поиск в книге разделите на две строки.")
+                for url, titles in find_sources(catalog, term).items():
+                    found = resources.setdefault(url, ([], []))
+                    found[0].append(n)
+                    found[1].extend(t for t in titles if t not in found[1])
+                continue
+            if (event or style) and not when:
+                raise ValueError(f"Строка {n}. Для события или стиля нужна дата.")
+            try:
+                if re.fullmatch(r"[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}", when):
+                    when = date(*reversed(list(map(int, when.split(".")))))
+                elif re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", when):
+                    when = date.fromisoformat(when)
+                elif when:
+                    raise ValueError()
+                hits = find_records(book, child=child, father=father, mother=mother, day=when or None,
+                                    number=number, event=EVENTS[key(event)], style=STYLES[key(style)])
+            except (KeyError, ValueError):
+                raise ValueError(f"Строка {n}. Сверьте номер, дату, событие и стиль с примером.") from None
+            if hits:
+                counts[n] = len(hits)
+            for record, reasons in hits:
+                records.setdefault(record["number"], (record, []))[1].append((n, reasons))
+    if not (records or resources):
+        return ""
+    out = ["# Находки по списку", "",
+           "Запросы пронумерованы по строкам исходной таблицы после заголовка. Показаны только совпадения.", ""]
+    if records:
+        spreads = {}
+        for record, matches in records.values():
+            spreads.setdefault(int(record["leaf"]), []).append((record, matches))
+        out += ["## Верхние Серги · Введенская церковь · 1916 год", "",
+                f"Записей в указателе — {len(records)}. Разворотов для сверки — {len(spreads)}. ГАСО, ф. 6, оп. 11, д. 403.", "",
+                "Даты в книге по старому стилю. Имена прочитаны предварительно. Сначала сверьте по скану родителей и обе даты. Родство требует отдельного подтверждения.", "",
+                "| Запрос | Записей |", "|---|---:|"]
+        out.extend(f"| {n} | {total} |" for n, total in counts.items())
+        out.extend(["", "Одна запись может подходить нескольким запросам. Номера М и Ж относятся к разным рядам."])
+        for leaf, group in sorted(spreads.items()):
+            url = group[0][0]["url"]
+            out.extend(["", f"### [Л. {leaf} об. — {leaf+1} · открыть скан]({url})"])
+            for row, matches in group:
+                number = row["number"]
+                out.extend(["", f"#### [{number} · {row['child']}]({card_url(number)})", ""])
+                for n, reasons in matches:
+                    why = " — " + " или ".join(reasons) if reasons else ""
+                    out.append(f"- Запрос {n}{why}.")
+                for col, label in (("birth", "Рождение"), ("baptism", "Крещение")):
+                    old = date.fromisoformat(row[col])
+                    out.append(f"- {label} — {old:%d.%m.%Y} ст. ст. / {old+SHIFT:%d.%m.%Y} н. ст.")
+                for col, role in (("father", "Отец"), ("mother", "Мать")):
+                    if row[col]:
+                        out.append(f"- {role} — {row[col]}.")
+                out.append("- [ ] Сверено с рукописью")
+        out.extend(["", "Если сомневаетесь в чтении, откройте карточку по номеру и выберите «Узнать цену сверки этой записи». Стоимость и срок согласуются отдельно."])
+    if resources:
+        out.extend(["", "## Куда обратиться", "", "Совпадения по названиям ресурсов. Проверьте территорию и период по описи.", ""])
+        for url, (numbers, titles) in resources.items():
+            label = ", ".join(map(str, numbers))
+            out.append(f"- № {label} · {' / '.join(titles)} — <{url}>")
+        if "https://archives.tverreg.ru/" in resources:
+            out.extend(["", "### Тверская область",
+                        "", "[Форма о рождении с XVIII века по 1925 год включительно](https://archives.tverreg.ru/request_forms?p_p_id=requestPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_requestPortlet_request_type_id=5) · [Все формы](https://archives.tverreg.ru/request_forms)",
+                        "", "Перед входом подготовьте ФИО, дату и место рождения, сведения об отце и матери, вероисповедание. Проверьте, где крестили или регистрировали рождение. Укажите цель и способ получения ответа. Для отправки нужна регистрация. Если сведения неизвестны, уточните у архива, как заполнить поля."])
+        if "https://gato.tularegion.ru/" in resources:
+            out.extend(["", "### Тульская область", "",
+                        "[Генеалогический поиск](https://gato.tularegion.ru/readingrooms/genealogy) · [Прейскурант](https://gato.tularegion.ru/pricelist) · [Подать запрос](https://gato.tularegion.ru/private/rq)",
+                        "", "Уточните, нужна ли копия известного листа, поиск отдельного факта или исследование нескольких поколений. Это разные позиции прейскуранта. Для подачи через кабинет потребуется вход."])
+        out.extend(["", "### Черновик для архива", "", "Здравствуйте! Ищу [событие, место, год и имя]. Подскажите, сохранилась ли книга за этот период, каков её шифр и можно ли посмотреть сканы? Если требуется платный поиск, прошу заранее сообщить стоимость и срок. Платную работу прошу начать только после моего согласия."])
+    out.extend(["", f"[Поиск по архивам]({PICKER}route) · [Согласовать стоимость сверки одной записи]({PICKER}sverka)", ""])
+    return "\n".join(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Подбор открытых источников или записей о крещении")
+    actions = parser.add_subparsers(dest="action", required=True)
+    sources = actions.add_parser("sources", help="Поиск по заголовкам ресурсов")
+    sources.add_argument("term", help="Регион или название архива")
+    sergi = actions.add_parser("sergi", help="Верхние Серги, крещения 1916 года")
+    for option in ("child", "father", "mother", "number"):
+        sergi.add_argument("--"+option, default="")
+    sergi.add_argument("--date", type=date.fromisoformat, metavar="YYYY-MM-DD")
+    sergi.add_argument("--style", choices=("either", "old", "new"), default="either")
+    sergi.add_argument("--event", choices=("either", "birth", "baptism"), default="either")
+    many = actions.add_parser("list", help="Сводка по списку запросов из CSV или TSV")
+    many.add_argument("table", type=Path)
+    many.add_argument("--save", type=Path, help="Сохранить находки в новый файл Markdown")
+    args = parser.parse_args()
+    if args.action == "list":
+        try:
+            if args.save and args.save.suffix.lower() != ".md":
+                raise ValueError("Для сводки укажите новое имя файла с расширением .md.")
+            report = batch(args.table)
+            if report:
+                if args.save:
+                    with args.save.open("x", encoding="utf-8", newline="") as dst:
+                        dst.write(report)
+                else:
+                    print(report, end="")
+        except FileExistsError:
+            parser.error("Файл уже существует. Выберите новое имя для сводки.")
+        except (UnicodeError, csv.Error, OSError):
+            parser.error("Проверьте доступ к файлам, кодировку UTF-8 и формат таблицы.")
+        except ValueError as exc:
+            parser.error(str(exc))
+        return
+    if args.action == "sources":
+        if not words(args.term):
+            parser.error("Укажите поисковые слова.")
+        hits = find_sources(rows("sources.tsv"), args.term)
+        if not hits:
+            return
+        print("# Подходящих адресов в каталоге —", len(hits))
+        for url, titles in hits.items():
+            print("\n- " + " / ".join(titles) + " — <" + url + ">")
+        print("\nУточните территорию, период и наличие дела в каждом выбранном источнике.")
+        return
+    if not args.date and (args.style != "either" or args.event != "either"):
+        parser.error("Для стиля или вида даты нужен параметр --date.")
+    try:
+        hits = find_records(rows("sergi.tsv"), number=args.number, child=args.child, father=args.father,
+                            mother=args.mother, day=args.date, event=args.event, style=args.style)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if hits:
+        print("\n".join(render(hits)))
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    main()

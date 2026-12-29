@@ -1,0 +1,181 @@
+"""Read-only MCP stdio interface for the two bundled public indexes. Python 3.9+."""
+from datetime import date
+import json
+from pathlib import Path
+import re
+import runpy
+import sys
+
+find = runpy.run_path(str(Path(__file__).with_name("find.py")))
+book = find["rows"]("sergi.tsv")
+catalog = find["rows"]("sources.tsv")
+current = "2026-07-28"
+legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+versions = [current, *legacy]
+caps = {"tools": {"listChanged": False}}
+info = {"name": "archive-clues", "version": "1.0.1"}
+guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
+            "с номером, ссылками на скан и карточку. Не утверждай родство. "
+            "Пустую выдачу не сохраняй и не иллюстрируй.")
+size = 12
+
+
+def text(description, **extra):
+    return dict(type="string", description=description, minLength=1, maxLength=100, **extra)
+
+
+def tool(name, description, fields, required=()):
+    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 354,
+                        "description": "Для продолжения передай next_offset из прошлого ответа."}
+    return {"name": name, "description": description,
+            "inputSchema": {"type": "object", "properties": fields,
+                            "additionalProperties": False, "required": list(required)},
+            "annotations": {"readOnlyHint": True, "openWorldHint": False,
+                            "destructiveHint": False, "idempotentHint": True}}
+
+
+tools = [
+    tool("archive_sources", "Найти ресурсы по названию или региону в локальном каталоге. Без сетевых запросов.",
+         {"region": text("Регион или название учреждения, например Тверская область.")}, ("region",)),
+    tool("sergi_baptisms", "Только Верхние Серги, Введенская церковь, книга 1916 года. "
+         "Нужно хотя бы одно личное имя, номер или дата. Фамилии в указатель не включены.",
+         {"number": text("Номер, например М27 или Ж48. Без буквы проверяются оба ряда."),
+          "child": text("Личное имя ребёнка, именительный падеж."),
+          "father": text("Личное имя отца."), "mother": text("Личное имя матери."),
+          "day": text("Дата ГГГГ-ММ-ДД.", pattern=r"^\d{4}-\d{2}-\d{2}$"),
+          "event": text("Рождение, крещение или оба варианта.", enum=["birth", "baptism", "either"]),
+          "style": text("Старый, новый или оба стиля.", enum=["old", "new", "either"])})
+]
+
+
+def unpack(schema, args):
+    if not isinstance(args, dict) or set(args) - schema["properties"].keys() or set(schema["required"]) - args.keys():
+        raise ValueError("Проверьте названия и наличие полей.")
+    data = {}
+    for key, value in args.items():
+        spec = schema["properties"][key]
+        if key == "offset":
+            if type(value) is not int or not 0 <= value <= spec["maximum"]:
+                raise ValueError("Для продолжения передайте next_offset.")
+        else:
+            if not isinstance(value, str) or not value.strip() or len(value) > spec["maxLength"]:
+                raise ValueError("Пустые поля пропустите. До 100 знаков на поле.")
+            value = value.strip()
+            if "enum" in spec and value not in spec["enum"]:
+                raise ValueError("Проверьте событие и календарный стиль.")
+        data[key] = value
+    return data
+
+
+def record(row, reasons):
+    n, leaf = row["number"], int(row["leaf"])
+    result = {"number": n, "child": row["child"], "father": row["father"] or None,
+              "mother": row["mother"] or None, "date_matches": reasons,
+              "reference": f"ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}",
+              "scan": row["url"], "card": find["card_url"](n)}
+    for key in ("birth", "baptism"):
+        old = date.fromisoformat(row[key])
+        result[key] = {"old": old.isoformat(), "new": (old + find["SHIFT"]).isoformat()}
+    return result
+
+
+def lookup(name, args):
+    schema = next((t["inputSchema"] for t in tools if t["name"] == name), None)
+    if schema is None:
+        raise ValueError("Инструмент не найден.")
+    data = unpack(schema, args)
+    start = data.pop("offset", 0)
+    if name == "archive_sources":
+        if not find["words"](data["region"]):
+            raise ValueError("Укажите регион или учреждение.")
+        matches = find["find_sources"](catalog, data["region"])
+        hits = [{"titles": titles, "url": url} for url, titles in matches.items()]
+        note = "Каталог открытых ресурсов. Наличие нужной записи проверяется отдельно."
+        page = hits[start:start+size]
+    else:
+        if "day" in data:
+            try:
+                if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", data["day"]):
+                    raise ValueError
+                data["day"] = date.fromisoformat(data["day"])
+            except ValueError:
+                raise ValueError("Проверьте дату в формате ГГГГ-ММ-ДД.") from None
+        elif "style" in data or "event" in data:
+            raise ValueError("Для фильтра по календарю или событию укажите день.")
+        hits = find["find_records"](book, **data)
+        note = ("Верхние Серги, Введенская церковь, книга 1916 года. Предварительный указатель. "
+                "Пустое имя означает пробел в указателе. Сверьте каждый номер по скану. "
+                "Совпадение имён само по себе не подтверждает родство.")
+        page = [record(row, why) for row, why in hits[start:start+size]]
+    result = {"total": len(hits), "items": page}
+    if page:
+        result["scope"] = note
+        if start + size < len(hits):
+            result["next_offset"] = start + size
+    return result
+
+
+def dispatch(msg, state):
+    key, method, params = msg["id"], msg.get("method"), msg.get("params", {})
+    def error(code, message, **data):
+        err = {"code": code, "message": message}
+        if data:
+            err["data"] = data
+        return {"jsonrpc": "2.0", "id": key, "error": err}
+
+    if not isinstance(params, dict) or not isinstance(params.get("_meta", {}), dict):
+        return error(-32602, "Invalid params")
+    version = params.get("_meta", {}).get("io.modelcontextprotocol/protocolVersion")
+    if version is not None and version != current:
+        return error(-32022, "Unsupported protocol version", requested=version, supported=versions)
+    if method == "initialize":
+        requested = params.get("protocolVersion")
+        state["legacy"] = requested if requested in legacy else legacy[0]
+        out = {"protocolVersion": state["legacy"], "capabilities": caps,
+               "serverInfo": info, "instructions": guidance}
+    elif method == "server/discover":
+        out = {"supportedVersions": versions, "capabilities": caps, "instructions": guidance}
+    elif method == "ping":
+        out = {}
+    elif not version and "legacy" not in state:
+        return error(-32600, "Initialize first")
+    elif method == "tools/list":
+        out = {"tools": tools}
+    elif method == "tools/call":
+        if params.get("name") not in [t["name"] for t in tools]:
+            return error(-32602, "Unknown tool")
+        try:
+            data = lookup(params["name"], params.get("arguments", {}))
+            out = {"content": [{"type": "text", "text": json.dumps(data, ensure_ascii=False)}]}
+            if version or state.get("legacy") in legacy[:2]:
+                out["structuredContent"] = data
+        except ValueError as exc:
+            out = {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+    else:
+        return error(-32601, "Method not found")
+    if version and method in ("server/discover", "tools/list"):
+        out.update(ttlMs=0, cacheScope="private")
+    if version and method in ("server/discover", "tools/list", "tools/call"):
+        out["resultType"] = "complete"
+    return {"jsonrpc": "2.0", "id": key, "result": out}
+
+
+def main():
+    state = {}
+    for raw in sys.stdin.buffer:
+        try:
+            msg = json.loads(raw.decode("utf-8"))
+            if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
+                reply = {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}}
+            elif "id" not in msg or "method" not in msg:
+                continue
+            else:
+                reply = dispatch(msg, state)
+        except (ValueError, RecursionError):
+            reply = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+        sys.stdout.buffer.write(json.dumps(reply, ensure_ascii=True, separators=(",", ":")).encode("ascii") + b"\n")
+        sys.stdout.buffer.flush()
+
+
+if __name__ == "__main__":
+    main()

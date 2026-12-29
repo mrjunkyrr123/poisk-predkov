@@ -15,6 +15,20 @@
 
 **Russian genealogy skill for Codex and Claude Code.** Search parish registers in Russia by place and year, compare baptism entries with the original scans, or check a GEDCOM file in your browser. [Installation and sample search](MCP.md#install). The index uses Russian names and Cyrillic spelling.
 
+## Как отличить двух Николаев по фамилии отца
+
+> Найди в Верхних Сергах за 1916 год Николая. Отец Пётр Анисимов, мать Мария. Покажи номер записи и скан.
+
+По одним именам подходят две семьи. В [М157](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m157) отец записан в указателе как Пётр Анисимов, в [М160](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m160) — Пётр Богаткин. Чтобы получить только М157, запустите из корня текущей версии репозитория
+
+```text
+python -I -S -B archive-clues/scripts/find.py sergi --child Николай --father Пётр --mother Мария --surname Анисимов
+```
+
+Добавьте `--save Николай.md`, чтобы сохранить находку в новом файле. Ссылка в отчёте ведёт к развороту ГАСО. Сверьте графу родителей с семейным документом.
+
+Фамилия отца предварительно прочитана в 127 из 354 записей. В этой части указателя 57 разных фамилий. Если фамилии нет, повторите поиск по дате и именам. Пустая графа в указателе не исключает семью.
+
 ## Почему одно совпадение может вести к чужой семье
 
 В семейной выписке «Василий, отец Андрей, 14 апреля 1916 года». Если считать эту дату днём рождения по новому стилю, подходит только [М42](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m42). Но на [том же развороте](https://metriki.gaso-ural.ru/show/images/1344040/) есть ещё один Василий, сын Андрея. Его в этот день крестили. Если мать звали Матрона, проверьте [М41](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m41).

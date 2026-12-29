@@ -46,6 +46,7 @@ class Search(unittest.TestCase):
             ('tools/list', {}),
             call('sergi_baptisms', **q),
             call('sergi_baptisms', **q, father='Николай', mother='Анна'),
+            call('sergi_baptisms', child='Николай', father='Пётр', mother='Мария', surname='Богаткин'),
             call('archive_sources', region='Тверская область'),
             call('archive_places', query='Дальняя Липовица', year=1760),
         ]
@@ -59,9 +60,10 @@ class Search(unittest.TestCase):
         self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places'})
         for result in results[2:]:
             self.assertEqual(json.loads(result['content'][0]['text']), result['structuredContent'])
-        both, one, region, sources = [r['structuredContent']['items'] for r in results[2:]]
+        both, one, surname, region, sources = [r['structuredContent']['items'] for r in results[2:]]
         self.assertEqual([row['number'] for row in both], ['М15', 'М16'])
         self.assertEqual(one, [both[1]])
+        self.assertEqual([(r['number'], r['father_surname']) for r in surname], [('М160', 'Богаткин')])
         self.assertTrue(region)
         self.assertEqual([x['url'].split('/')[-1] for x in sources], ['419379599', '419381048'])
         self.assertTrue(all(x['guide'] == URL + 'tambov' for x in sources))
@@ -160,6 +162,61 @@ class Search(unittest.TestCase):
                 execute('find.py', 'places', 'Балыклей', '--save', str(out))
             self.assertEqual(out.read_text('utf-8'), text)
 
+    def test_surnames(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        with (REF / 'sergi.tsv').open(encoding='utf-8') as src:
+            rows = list(csv.DictReader(src, delimiter='\t'))
+        names = {r['father_surname'] for r in rows if r['father_surname']}
+        self.assertEqual(len(names), 57)
+        self.assertEqual(sum(bool(r['father_surname']) for r in rows), 127)
+        for name in names:
+            numbers = [r['number'] for r in rows if r['father_surname'] == name]
+            for ending in (('', 'а', 'ы', 'ых') if name.endswith(('ов', 'ев', 'ин')) else ('',)):
+                ans = lookup('sergi_baptisms', dict(surname=(name + ending).upper()))
+                self.assertEqual([x['number'] for x in ans['items']], numbers)
+                self.assertEqual(ans['total'], len(numbers))
+                self.assertNotIn('unread_surnames', ans)
+        self.assertEqual(lookup('sergi_baptisms', dict(surname='ФЁДОРОВА'))['items'][0]['number'], 'Ж21')
+        q = dict(child='Зоя', father='Андрей', mother='Анастасия', surname='Округина')
+        answer = lookup('sergi_baptisms', q)
+        self.assertEqual(answer['total'], 1)
+        self.assertEqual([x['number'] for x in answer['items']], ['Ж179'])
+        self.assertEqual([x['number'] for x in answer['unread_surnames']], ['Ж75'])
+        self.assertIsNone(answer['unread_surnames'][0]['father_surname'])
+        self.assertNotIn('unread_surnames', lookup('sergi_baptisms', dict(q, offset=1)))
+        self.assertEqual(lookup('sergi_baptisms', dict(q, number='Ж75')), {'total': 0, 'items': []})
+
+    def test_surname_reports(self):
+        args = ('sergi', '--child', 'Николай', '--father', 'Пётр', '--mother', 'Мария')
+        both = execute('find.py', *args)
+        self.assertIn('## М157', both)
+        self.assertIn('## М160', both)
+        with tempfile.TemporaryDirectory() as folder:
+            md = Path(folder) / 'Николай.md'
+            save = (*args, '--save', str(md), '--surname')
+            self.assertEqual(execute('find.py', *save, 'Анисим'), '')
+            self.assertFalse(md.exists())
+            self.assertEqual(execute('find.py', *save, 'Анисимов'), '')
+            sample = md.read_text('utf-8')
+            self.assertIn(URL + 'zapis-m157', sample)
+            self.assertNotIn('М160', sample)
+            self.assertIn('1343956/', sample)
+            with self.assertRaises(subprocess.CalledProcessError):
+                execute('find.py', *save, 'Богаткин')
+            self.assertEqual(sample, md.read_text('utf-8'))
+            header = (REF / 'primer.csv').read_text('utf-8-sig').splitlines()[0] + ';Фамилия отца\n'
+            for ext, sep in [('csv', ';'), ('tsv', '\t')]:
+                table = Path(folder) / ('list.' + ext)
+                table.write_text((header + ';Зоя;Андрей;Анастасия;;;;;Округина\n').replace(';', sep), 'utf-8')
+                out = execute('find.py', 'list', str(table))
+                self.assertIn(URL + 'zapis-zh179', out)
+                self.assertIn('Ж75', out)
+                self.assertIn('1344133/', out)
+            for bad in ['Архив;;;;;;;;Округин', ';Зоя;;;;;;']:
+                table.write_text((header + bad).replace(';', '\t'), 'utf-8')
+                with self.assertRaises(subprocess.CalledProcessError):
+                    execute('find.py', 'list', str(table))
+
     def test_cards(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
         with (REF / 'sergi.tsv').open(encoding='utf-8-sig') as f:
@@ -174,7 +231,7 @@ class Search(unittest.TestCase):
             self.assertEqual(item['card'], URL + 'zapis-' + number.replace('М', 'm').replace('Ж', 'zh'))
             self.assertEqual(item['scan'], row['url'])
             self.assertEqual(item['number'], number)
-            for name in ('child', 'father', 'mother'):
+            for name in ('child', 'father', 'mother', 'father_surname'):
                 self.assertEqual(item[name], row[name] or None)
             for event in ('birth', 'baptism'):
                 self.assertEqual(item[event]['old'], row[event])

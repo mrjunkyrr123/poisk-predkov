@@ -14,7 +14,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.1.0"}
+info = {"name": "archive-clues", "version": "1.2.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -44,9 +44,10 @@ tools = [
     tool("archive_sources", "Найти ресурсы по названию или региону в локальном каталоге. Без сетевых запросов.",
          {"region": text("Регион или название учреждения, например Тверская область.")}, ("region",)),
     tool("sergi_baptisms", "Только Верхние Серги, Введенская церковь, книга 1916 года. "
-         "Нужно хотя бы одно личное имя, номер или дата. Фамилии в указатель не включены.",
+         "Нужно имя, фамилия отца, номер или дата. В 127 строках прочитаны 57 фамилий.",
          {"number": text("Номер, например М27 или Ж48. Без буквы проверяются оба ряда."),
           "child": text("Личное имя ребёнка, именительный падеж."),
+          "surname": text("Только фамилия отца, например Округин. Пустые фамилии не засчитываются."),
           "father": text("Личное имя отца."), "mother": text("Личное имя матери."),
           "day": text("Дата ГГГГ-ММ-ДД.", pattern=r"^\d{4}-\d{2}-\d{2}$"),
           "event": text("Рождение, крещение или оба варианта.", enum=["birth", "baptism", "either"]),
@@ -79,7 +80,8 @@ def unpack(schema, args):
 def record(row, reasons):
     n, leaf = row["number"], int(row["leaf"])
     result = {"number": n, "child": row["child"], "father": row["father"] or None,
-              "mother": row["mother"] or None, "date_matches": reasons,
+              "mother": row["mother"] or None, "father_surname": row["father_surname"] or None,
+              "date_matches": reasons,
               "reference": f"ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}",
               "scan": row["url"], "card": find["card_url"](n)}
     for key in ("birth", "baptism"):
@@ -125,6 +127,13 @@ def lookup(name, args):
     result = {"total": len(hits), "items": page}
     if page:
         result["scope"] = note
+        if name == "sergi_baptisms":
+            result["scope"] += " " + find["SURNAME_SCOPE"]
+            if start == 0:
+                gaps = find["missing_surnames"](book, hits, **data)
+                if gaps:
+                    result["unread_surnames"] = [record(r, why) for r, why in gaps]
+                    result["scope"] += " В unread_surnames отдельно показаны строки по другим признакам. В total они не входят."
         if start + size < len(hits):
             result["next_offset"] = start + size
     return result

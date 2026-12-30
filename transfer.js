@@ -236,7 +236,7 @@ const Transfer=(()=>{
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset});
    return result;
  }
- return {decode,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
+ return {decode,parse,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 

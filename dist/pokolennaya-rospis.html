@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VJSqL8ZJZL55kyPgsCqaLuz6ehCH0xd38UMBclfrhvE='; style-src 'sha256-ljO9CiQb6XB7YQ7G2MeQzg2vhyFn1ASNkVA0mCbHV44='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mCxExqpg9yN7ova9zGy+M85uXFz2BkK0pr5VPabJN5U='; style-src 'sha256-ljO9CiQb6XB7YQ7G2MeQzg2vhyFn1ASNkVA0mCbHV44='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
 <meta name="description" content="Постройте веерное дерево из GEDCOM. Выберите предка, скачайте схему в SVG или список поколений в Markdown. Файл остаётся на устройстве.">
@@ -365,7 +365,7 @@ const Transfer=(()=>{
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset});
    return result;
  }
- return {decode,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
+ return {decode,parse,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 ;

@@ -1,9 +1,21 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xU7twu1UE2FpggoMyx6y9VnwzGexP+Vw29mJAajPXks='; style-src 'sha256-I/yS7DhLdKoBoXjarp9hohnJGKAo/jBndKcS6MvRGHs='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPT4ZidXm1ky0EavMvmo3rQPe8FkMGYDnNKo0CHOKCs='; style-src 'sha256-/D7VERyYZuIUCgrJpc6sdA57Kqw1GGQIQtxQ6u2MP68='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}
+#compare{border-block:1px solid #d5c9ad;padding:5px 0;margin:10px 0;scroll-margin:10px}
+#compare>summary,#diff-list summary{font-weight:650}
+#compare>details{font-size:15px}
+#diff-msg:not(:empty){border-left:3px solid #aa7831;padding:10px 14px;background:#f5eddb}
+#diff-list{margin-top:16px}
+#diff-list details{margin:8px 0;border-radius:10px;padding:4px 14px;background:#eff3ea}
+#diff-list details:first-child{background:#f7ecdb}
+#diff-list p{border-top:1px solid #d2d8ca;padding:9px 0;margin:0;font-size:16px}
+#diff-list button{margin:8px 0}
+#diff-tip{font-size:15px}
+#compare button,#compare label{max-width:100%;padding:11px 15px}
+#compare .row{gap:8px}
 #next-actions{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600;font-size:16px}
 #next-actions a{padding:5px 0}
 #role-list{border-left:3px solid #ae8039;padding:2px 14px;background:#f4ead6}
@@ -81,6 +93,24 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 </div>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<details id="compare">
+<summary>Сравнить два файла GEDCOM перед обновлением дерева</summary>
+<p>Даже при равном числе людей карточки могут отличаться. Выберите старую и новую выгрузку одного дерева. Каждый файл до 6 МБ и 2 000 человек. Сравнение работает на устройстве.</p>
+<div class="row"><input type="file" id="diff-old" accept=".ged,.gedcom"><label for="diff-old">1. Старый файл</label>
+<input type="file" id="diff-new" accept=".ged,.gedcom"><label for="diff-new">2. Новый файл</label>
+<button id="diff-demo">Попробовать на примере</button></div>
+<p id="diff-msg" role="status"></p>
+<div id="diff-result" hidden>
+<div class="row"><button id="diff-show" aria-pressed="false">Показать имена и данные</button><button id="diff-save" class="primary">Скачать без имён · MD</button></div>
+<div id="diff-list"></div>
+<p id="diff-tip"></p>
+<p><a id="diff-price" target="_blank" rel="noopener noreferrer">Даты расходятся? Узнать цену сверки одной записи по скану ↗</a></p>
+</div>
+<button id="diff-clear" hidden>Очистить сравнение</button>
+<details><summary>Как сопоставляются карточки?</summary>
+<p>Сравниваем уникальные коды UID или _UID, если они сохранены и точно совпадают. Номера отражают порядок в каждом файле. Даже если номера совпали, это могут быть разные люди. Без общего кода совпадение имени и даты рождения даёт только подсказку. Похожие карточки вынесены в отдельную группу, даже если их коды различаются. Тёзок автоматически не объединяем.</p>
+<p>Проверяем имя, пол, даты и места рождения, крещения и смерти, состав взрослых в семьях ребёнка. Вид родства, документы и остальные поля в это сравнение не входят. <a href="https://gedcom.familio.org/" target="_blank" rel="noopener noreferrer">Условия повторного импорта в Familio ↗</a></p></details>
+</details>
 <button id="role-demo">Отец или отчим? Проверить пример</button>
 <details id="drevo"><summary>Как перенести дерево из «Древа Жизни»?</summary>
 <p>Сохраните исходную базу. Для проверки выберите отдельный файл .ged. Архив резервной копии и картинка дерева для переноса не подходят.</p>
@@ -1655,7 +1685,7 @@ const Transfer=(()=>{
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset});
    return result;
  }
- return {decode,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
+ return {decode,parse,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 ;
@@ -1903,6 +1933,222 @@ if(typeof module!=='undefined')module.exports=FamilySheet;
 const example="0 HEAD\n1 SOUR TEST_FAMILY\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Варвара /Тестова/\n1 BIRT\n2 DATE 13 JAN 1917\n2 PLAC Верхние Серги, Свердловская область\n1 DEAT Y\n1 FAMC @F1@\n0 @I2@ INDI\n1 NAME Спиридон /Тестов/\n1 BIRT\n2 DATE ABT 1888\n2 PLAC Покровка, Самарская область\n1 DEAT Y\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Ксения /Учебная/\n1 BIRT\n2 DATE 15 APR 1890\n2 PLAC Покровка\n1 DEAT Y\n1 FAMS @F1@\n0 @I4@ INDI\n1 NAME Приватный /Примеров/\n1 BIRT\n2 DATE 20 MAY 2010\n2 PLAC Личный город\n1 NOTE Приватная заметка\n0 @I5@ INDI\n1 NAME Татьяна /Тестова/\n1 BIRT\n2 DATE 1910\n2 PLAC Покровка, Новоторжский уезд, Тверская губерния\n1 DEAT Y\n1 FAMC @F1@\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n1 CHIL @I5@\n1 MARR\n2 DATE 1909\n2 PLAC Покровка, Новоторжский уезд, Тверская губерния\n0 TRLR\n";
 ;
 'use strict';
+// Pair records within two extracts. Local GEDCOM pointers never identify a person across files.
+const GedDiff=(()=>{
+ const fields=['имя','пол','дата рождения','место рождения','дата крещения','место крещения','дата смерти','место смерти'];
+ const read=(node,tags)=>node.kids.filter(n=>tags.includes(n.tag));
+ const values=(node,tags)=>read(node,tags).map(n=>n.value);
+ function scan(text,parser){
+   const {people,families,ids}=parser.parse(text);
+   const uids=new Map(),hints=new Map();
+   function add(map,key,card){
+     if(!map.has(key))map.set(key,[]);
+     map.get(key).push(card);
+   }
+   const cards=people.map((p,i)=>{
+     const names=read(p,['NAME']).map(n=>[n.value,...read(n,['GIVN','SURN','NPFX','NSFX','SPFX','NICK','_MARNM']).map(x=>[x.tag,x.value])]);
+     const fact=(tags,sub)=>read(p,tags).flatMap(n=>values(n,[sub]).map(v=>[n.tag,v]));
+     const fields=[[...names,...values(p,['_MARNM']).map(v=>['_MARNM',v])],values(p,['SEX'])];
+     for(const tags of [['BIRT'],['CHR','BAPM'],['DEAT']])for(const sub of ['DATE','PLAC'])fields.push(fact(tags,sub));
+     const keys=[...new Set(values(p,['UID','_UID']).filter(Boolean))];
+     const name=names[0]?.[0]||'';
+     const hint=names.length===1&&name.replaceAll('/','').trim()&&fields[2].length===1&&fields[2][0][1]?
+       JSON.stringify([name,fields[2][0][1]]):null;
+     const c={number:i+1,line:p.line,name,keys,hint,fields,adults:new Set()};
+     for(const key of keys)add(uids,key,c);
+     if(hint)add(hints,hint,c);
+     return c;
+   });
+   const byId=new Map(people.map((p,i)=>[p.id,cards[i]]));
+   for(const f of families){
+     for(const child of f.children){
+       if(!byId.has(child))throw Error('Проверьте ссылку на ребёнка в семье на строке '+f.line+'.');
+       for(const adult of f.adults){
+         if(ids.get(adult)?.tag!=='INDI')throw Error('Проверьте ссылку на взрослого в семье на строке '+f.line+'.');
+         byId.get(child).adults.add(byId.get(adult));
+       }
+     }
+   }
+   return {uids,hints,cards};
+ }
+ function compare(before,after){
+   const pairs=new Map(),matched=new Set(),rows=[];
+   const unique=(map,k)=>map.get(k)?.length===1?map.get(k)[0]:null;
+   const only=(src,dest,c)=>c.keys.length===1&&unique(src.uids,c.keys[0])===c&&!dest.uids.has(c.keys[0]);
+   for(const a of before.cards){
+     if(a.keys.length!==1||unique(before.uids,a.keys[0])!==a)continue;
+     const b=unique(after.uids,a.keys[0]);
+     if(b?.keys.length!==1)continue;
+     pairs.set(a,b);matched.add(b);
+   }
+   function differences(a,b){
+     const changes=[];
+     for(const [i,key] of fields.entries())if(JSON.stringify(a.fields[i])!==JSON.stringify(b.fields[i]))changes.push(key);
+     if(a.adults.size!==b.adults.size)changes.push('число взрослых в семьях ребёнка');
+     else if([...a.adults].some(p=>!pairs.has(p))||[...b.adults].some(p=>!matched.has(p)))changes.push('взрослых в семьях ребёнка нужно сопоставить вручную');
+     else if([...a.adults].some(p=>!b.adults.has(pairs.get(p))))changes.push('состав взрослых в семьях ребёнка');
+     return changes;
+   }
+   for(const [a,b] of pairs){
+     const changes=differences(a,b);
+     if(changes.length)rows.push({kind:'changed',a,b,changes});
+   }
+   const possible=new Set();
+   for(const a of before.cards){
+     if(pairs.has(a))continue;
+     const b=a.hint&&unique(before.hints,a.hint)===a?unique(after.hints,a.hint):null;
+     if(b&&!matched.has(b)){
+       possible.add(b);
+       const changes=differences(a,b);
+       if(only(before,after,a))changes.push('старый код отсутствует в новом файле');
+       if(only(after,before,b))changes.push('новый код отсутствует в старом файле');
+       rows.push({kind:'hint',a,b,changes:changes.length?changes:null});
+     }else rows.push({kind:only(before,after,a)?'old':'manual',a});
+   }
+   for(const b of after.cards)if(!matched.has(b)&&!possible.has(b))
+     rows.push({kind:only(after,before,b)?'fresh':'manual',b});
+   return {old:before.cards.length,fresh:after.cards.length,paired:pairs.size,rows};
+ }
+ const labels={old:'Код только в старом файле',fresh:'Код только в новом файле',changed:'Проверить изменения',hint:'Совпали имя и дата · сверить вручную',manual:'Без пары · сверить вручную'};
+ const summary=r=>'Карточек в старом файле — '+r.old+', в новом — '+r.fresh+'. Пар с общим уникальным кодом — '+r.paired+'.';
+ const help='Сверьте фильтры выгрузки и сохраните обе копии. После импорта проверьте на сайте состав дерева, дубли, связи и видимость страниц, особенно у живых и исключённых людей. В файле нельзя проверить, скрыта ли страница на сайте.';
+ function line(row,named=false){
+   const part=(title,c)=>title+' № '+c.number+' (строка '+c.line+')'+(named&&c.name?' · '+c.name.replaceAll('/',''):'')+
+     (named&&row.kind==='manual'&&c.fields[2].length?' · '+c.fields[2][0][1]:'');
+   function describe(key){
+     const idx=fields.indexOf(key);
+     if(!named)return key;
+     if(key.includes('взрослых')){
+       const list=c=>[...c.adults].map(a=>'№ '+a.number).join(', ')||'—';
+       return key+' ('+list(row.a)+' → '+list(row.b)+')';
+     }
+     if(idx<0)return key;
+     const show=c=>c.fields[idx].map(v=>{
+       if(!Array.isArray(v))return v;
+       if(idx===0)return v.flat().join(' ');
+       const date=v[1].replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/g,m=>['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']['JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.indexOf(m)/4]);
+       return (v[0]==='CHR'?'CHR · ':v[0]==='BAPM'?'BAPM · ':'')+(idx%2===0?date:v[1]);
+     }).join(', ')||'—';
+     return key+' «'+show(row.a)+'» → «'+show(row.b)+'»';
+   }
+   return [row.a&&part('Было',row.a),row.b&&part('Стало',row.b)].filter(Boolean).join(' → ')+(row.changes?' · '+row.changes.map(describe).join(', '):'');
+ }
+ function groups(result){
+   return Object.entries(labels).map(([key,title])=>({title,items:result.rows.filter(r=>r.kind===key)})).filter(g=>g.items.length);
+ }
+ function markdown(result,demo=false){
+   const out=['# Сравнение двух выгрузок GEDCOM'+(demo?' · учебный пример':''),'',summary(result),'',help,'',
+     'Точное совпадение уникального UID или _UID связывает карточки для проверки. Номер означает порядок в соответствующем файле. Совпадение имени и даты рождения — только подсказка. Сравнение охватывает имя, пол, даты и места рождения, крещения и смерти, набор взрослых в семьях ребёнка. Документы и остальные поля не проверены.',''];
+   for(const g of groups(result)){
+     out.push('## '+g.title+' · '+g.items.length,'');
+     for(const row of g.items)out.push('- [ ] '+line(row));
+     out.push('');
+   }
+   return out.join('\n');
+ }
+ function example(newer){
+   const cards=newer?[
+     ['I1','Анна /Лесная/','04 NOV 1910','B'],['I2','Вера /Лесная/','1907','D'],['I7','Иван /Лесной/','1880','A']
+   ]:[
+     ['I1','Иван /Лесной/','1880','A'],['I2','Анна /Лесная/','04 NOV 1911','B'],['I3','Нина /Лесная/','1906','C']
+   ];
+   return ['0 HEAD','1 SOUR DEMO','1 CHAR UTF-8',...cards.flatMap(([id,name,date,key])=>
+     ['0 @'+id+'@ INDI','1 _UID DEMO-'+key,'1 NAME '+name,'1 BIRT','2 DATE '+date]),'0 TRLR'].join('\n');
+ }
+ return {scan,compare,groups,summary,line,help,markdown,example};
+})();
+if(typeof module!=='undefined')module.exports=GedDiff;
+;
+'use strict';
+const CompareView=(()=>{
+ const $=s=>document.getElementById('diff-'+s);
+ const inputs=[$('old'),$('new')],box=$('list'),msg=$('msg');
+ let seq=0;
+ function wipe(){
+   seq++;
+   $('result').hidden=true;
+   $('show').onclick=$('save').onclick=null;
+   box.replaceChildren();msg.textContent='';$('tip').textContent='';
+ }
+ function clear(){
+   wipe();inputs.forEach(n=>n.value='');$('clear').hidden=true;
+ }
+ function present(r,demo){
+   $('result').hidden=false;
+   $('clear').hidden=false;
+   msg.textContent=(demo?'Пример · имена вымышлены. ':'')+GedDiff.summary(r)+(r.rows.length?'':' В проверенных полях отличий не выявлено.');
+   $('tip').textContent=GedDiff.help;
+   $('price').href=document.getElementById('before-price').href;
+   let named=demo;
+   function render(){
+     $('show').textContent=named?'Скрыть имена и данные':'Показать имена и данные';
+     $('show').hidden=!r.rows.length;
+     $('show').setAttribute('aria-pressed',String(named));
+     box.replaceChildren();
+     for(const g of GedDiff.groups(r)){
+       const block=document.createElement('details'),head=document.createElement('summary'),body=document.createElement('div');
+       head.textContent=g.title+' · '+g.items.length;block.open=g.items.length<=20||!box.children.length;
+       block.append(head,body);box.append(block);
+       let pos=0;
+       function more(){
+         for(const row of g.items.slice(pos,pos+20)){
+           const p=document.createElement('p');p.textContent=GedDiff.line(row,named);body.append(p);
+         }
+         pos+=20;
+         if(pos<g.items.length){
+           const button=document.createElement('button');button.textContent='Ещё строки';
+           button.onclick=()=>{button.remove();more()};body.append(button);
+         }
+       }
+       more();
+     }
+   }
+   render();
+   $('show').onclick=()=>{named=!named;render()};
+   $('save').onclick=()=>{
+     const a=document.createElement('a');
+     a.href=URL.createObjectURL(new Blob([GedDiff.markdown(r,demo)],{type:'text/markdown;charset=utf-8'}));
+     a.download='Сравнение GEDCOM без имён.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+   };
+ }
+ async function run(){
+   wipe();const current=seq;
+   const files=inputs.map(n=>n.files[0]);
+   $('clear').hidden=!files.some(Boolean);
+   if(!files.every(Boolean)){
+     msg.textContent=files[0]?'Старая выгрузка выбрана. Выберите новую.':files[1]?'Новая выгрузка выбрана. Выберите старую.':'';return;
+   }
+   const data=[];
+   for(const [i,file] of files.entries()){
+     try{
+       if(file.size>Transfer.MAX)throw Error('Максимум 6 МБ на файл.');
+       const buf=await file.arrayBuffer();
+       if(seq!==current)return;
+       data.push(GedDiff.scan(Transfer.decode(buf),Transfer));
+     }catch(e){
+       if(seq===current)msg.textContent=(i?'Новый':'Старый')+' файл. '+e.message;
+       return;
+     }
+   }
+   present(GedDiff.compare(...data),false);
+ }
+ inputs.forEach(n=>n.onchange=run);
+ window.addEventListener('hashchange',()=>{if(location.hash==='#compare')open(false)});
+ document.querySelectorAll('a[href="#compare"]').forEach(a=>a.addEventListener('click',()=>open(false)));
+ $('clear').onclick=()=>{clear();inputs[0].focus()};
+ $('demo').onclick=()=>{
+   clear();
+   present(GedDiff.compare(...[false,true].map(n=>GedDiff.scan(GedDiff.example(n),Transfer))),true);
+ };
+ function open(demo){
+   document.getElementById('compare').open=true;
+   if(demo)$('demo').click();
+   document.getElementById('compare').scrollIntoView();
+ }
+ return {clear,open};
+})();
+;
+'use strict';
 const el=id=>document.getElementById(id);
 // Only fixed public channels. No requests, persistent tracking, URLs or names.
 const sourceChannel=(()=>{
@@ -1935,6 +2181,7 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ CompareView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
  el('sergey-options').replaceChildren();el('sergey-verdict').textContent='';
@@ -2303,6 +2550,7 @@ el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('role-demo').onclick=()=>run(null,false,'roles');
 el('role-own').onclick=()=>el('file').click();
+if(location.hash==='#compare'||location.hash==='#compare-demo')CompareView.open(location.hash==='#compare-demo');
 if(location.hash==='#step')el('role-demo').click();
 el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
 el('media-own').onclick=()=>el('file').click();

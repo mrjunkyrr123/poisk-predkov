@@ -31,6 +31,7 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ CompareView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
  el('sergey-options').replaceChildren();el('sergey-verdict').textContent='';
@@ -399,6 +400,7 @@ el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('role-demo').onclick=()=>run(null,false,'roles');
 el('role-own').onclick=()=>el('file').click();
+if(location.hash==='#compare'||location.hash==='#compare-demo')CompareView.open(location.hash==='#compare-demo');
 if(location.hash==='#step')el('role-demo').click();
 el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
 el('media-own').onclick=()=>el('file').click();

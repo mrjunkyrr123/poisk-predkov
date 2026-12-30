@@ -1,4 +1,16 @@
 *{box-sizing:border-box}
+#compare{border-block:1px solid #d5c9ad;padding:5px 0;margin:10px 0;scroll-margin:10px}
+#compare>summary,#diff-list summary{font-weight:650}
+#compare>details{font-size:15px}
+#diff-msg:not(:empty){border-left:3px solid #aa7831;padding:10px 14px;background:#f5eddb}
+#diff-list{margin-top:16px}
+#diff-list details{margin:8px 0;border-radius:10px;padding:4px 14px;background:#eff3ea}
+#diff-list details:first-child{background:#f7ecdb}
+#diff-list p{border-top:1px solid #d2d8ca;padding:9px 0;margin:0;font-size:16px}
+#diff-list button{margin:8px 0}
+#diff-tip{font-size:15px}
+#compare button,#compare label{max-width:100%;padding:11px 15px}
+#compare .row{gap:8px}
 #next-actions{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600;font-size:16px}
 #next-actions a{padding:5px 0}
 #role-list{border-left:3px solid #ae8039;padding:2px 14px;background:#f4ead6}

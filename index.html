@@ -14,6 +14,24 @@
 </div>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<details id="compare">
+<summary>Сравнить два файла GEDCOM перед обновлением дерева</summary>
+<p>Даже при равном числе людей карточки могут отличаться. Выберите старую и новую выгрузку одного дерева. Каждый файл до 6 МБ и 2 000 человек. Сравнение работает на устройстве.</p>
+<div class="row"><input type="file" id="diff-old" accept=".ged,.gedcom"><label for="diff-old">1. Старый файл</label>
+<input type="file" id="diff-new" accept=".ged,.gedcom"><label for="diff-new">2. Новый файл</label>
+<button id="diff-demo">Попробовать на примере</button></div>
+<p id="diff-msg" role="status"></p>
+<div id="diff-result" hidden>
+<div class="row"><button id="diff-show" aria-pressed="false">Показать имена и данные</button><button id="diff-save" class="primary">Скачать без имён · MD</button></div>
+<div id="diff-list"></div>
+<p id="diff-tip"></p>
+<p><a id="diff-price" target="_blank" rel="noopener noreferrer">Даты расходятся? Узнать цену сверки одной записи по скану ↗</a></p>
+</div>
+<button id="diff-clear" hidden>Очистить сравнение</button>
+<details><summary>Как сопоставляются карточки?</summary>
+<p>Сравниваем уникальные коды UID или _UID, если они сохранены и точно совпадают. Номера отражают порядок в каждом файле. Даже если номера совпали, это могут быть разные люди. Без общего кода совпадение имени и даты рождения даёт только подсказку. Похожие карточки вынесены в отдельную группу, даже если их коды различаются. Тёзок автоматически не объединяем.</p>
+<p>Проверяем имя, пол, даты и места рождения, крещения и смерти, состав взрослых в семьях ребёнка. Вид родства, документы и остальные поля в это сравнение не входят. <a href="https://gedcom.familio.org/" target="_blank" rel="noopener noreferrer">Условия повторного импорта в Familio ↗</a></p></details>
+</details>
 <button id="role-demo">Отец или отчим? Проверить пример</button>
 <details id="drevo"><summary>Как перенести дерево из «Древа Жизни»?</summary>
 <p>Сохраните исходную базу. Для проверки выберите отдельный файл .ged. Архив резервной копии и картинка дерева для переноса не подходят.</p>
@@ -133,5 +151,5 @@
 <p>Подготовьте ссылку на лист и один вопрос. Стоимость и срок согласуем до начала работы. Дерево и имена к письму не прикладываются.</p>
 <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Запросить цену сверки ↗</a></section></div>
 <footer>Бесплатно · перенос, подбор архивов и план проверки. Внешние сайты открываются только по выбранной ссылке. Подбор по имени доступен для 354 записей Введенской церкви Верхних Серёг за 1916 год.</footer></main>
-<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="app.js"></script>
+<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="app.js"></script>
 </body></html>

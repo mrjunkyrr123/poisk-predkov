@@ -1,0 +1,20 @@
+{
+  "name": "moya-rodoslovnaya",
+  "owner": {
+    "name": "Моя родословная"
+  },
+  "metadata": {
+    "description": "Поиск предков по архивам России с проверкой источников."
+  },
+  "plugins": [
+    {
+      "name": "archive-clues",
+      "source": "./archive-clues",
+      "description": "Поиск предков по открытым указателям. Ищет записи о крещении, различает тёзок и даёт ссылки на сканы.",
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    }
+  ]
+}

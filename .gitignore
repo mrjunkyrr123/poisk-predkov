@@ -1,6 +1,8 @@
 *
 !/dist/
 !/.gitignore
+!/.claude-plugin/
+!/.claude-plugin/marketplace.json
 !/.gitattributes
 !/README.md
 !/Для ИИ.md

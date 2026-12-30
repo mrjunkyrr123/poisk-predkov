@@ -2,6 +2,29 @@
 
 Бесплатный навык archive-clues от проекта «Моя родословная». Выпуск от 30 декабря 2026 года. [Альтернативная сборка с сайта, ZIP](https://moya-rodoslovnaya.ru/assets/archive-clues.zip).
 
+<a id="claude-plugin"></a>
+
+## Плагин для Claude Code
+
+Если у вас уже есть Claude Code, Git и Python от 3.9, можно обойтись без npx. Выберите один способ установки. Плагин включится для вашего пользователя во всех проектах. Для одной папки воспользуйтесь [вариантом с npx](#install). Сам навык бесплатный. Условия оплаты Claude Code зависят от вашего тарифа.
+
+Посмотрите [состав каталога](.claude-plugin/marketplace.json), [инструкцию](archive-clues/SKILL.md) и [код](archive-clues/scripts). Выполните в терминале по очереди две команды.
+
+```sh
+claude plugin marketplace add mrjunkyrr123/poisk-predkov
+claude plugin install archive-clues@moya-rodoslovnaya
+```
+
+Команда `claude plugin list` покажет включённый плагин. Откройте новый чат в Claude Code. Попробуйте задание на открытых данных.
+
+> Используй archive-clues. Найди в каталоге ревизские сказки по Карелии. Дай ссылку и годы. Можно ли по этой коллекции подтвердить, что семья жила там в 1680 году?
+
+Ожидается [коллекция FamilySearch по Карелии](https://www.familysearch.org/ru/search/collection/2502557) за 1782–1858 годы. 1680 год за пределами коллекции. Даже для 1782 года сначала нужно установить селение и проверить сохранившиеся списки. Название коллекции само по себе не доказывает родство.
+
+Теперь попробуйте [различить двух Василиев по датам](#dates). [Сверить результат с книгой в браузере](https://moya-rodoslovnaya.ru/dva-vasiliya.html?from=github). Указатели работают локально. Облачный помощник может передать текст запроса провайдеру. Этот способ установки не подключает MCP-сервер.
+
+Чтобы убрать плагин, выполните `claude plugin uninstall archive-clues@moya-rodoslovnaya`. Если каталог больше не нужен, выполните `claude plugin marketplace remove moya-rodoslovnaya`.
+
 <a id="install"></a>
 
 ## Установка одной командой из GitHub

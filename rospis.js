@@ -5,7 +5,7 @@ const priceTag=originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
 byId('price').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via=branch#sverka';
 let serial=0;
 function reset(){
- ++serial;
+ ++serial;FanView.clear();
  byId('results').hidden=byId('clear').hidden=true;
  for(const id of ['kind','first','groups','headline','mode','todo','err','warnings'])byId(id).replaceChildren();
  byId('first').onchange=byId('way').onchange=byId('save').onclick=byId('names').onclick=null;
@@ -45,10 +45,16 @@ async function run(file){
      fill(items);
      if(items.some(p=>p.id===current))first.value=current;
      byId('found').textContent=needle?'Найдено карточек — '+items.length+'.':'';
-     if(current!==first.value)render();
+     if(current!==first.value){history.length=0;render()}
    };
    first.value=lineage.starts[0];
-   let named=!file;
+   let named=!file,depth=4;
+   const history=[];
+   function changeCenter(id){
+     byId('find').value='';byId('found').textContent='';
+     fill(options);first.value=id;render();
+     byId('fan-title').focus({preventScroll:true});byId('fan').scrollIntoView({block:'start'});
+   }
    byId('kind').textContent=file?'Ваша роспись · только на устройстве':'Учебный пример · имена вымышлены';
    byId('limits').textContent=Register.tips;
    if(warnings.length||links.filter(e=>e.type!=='partner').length!==lineage.relations().length)
@@ -63,6 +69,9 @@ async function run(file){
      byId('todo').textContent=model.gaps.length?Register.task(model.gaps[0])+(model.gaps.length>1?' Все задания есть в файле Markdown.':''):
       model.rows.length===1?'Для этой карточки нет связей в выбранном направлении. Смените направление или выберите другого человека.':'Ссылки на источники есть. Откройте их и проверьте родство по тексту записи.';
      byId('open-order').hidden=model.rows.length===1;
+     FanView.show(model,people,named,!file,number=>{
+       history.push(first.value);changeCenter(people[number-1].id);
+     },history.length,()=>{if(history.length)changeCenter(history.pop())},depth,n=>{depth=n;render()});
      groups.replaceChildren();
      const byGeneration=new Map();
      for(const row of model.rows){
@@ -94,7 +103,7 @@ async function run(file){
        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
      };
    }
-   first.onchange=way.onchange=render;
+   first.onchange=way.onchange=()=>{history.length=0;render()};
    byId('names').onclick=()=>{named=!named;render()};
    render();
    byId('results').hidden=byId('clear').hidden=false;
@@ -105,4 +114,6 @@ byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
-if(location.hash==='#example')run(null);
+if(location.hash==='#example'||location.hash==='#fan')run(null).then(()=>{
+ if(location.hash==='#fan'&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
+});

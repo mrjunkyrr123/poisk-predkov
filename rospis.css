@@ -23,3 +23,21 @@ details{border-bottom:1px solid #d2c8b3;padding-bottom:10px}summary{cursor:point
 article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:12px 16px}article.alert{border-color:#b87131}article div{margin-top:4px;font-size:15px}footer{font-size:15px}#err{margin:10px 0}#err:empty,#warnings:empty,[hidden]{display:none!important}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding:29px 0;gap:16px}aside{max-width:500px}.hero:has(+noscript+#results:not([hidden])) aside{display:none}}
 @media(max-width:540px){nav a:first-child{font-size:20px}nav a:last-child{font-size:13px;text-align:right}h1{font-size:clamp(37px,10.6vw,48px)}.buttons>*:not(input),.button{width:100%;text-align:center}.fields{grid-template-columns:1fr}aside,.focus,#order{padding:17px}.person{font-size:18px}.inset2{margin-left:36px}.inset{margin-left:18px}.inset2:before,.inset:before{left:-3px;width:3px}small{letter-spacing:1px}#results,#how{padding:18px 0}}
+#fan{background:#fffcf4;border:1px solid #d5c7ac;border-radius:16px;padding:clamp(12px,2.4vw,25px);margin:22px 0}
+#fan h2{margin:0 auto 0 0}.fan-bar,.fan-key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fan-bar label{font-size:14px;display:flex;align-items:center;gap:8px}.fan-bar select{width:auto;margin:0}
+#fan button{font-size:15px;padding:12px 14px}
+#fan-live svg{display:block;width:100%;height:auto}
+#fan-scroll{overflow:auto;overscroll-behavior-x:contain}
+#fan-scroll.enlarged{max-height:70vh}#fan-scroll.enlarged #fan-live{width:1250px}
+#fan-live [data-node]{cursor:pointer;outline:none}
+#fan-live [data-node]:hover path{filter:brightness(.92)}
+#fan-live [aria-pressed=true] path{stroke:#95540d;stroke-width:6}
+#fan-live [data-node]:focus-visible path{stroke:#0a4985;stroke-width:8}
+.fan-key{gap:6px 20px;font-size:14px;margin-top:8px}.fan-key span{display:flex;align-items:center;gap:6px}
+.fan-key span:before{content:'';width:14px;height:14px;border:1px solid #99ab9d;border-radius:4px;background:linear-gradient(120deg,#adcebd 50%,#aac9d4 50%)}
+.fan-key span:nth-child(2):before{background:#f5d6a5;border-color:#c88e54}.fan-key span:last-child:before{background:#f0ece1;border-color:#c5bfae}
+.fan-card{background:#f2ecdc;padding:16px;border-radius:10px;font-size:16px}
+#fan-pick{margin:4px 0 16px}#fan-branch{margin:8px 0;padding-left:22px}#fan-branch:empty{display:none}
+#fan .buttons{margin:12px 0}
+@media(max-width:540px){#fan-zoom{flex:1}.fan-bar h2{width:100%}.fan-card{padding:12px}.fan-bar label{font-size:13px}.fan-bar{gap:9px}}

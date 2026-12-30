@@ -9,7 +9,7 @@ const html=read('index.html').replace("script-src 'self'","script-src "+digest(j
 fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'dist','index.html'),html);
 const registerCss=read('rospis.css');
-const registerJs=['transfer.js','lineage.js','sheet.js','register.js','rospis.js'].map(read).join('\n;\n');
+const registerJs=['transfer.js','lineage.js','sheet.js','register.js','fan.js','fan-view.js','rospis.js'].map(read).join('\n;\n');
 if(/<\/script/i.test(registerJs)||/<\/style/i.test(registerCss))throw Error('Invalid register source');
 const standalone=read('rospis.html').replace("script-src 'self'","script-src "+digest(registerJs)).replace("style-src 'self'","style-src "+digest(registerCss))
  .replace('<link rel="stylesheet" href="rospis.css">',()=>'<style>'+registerCss+'</style>')

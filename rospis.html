@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Поколенная роспись из GEDCOM бесплатно · Образец и файл Markdown</title>
-<meta name="description" content="Составьте роспись предков или потомков из семейного дерева. Бесплатный образец на 15 человек, ссылки на строки GEDCOM и вопросы для проверки с ИИ.">
+<title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
+<meta name="description" content="Постройте веерное дерево из GEDCOM. Выберите предка, скачайте схему в SVG или список поколений в Markdown. Файл остаётся на устройстве.">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
 <meta property="og:url" content="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
-<meta property="og:title" content="Поколенная роспись из семейного дерева">
+<meta property="og:title" content="Веер предков и поколенная роспись">
 <meta property="og:description" content="Список по поколениям и вопросы для проверки родства. Посмотрите на примере четырёх поколений или выберите свой GEDCOM.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://moya-rodoslovnaya.ru/assets/rospis-share.jpg">
@@ -20,8 +20,8 @@
 <main>
 <section class="hero">
 <div><small>Без регистрации · бесплатно</small>
-<h1>Поколенная роспись <em>из дерева</em></h1>
-<p>Выберите человека. Получите список его предков или потомков по поколениям и узнайте, какие связи стоит проверить по документам.</p>
+<h1>Веер предков <em>и роспись</em></h1>
+<p>Откройте дерево из GEDCOM. Посмотрите, сколько поколений в каждой ветке и у каких связей стоит проверить документы. Скачайте схему или список родственников.</p>
 <div class="buttons"><input id="file" type="file" accept=".ged,.gedcom"><label for="file" class="button primary">Выбрать файл .ged</label><button id="demo">Открыть пример</button></div>
 <p class="fine">До 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
 <button id="clear" hidden>Очистить данные</button><div role="alert" id="err"></div>
@@ -47,6 +47,22 @@
 <p id="warnings" role="status"></p>
 <div class="buttons"><button id="save" class="primary">Скачать роспись · MD</button><button id="names" aria-pressed="false">Показать имена и даты</button></div>
 <p class="fine" id="mode" aria-live="polite"></p>
+<section id="fan" hidden aria-labelledby="fan-title">
+<div class="fan-bar"><h2 id="fan-title" tabindex="-1">Веер предков</h2>
+<label>Поколений на схеме <select id="fan-depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+<button id="fan-zoom" aria-pressed="false">Увеличить</button></div>
+<p id="fan-stat" class="fine"></p>
+<div id="fan-scroll"><div id="fan-live"></div></div>
+<div class="fan-key"><span>Есть ссылка</span><span>✳ Сверить источник</span><span>Связь не указана или пропущена</span></div>
+<p class="fine">Нажмите на сектор, чтобы проследить ветку. Буква «П» означает приёмного родителя. Расположение слева или справа не указывает пол.</p>
+<div class="fan-card"><label>Человек на схеме<select id="fan-pick"></select></label>
+<div aria-live="polite"><strong id="fan-person"></strong><ol id="fan-branch"></ol></div>
+<div class="buttons"><button id="fan-focus" class="primary">Поставить в центр</button><button id="fan-return">Вернуться на шаг</button><button id="fan-path">Скачать ветку без имён · MD</button></div>
+<a href="#order">Узнать цену сверки одной связи ↓</a></div>
+<p id="fan-note"></p>
+<div class="buttons"><button id="fan-file" class="primary">Скачать веер · SVG</button><button id="fan-long">Самая длинная ветка без имён · MD</button></div>
+<p class="fine">Глубина считается по связям файла, включая приёмные. Документы нужно сверить отдельно. Даже без имён схема показывает родство. Перед пересылкой согласуйте её с близкими.</p>
+</section>
 <section class="focus"><small>С чего начать</small><p id="todo"></p><a id="open-order" href="#order">Узнать цену сверки записи ↓</a></section>
 <div id="groups"></div>
 <p class="fine" id="limits"></p>
@@ -54,6 +70,7 @@
 <section id="how">
 <h2>Что такое поколенная роспись?</h2>
 <p>Это нумерованный список родственников по поколениям. В восходящей росписи после выбранного человека идут его родители, затем бабушки и дедушки. В нисходящей идут дети, внуки и правнуки.</p>
+<details><summary>Как проверить, что в дереве 19 поколений?</summary><p>Если считать себя первым поколением, до девятнадцатого нужно пройти 18 связей. Столько может быть в одной ветке, даже когда в остальных неизвестны уже бабушки и дедушки. Скачайте самую длинную ветку в Markdown. Проверьте каждую пару по документам.</p><p>Веер показывает до шести поколений одновременно. Чтобы продолжить, выберите предка и поставьте его в центр. В списке один человек учтён в ближайшем поколении. Веер показывает каждое его место, поэтому длина отдельных цепочек может отличаться.</p></details>
 <details><summary>Как проверить пример с Анной?</summary><p>Откройте пример с Еленой. У Анны под № 3 в учебном файле указаны родители № 6 и № 7, но нет ссылки на запись о её рождении. Разверните третье поколение. Обе связи отмечены для сверки. Теперь выберите Михаила под № 6 и переключитесь на потомков. Увидите Анну и её дочь Елену. Имена вымышлены.</p></details>
 <details><summary>Где взять файл семейного дерева?</summary><p>Выберите текстовую выгрузку GEDCOM. Если скачан ZIP, распакуйте его и найдите файл .ged. <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#guide">Инструкции для Familio, Famiry и «Древа Жизни»</a>. Там же можно <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#sheet">распечатать схему на А4</a>.</p></details>
 <details><summary>Почему некоторые люди пропущены?</summary><p>В выбранном направлении учитываются только связи ребёнка с родителями. Братья, сёстры и супруги сами по себе в этот список не входят. Для включения связи требуются встречные записи ребёнка и семьи. Неоднозначные семьи и оспоренные связи проверьте отдельно. Приёмные связи помечены.</p></details>
@@ -68,4 +85,4 @@
 <p class="fine">Согласуем до начала работы. Перейдёте к подготовке письма. Данные дерева в него не попадут.</p>
 </section>
 <footer><a href="https://github.com/mrjunkyrr123/poisk-predkov">Код и автономная версия на GitHub</a> · <a href="https://moya-rodoslovnaya.ru/kak-sostavit-rodoslovnuyu.html">С чего начать родословную</a></footer>
-</main><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="register.js"></script><script src="rospis.js"></script></body></html>
+</main><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="register.js"></script><script src="fan.js"></script><script src="fan-view.js"></script><script src="rospis.js"></script></body></html>

@@ -3,12 +3,27 @@
 | С чего вы начинаете | Что можно получить бесплатно |
 |---|---|
 | [Знаю только фамилию](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya) | Варианты запросов к архивам и план в Markdown |
+| [Хочу увидеть ветку целиком](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github#fan) | Веер предков и проверка самой длинной ветки в Markdown |
 | [Есть дерево GEDCOM](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey) | Сверка записей, схема семьи и подготовка переноса |
 | [Есть таблицы ex-USSR Kinship Research](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github) | Проверка родства по источникам, повторы и номера строк |
 | [Ищу фронтовика](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) | Сравнение двух наградных записей по военкомату и части |
 | [Хочу проверить ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github) | Контрольное чтение 12 записей по шести сканам |
 
 [Сравнить три упоминания бойца](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl) · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Проверить ссылки QUAY](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#quay) · [Как запустить проект](#запуск-из-репозитория)
+
+## Веер предков из GEDCOM
+
+[![Веер четырёх поколений на вымышленном дереве. Два сектора требуют сверки](fan-example.svg)](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github#fan)
+
+[Открыть пример](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github#fan) · [Выбрать свой файл](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github) · [Страница для работы без интернета](dist/pokolennaya-rospis.html)
+
+Нажмите на Михаила Лугового (№ 6). Ветка ведёт к нему через Анну (№ 3). В её карточке нет ссылки на документ при событии. В записи о рождении Анны можно проверить сразу обоих родителей. Выберите «Поставить в центр», чтобы посмотреть предков Михаила.
+
+Веер показывает от двух до шести поколений. Если один предок встретился по двум линиям, у него два сектора и один номер. Пустое место означает, что связь не попала в выборку. Наличие ссылки само по себе родство не доказывает.
+
+Схему можно сохранить в SVG. Выбранная и самая длинная ветки скачиваются отдельно в Markdown без имён, с номерами карточек и строк. Глубина считается по связям в файле, включая приёмных родителей. Например, для 19 поколений достаточно одной цепочки из 18 связей. Остальные ветки могут быть пустыми.
+
+Файл до 6 МБ и 2 000 человек обрабатывается в браузере. Для работы без интернета скачайте репозиторий и откройте `dist/pokolennaya-rospis.html`. Тест `node test-fan.cjs` проверяет 19 поколений, повтор предка в разных ветках, приёмного родителя и выгрузку без имён.
 
 ## Проверка родства после поиска в Claude Code или Codex
 

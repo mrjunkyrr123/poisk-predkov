@@ -16,6 +16,10 @@
 !/lineage.js
 !/sheet.js
 !/register.js
+!/fan.js
+!/fan-view.js
+!/test-fan.cjs
+!/fan-example.svg
 !/yaroslavl.js
 !/front1914.js
 !/awards.js

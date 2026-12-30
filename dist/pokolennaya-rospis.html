@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4BesX6UdFS0PE1cuaNs41XwkDEzzha1rw/2RY3V7DbI='; style-src 'sha256-Mc1ch/gD5c7eDmaBKpn0DzfenUpkUIvs6MiyJ5qyIhE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VJSqL8ZJZL55kyPgsCqaLuz6ehCH0xd38UMBclfrhvE='; style-src 'sha256-ljO9CiQb6XB7YQ7G2MeQzg2vhyFn1ASNkVA0mCbHV44='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Поколенная роспись из GEDCOM бесплатно · Образец и файл Markdown</title>
-<meta name="description" content="Составьте роспись предков или потомков из семейного дерева. Бесплатный образец на 15 человек, ссылки на строки GEDCOM и вопросы для проверки с ИИ.">
+<title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
+<meta name="description" content="Постройте веерное дерево из GEDCOM. Выберите предка, скачайте схему в SVG или список поколений в Markdown. Файл остаётся на устройстве.">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
 <meta property="og:url" content="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
-<meta property="og:title" content="Поколенная роспись из семейного дерева">
+<meta property="og:title" content="Веер предков и поколенная роспись">
 <meta property="og:description" content="Список по поколениям и вопросы для проверки родства. Посмотрите на примере четырёх поколений или выберите свой GEDCOM.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://moya-rodoslovnaya.ru/assets/rospis-share.jpg">
@@ -38,14 +38,32 @@ aside small{display:block;margin-bottom:16px}.person{display:flex;align-items:ce
 details{border-bottom:1px solid #d2c8b3;padding-bottom:10px}summary{cursor:pointer;font-size:18px;font-weight:600;padding:14px 0 6px}
 article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:12px 16px}article.alert{border-color:#b87131}article div{margin-top:4px;font-size:15px}footer{font-size:15px}#err{margin:10px 0}#err:empty,#warnings:empty,[hidden]{display:none!important}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding:29px 0;gap:16px}aside{max-width:500px}.hero:has(+noscript+#results:not([hidden])) aside{display:none}}
-@media(max-width:540px){nav a:first-child{font-size:20px}nav a:last-child{font-size:13px;text-align:right}h1{font-size:clamp(37px,10.6vw,48px)}.buttons>*:not(input),.button{width:100%;text-align:center}.fields{grid-template-columns:1fr}aside,.focus,#order{padding:17px}.person{font-size:18px}.inset2{margin-left:36px}.inset{margin-left:18px}.inset2:before,.inset:before{left:-3px;width:3px}small{letter-spacing:1px}#results,#how{padding:18px 0}}</style></head>
+@media(max-width:540px){nav a:first-child{font-size:20px}nav a:last-child{font-size:13px;text-align:right}h1{font-size:clamp(37px,10.6vw,48px)}.buttons>*:not(input),.button{width:100%;text-align:center}.fields{grid-template-columns:1fr}aside,.focus,#order{padding:17px}.person{font-size:18px}.inset2{margin-left:36px}.inset{margin-left:18px}.inset2:before,.inset:before{left:-3px;width:3px}small{letter-spacing:1px}#results,#how{padding:18px 0}}
+#fan{background:#fffcf4;border:1px solid #d5c7ac;border-radius:16px;padding:clamp(12px,2.4vw,25px);margin:22px 0}
+#fan h2{margin:0 auto 0 0}.fan-bar,.fan-key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fan-bar label{font-size:14px;display:flex;align-items:center;gap:8px}.fan-bar select{width:auto;margin:0}
+#fan button{font-size:15px;padding:12px 14px}
+#fan-live svg{display:block;width:100%;height:auto}
+#fan-scroll{overflow:auto;overscroll-behavior-x:contain}
+#fan-scroll.enlarged{max-height:70vh}#fan-scroll.enlarged #fan-live{width:1250px}
+#fan-live [data-node]{cursor:pointer;outline:none}
+#fan-live [data-node]:hover path{filter:brightness(.92)}
+#fan-live [aria-pressed=true] path{stroke:#95540d;stroke-width:6}
+#fan-live [data-node]:focus-visible path{stroke:#0a4985;stroke-width:8}
+.fan-key{gap:6px 20px;font-size:14px;margin-top:8px}.fan-key span{display:flex;align-items:center;gap:6px}
+.fan-key span:before{content:'';width:14px;height:14px;border:1px solid #99ab9d;border-radius:4px;background:linear-gradient(120deg,#adcebd 50%,#aac9d4 50%)}
+.fan-key span:nth-child(2):before{background:#f5d6a5;border-color:#c88e54}.fan-key span:last-child:before{background:#f0ece1;border-color:#c5bfae}
+.fan-card{background:#f2ecdc;padding:16px;border-radius:10px;font-size:16px}
+#fan-pick{margin:4px 0 16px}#fan-branch{margin:8px 0;padding-left:22px}#fan-branch:empty{display:none}
+#fan .buttons{margin:12px 0}
+@media(max-width:540px){#fan-zoom{flex:1}.fan-bar h2{width:100%}.fan-card{padding:12px}.fan-bar label{font-size:13px}.fan-bar{gap:9px}}</style></head>
 <body>
 <header><nav><a href="https://moya-rodoslovnaya.ru/">Моя родословная</a><a href="#how">Как это работает</a></nav></header>
 <main>
 <section class="hero">
 <div><small>Без регистрации · бесплатно</small>
-<h1>Поколенная роспись <em>из дерева</em></h1>
-<p>Выберите человека. Получите список его предков или потомков по поколениям и узнайте, какие связи стоит проверить по документам.</p>
+<h1>Веер предков <em>и роспись</em></h1>
+<p>Откройте дерево из GEDCOM. Посмотрите, сколько поколений в каждой ветке и у каких связей стоит проверить документы. Скачайте схему или список родственников.</p>
 <div class="buttons"><input id="file" type="file" accept=".ged,.gedcom"><label for="file" class="button primary">Выбрать файл .ged</label><button id="demo">Открыть пример</button></div>
 <p class="fine">До 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
 <button id="clear" hidden>Очистить данные</button><div role="alert" id="err"></div>
@@ -71,6 +89,22 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <p id="warnings" role="status"></p>
 <div class="buttons"><button id="save" class="primary">Скачать роспись · MD</button><button id="names" aria-pressed="false">Показать имена и даты</button></div>
 <p class="fine" id="mode" aria-live="polite"></p>
+<section id="fan" hidden aria-labelledby="fan-title">
+<div class="fan-bar"><h2 id="fan-title" tabindex="-1">Веер предков</h2>
+<label>Поколений на схеме <select id="fan-depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+<button id="fan-zoom" aria-pressed="false">Увеличить</button></div>
+<p id="fan-stat" class="fine"></p>
+<div id="fan-scroll"><div id="fan-live"></div></div>
+<div class="fan-key"><span>Есть ссылка</span><span>✳ Сверить источник</span><span>Связь не указана или пропущена</span></div>
+<p class="fine">Нажмите на сектор, чтобы проследить ветку. Буква «П» означает приёмного родителя. Расположение слева или справа не указывает пол.</p>
+<div class="fan-card"><label>Человек на схеме<select id="fan-pick"></select></label>
+<div aria-live="polite"><strong id="fan-person"></strong><ol id="fan-branch"></ol></div>
+<div class="buttons"><button id="fan-focus" class="primary">Поставить в центр</button><button id="fan-return">Вернуться на шаг</button><button id="fan-path">Скачать ветку без имён · MD</button></div>
+<a href="#order">Узнать цену сверки одной связи ↓</a></div>
+<p id="fan-note"></p>
+<div class="buttons"><button id="fan-file" class="primary">Скачать веер · SVG</button><button id="fan-long">Самая длинная ветка без имён · MD</button></div>
+<p class="fine">Глубина считается по связям файла, включая приёмные. Документы нужно сверить отдельно. Даже без имён схема показывает родство. Перед пересылкой согласуйте её с близкими.</p>
+</section>
 <section class="focus"><small>С чего начать</small><p id="todo"></p><a id="open-order" href="#order">Узнать цену сверки записи ↓</a></section>
 <div id="groups"></div>
 <p class="fine" id="limits"></p>
@@ -78,6 +112,7 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <section id="how">
 <h2>Что такое поколенная роспись?</h2>
 <p>Это нумерованный список родственников по поколениям. В восходящей росписи после выбранного человека идут его родители, затем бабушки и дедушки. В нисходящей идут дети, внуки и правнуки.</p>
+<details><summary>Как проверить, что в дереве 19 поколений?</summary><p>Если считать себя первым поколением, до девятнадцатого нужно пройти 18 связей. Столько может быть в одной ветке, даже когда в остальных неизвестны уже бабушки и дедушки. Скачайте самую длинную ветку в Markdown. Проверьте каждую пару по документам.</p><p>Веер показывает до шести поколений одновременно. Чтобы продолжить, выберите предка и поставьте его в центр. В списке один человек учтён в ближайшем поколении. Веер показывает каждое его место, поэтому длина отдельных цепочек может отличаться.</p></details>
 <details><summary>Как проверить пример с Анной?</summary><p>Откройте пример с Еленой. У Анны под № 3 в учебном файле указаны родители № 6 и № 7, но нет ссылки на запись о её рождении. Разверните третье поколение. Обе связи отмечены для сверки. Теперь выберите Михаила под № 6 и переключитесь на потомков. Увидите Анну и её дочь Елену. Имена вымышлены.</p></details>
 <details><summary>Где взять файл семейного дерева?</summary><p>Выберите текстовую выгрузку GEDCOM. Если скачан ZIP, распакуйте его и найдите файл .ged. <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#guide">Инструкции для Familio, Famiry и «Древа Жизни»</a>. Там же можно <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#sheet">распечатать схему на А4</a>.</p></details>
 <details><summary>Почему некоторые люди пропущены?</summary><p>В выбранном направлении учитываются только связи ребёнка с родителями. Братья, сёстры и супруги сами по себе в этот список не входят. Для включения связи требуются встречные записи ребёнка и семьи. Неоднозначные семьи и оспоренные связи проверьте отдельно. Приёмные связи помечены.</p></details>
@@ -643,13 +678,222 @@ const Register=(()=>{
 if(typeof module!=='undefined')module.exports=Register;
 ;
 'use strict';
+// A register lists a repeated ancestor once. A fan keeps each place on each path.
+const AncestorFan=(()=>{
+ function index(model){
+   if(model.down)throw Error('Для веера выберите предков.');
+   const rows=new Map(model.rows.map(r=>[r.number,r])),root=model.rows[0].number;
+   if(rows.size!==model.rows.length||model.rows[0].links.length)throw Error('Проверьте начало родословной.');
+   const parents=new Map(),pending=new Map(),best=new Map();
+   for(const r of model.rows){
+     parents.set(r.number,[]);
+     pending.set(r.number,r.links.length);
+   }
+   for(const r of model.rows)for(const edge of r.links){
+     const pair=parents.get(edge.child);
+     if(!pair||edge.parent!==r.number||pair.length===2)throw Error('Проверьте состав семьи в GEDCOM.');
+     pair.push(edge);
+   }
+   // Longest chain in the reachable DAG, without expanding repeated generations.
+   best.set(root,{depth:1,edge:null});
+   const queue=[root];
+   for(const id of queue){
+     for(const edge of parents.get(id)){
+       const n=edge.parent,depth=best.get(id).depth+1;
+       if(!best.has(n)||best.get(n).depth<depth)best.set(n,{depth,edge});
+       pending.set(n,pending.get(n)-1);
+       if(!pending.get(n))queue.push(n);
+     }
+   }
+   if(queue.length!==rows.size)throw Error('Проверьте цикл в родословной.');
+   let last=root;
+   for(const [id,v] of best)if(v.depth>best.get(last).depth)last=id;
+   const longest=[];
+   for(let id=last;id!==root;){
+     const e=best.get(id).edge;
+     longest.push(e);id=e.child;
+   }
+   longest.reverse();
+   return {parents,root,rows,longest};
+ }
+ function layout(tree,count){
+   if(!Number.isInteger(count)||count<2||count>6)throw Error('Выберите от двух до шести поколений.');
+   const nodes=[{number:tree.root,level:0,slot:0,path:[]}];
+   for(const item of nodes){
+     if(item.level+1>=count)continue;
+     const pair=tree.parents.get(item.number)||[];
+     for(let i=0;i<2;i++){
+       const edge=pair[i];
+       nodes.push({number:edge?.parent||0,level:item.level+1,slot:2*item.slot+i,edge,
+         path:edge?[...item.path,edge]:[]});
+     }
+   }
+   const filled=nodes.filter(n=>n.number),unique=new Set(filled.map(n=>n.number)).size;
+   return {nodes,filled:filled.length,unique,count};
+ }
+ function pathText(tree,edges,format=Register){
+   const lines=['# Проверка ветви по GEDCOM','',
+     'Первый человек считается первым поколением. Глубина этой цепочки — '+(edges.length+1)+'. Связей — '+edges.length+'. В первую очередь сверить — '+edges.filter(e=>e.review).length+'.',
+     'Номера карточек соответствуют порядку в файле. Даже если при событии есть ссылка, нужно проверить сам документ. В цепочку могут входить приёмные родители.',''];
+   for(const [i,e] of edges.entries()){
+     lines.push((i+1)+'. № '+e.child+' (строка '+tree.rows.get(e.child).line+') → № '+e.parent+' (строка '+tree.rows.get(e.parent).line+'). '+format.relation({...e,via:e.child},false)+'.');
+   }
+   const first=edges.find(e=>e.review)||edges[0];
+   if(first)lines.push('','## Что сверить первым','',format.task({child:first.child,adopted:first.adopted,parents:[first.parent]}),'','## Задание для ИИ','',format.ask);
+   return lines.join('\n')+'\n';
+ }
+ return {index,layout,pathText};
+})();
+if(typeof module!=='undefined')module.exports=AncestorFan;
+;
+'use strict';
+const FanView=(()=>{
+ const el=id=>document.getElementById(id);
+ function clear(){
+   for(const name of ['fan-live','fan-note','fan-person','fan-stat','fan-branch','fan-pick'])el(name).replaceChildren();
+   for(const name of ['fan-focus','fan-path','fan-long','fan-file','fan-depth','fan-pick','fan-return','fan-zoom'])el(name).onclick=el(name).onchange=null;
+   el('fan').hidden=true;
+   el('fan-scroll').classList.remove('enlarged');
+   el('fan-zoom').setAttribute('aria-pressed','false');
+   el('fan-zoom').textContent='Увеличить';
+ }
+ function download(raw,type,name){
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([raw],{type:type+';charset=utf-8'}));
+   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ }
+ function graphic(fan,people,named,training,choose){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   function append(parent,tag,attrs,label){
+     const x=document.createElementNS(svg.namespaceURI,tag);
+     for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);
+     if(label!=null)x.textContent=label;
+     parent.append(x);return x;
+   }
+   const paper='#fffcf4',ink='#123f35',brown='#763912';
+   const H=choose?625:804;
+   svg.setAttribute('viewBox','0 0 1200 '+H);
+   svg.setAttribute('width','1200');svg.setAttribute('height',H);
+   svg.setAttribute('font-family','Arial, sans-serif');
+   const title='Веер предков'+(training?' · учебный пример':'');
+   append(svg,'title',{},title);
+   append(svg,'rect',{width:1200,height:H,fill:paper});
+   const start=fan.count===2?217:fan.count===3?164:126;
+   const band=(586-start)/(fan.count-1);
+   const polar=(r,a)=>[600-r*Math.cos(a),600-r*Math.sin(a)].map(x=>+x.toFixed(3));
+   const ctx=document.createElement('canvas').getContext('2d');
+   function text(g,x,y,s,size,color,max,bold=false,fit=false){
+     const font=bold?'Georgia, serif':'Arial, sans-serif';
+     ctx.font=(bold?'bold ':'')+size+'px '+font;
+     const clean=Array.from(s.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\ufeff\ufffe\uffff]/g,' ').trim());
+     const value=()=>clean.join('')+(cut?'…':'');
+     let cut=false;
+     if(fit)size=Math.min(size,Math.floor(size*max/Math.max(1,ctx.measureText(value()).width)));
+     while(!fit&&clean.length&&ctx.measureText(value()).width>max){clean.pop();cut=true}
+     return append(g,'text',{x,y,fill:color,'text-anchor':'middle','font-size':size,'font-family':font,'font-weight':bold?'bold':'normal'},value());
+   }
+   fan.nodes.forEach(({level,slot,number,edge},i)=>{
+     const width=Math.PI/2**level,lo=width*slot,hi=lo+width,mid=(lo+hi)/2;
+     const a=level?start+band*(level-1):0,b=level?a+band:start;
+     const path='M'+polar(b,lo)+' A'+b+' '+b+' 0 0 1 '+polar(b,hi)+(a?' L'+polar(a,hi)+' A'+a+' '+a+' 0 0 0 '+polar(a,lo):'')+' Z';
+     const base=level===0?ink:slot<2**(level-1)?['','#adcebd','#c7dfd1','#dae9dd','#e5f0e5','#edf4eb'][level]:['','#aac9d4','#c7dee5','#dce9ed','#e0eff3','#ebf4f4'][level];
+     const fill=!number?'#f0ece1':edge?.review?'#f5d6a5':base;
+     const g=append(svg,'g',{}),color=!level?paper:edge?.review?brown:ink;
+     const sector=append(g,'path',{d:path,fill,stroke:paper,'stroke-width':5,'stroke-linejoin':'round'});
+     if(!number)return;
+     const p=people[number-1].profile;
+     const name=named?Register.name(p):'';
+     if(choose){
+       const desc='№ '+number+(named?' · '+name:'')+' · поколение '+(level+1)+(edge?.adopted?' · приёмный родитель':'')+(edge?.review?' · сверить':'');
+       append(g,'title',{},desc);
+       g.setAttribute('role','button');g.setAttribute('aria-label',desc);g.setAttribute('tabindex','0');
+       g.setAttribute('data-node',i);
+       g.onclick=()=>choose(i);
+       g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i)}};
+     }
+     if(edge?.adopted)sector.setAttribute('stroke-dasharray','9 5');
+     const dense=level>3, radius=level?(a+b)/2:0;
+     const [x,y]=level?polar(radius,mid):[600,600-b*.41];
+     const angle=!level?0:dense?(mid>Math.PI/2?mid*180/Math.PI-180:mid*180/Math.PI):mid*180/Math.PI-90;
+     const caption=append(g,'g',{transform:'translate('+x+' '+y+') rotate('+angle+')','pointer-events':'none'});
+     const room=!level?b*1.41:dense?band-15:2*(radius-23)*Math.sin(width/2)-11;
+     const size=level===5?18:level===4?20:fan.count<=3?33:level===3?25:27;
+     const label='№ '+number+(edge?.adopted?' П':'')+(edge?.review?' *':'');
+     if(!named){
+       text(caption,0,10,label,level>=4?19:35,color,room,true,true);
+     }else{
+       const family=p.surname||p.name;
+       const given=p.surname?p.name.replace(p.surname,'').trim():'';
+       const two=!!given&&level<5;
+       text(caption,0,two?-size*.72:0,family,size,color,room,true);
+       if(two)text(caption,0,size*.29,given,size*.86,color,room);
+       text(caption,0,two?size*1.33:size*1.03,label,size*.77,color,room,false,true);
+     }
+   });
+   if(!choose){
+     text(svg,600,661,title+' · карточек '+fan.unique+' · занято мест '+fan.filled+' из '+fan.nodes.length,30,ink,1130,true);
+     text(svg,600,703,'* Проверьте источник связи     ·     П — приёмный родитель     ·     Пустой сектор — нет связи в выборке',21,brown,1130);
+     text(svg,600,740,named?'Имена могут быть сокращены. Номера соответствуют карточкам GEDCOM.':'Без имён и дат. Номера соответствуют карточкам GEDCOM.',21,ink,1130);
+     text(svg,600,779,'Моя родословная   ·   moya-rodoslovnaya.ru/pokolennaya-rospis.html',21,ink,1130);
+   }
+   return svg;
+ }
+ function show(model,people,named,training,focus,previous,goBack,depth,setDepth){
+   clear();
+   if(model.down||model.rows.length<2)return;
+   const tree=AncestorFan.index(model),fan=AncestorFan.layout(tree,depth);
+   el('fan').hidden=false;el('fan-depth').value=String(depth);
+   const field=el('fan-pick');
+   const label=n=>'№ '+n+(named?' · '+Register.name(people[n-1].profile):'');
+   el('fan-stat').textContent='Занято мест — '+fan.filled+' из '+fan.nodes.length+'. Разных карточек — '+fan.unique+'.'+(fan.unique<fan.filled?' Общий предок встречается в нескольких секторах.':'');
+   el('fan-note').textContent='Поколений в самой длинной ветке с учётом выбранного человека — '+(tree.longest.length+1)+'. Связей для первоочередной сверки — '+tree.longest.filter(e=>e.review).length+'.';
+   fan.nodes.forEach((v,i)=>{if(v.number)field.append(new Option((v.level+1)+' пок. · '+label(v.number)+(v.edge?' ← № '+v.edge.child:''),String(i)))});
+   const live=el('fan-live');
+   function choose(i){
+     field.value=String(i);
+     const v=fan.nodes[i];
+     for(const item of live.querySelectorAll('[data-node]'))item.setAttribute('aria-pressed',String(item.dataset.node===String(i)));
+     el('fan-person').textContent=label(v.number);
+     const box=el('fan-branch');box.replaceChildren();
+     for(const e of v.path){
+       const row=document.createElement('li');
+       row.textContent='№ '+e.child+' → № '+e.parent+' · '+Register.relation({...e,via:e.child},false).replace(' для № '+e.child,'');
+       if(e.review)row.className='alert';
+       box.append(row);
+     }
+     el('fan-path').hidden=!v.path.length;
+     el('fan-focus').hidden=!v.path.length||!tree.parents.get(v.number).length;
+     el('fan-focus').onclick=()=>focus(v.number);
+     el('fan-path').onclick=()=>save(v.path);
+   }
+   function save(edges){download(AncestorFan.pathText(tree,edges),'text/markdown','Проверка ветви без имён.md')}
+   live.append(graphic(fan,people,named,training,choose));
+   choose(Math.max(1,fan.nodes.findIndex(n=>n.edge?.review)));
+   field.onchange=()=>choose(Number(field.value));
+   el('fan-long').onclick=()=>save(tree.longest);
+   el('fan-return').hidden=!previous;el('fan-return').onclick=goBack;
+   el('fan-file').textContent=named?'Скачать веер с именами · SVG':'Скачать веер без имён · SVG';
+   el('fan-file').onclick=()=>download(new XMLSerializer().serializeToString(graphic(fan,people,named,training,null)),'image/svg+xml',named?'Веер предков с именами.svg':'Веер предков без имён.svg');
+   el('fan-depth').onchange=e=>setDepth(+e.target.value);
+   el('fan-zoom').onclick=()=>{
+     const scroll=el('fan-scroll');
+     const zoom=scroll.classList.toggle('enlarged');
+     el('fan-zoom').setAttribute('aria-pressed',String(zoom));
+     el('fan-zoom').textContent=zoom?'Вписать в экран':'Увеличить';
+     scroll.scrollLeft=(scroll.scrollWidth-scroll.clientWidth)/2;
+   };
+ }
+ return {show,clear};
+})();
+;
+'use strict';
 const byId=id=>document.getElementById(id);
 const originTag=new URLSearchParams(location.search).get('from');
 const priceTag=originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
 byId('price').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via=branch#sverka';
 let serial=0;
 function reset(){
- ++serial;
+ ++serial;FanView.clear();
  byId('results').hidden=byId('clear').hidden=true;
  for(const id of ['kind','first','groups','headline','mode','todo','err','warnings'])byId(id).replaceChildren();
  byId('first').onchange=byId('way').onchange=byId('save').onclick=byId('names').onclick=null;
@@ -689,10 +933,16 @@ async function run(file){
      fill(items);
      if(items.some(p=>p.id===current))first.value=current;
      byId('found').textContent=needle?'Найдено карточек — '+items.length+'.':'';
-     if(current!==first.value)render();
+     if(current!==first.value){history.length=0;render()}
    };
    first.value=lineage.starts[0];
-   let named=!file;
+   let named=!file,depth=4;
+   const history=[];
+   function changeCenter(id){
+     byId('find').value='';byId('found').textContent='';
+     fill(options);first.value=id;render();
+     byId('fan-title').focus({preventScroll:true});byId('fan').scrollIntoView({block:'start'});
+   }
    byId('kind').textContent=file?'Ваша роспись · только на устройстве':'Учебный пример · имена вымышлены';
    byId('limits').textContent=Register.tips;
    if(warnings.length||links.filter(e=>e.type!=='partner').length!==lineage.relations().length)
@@ -707,6 +957,9 @@ async function run(file){
      byId('todo').textContent=model.gaps.length?Register.task(model.gaps[0])+(model.gaps.length>1?' Все задания есть в файле Markdown.':''):
       model.rows.length===1?'Для этой карточки нет связей в выбранном направлении. Смените направление или выберите другого человека.':'Ссылки на источники есть. Откройте их и проверьте родство по тексту записи.';
      byId('open-order').hidden=model.rows.length===1;
+     FanView.show(model,people,named,!file,number=>{
+       history.push(first.value);changeCenter(people[number-1].id);
+     },history.length,()=>{if(history.length)changeCenter(history.pop())},depth,n=>{depth=n;render()});
      groups.replaceChildren();
      const byGeneration=new Map();
      for(const row of model.rows){
@@ -738,7 +991,7 @@ async function run(file){
        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
      };
    }
-   first.onchange=way.onchange=render;
+   first.onchange=way.onchange=()=>{history.length=0;render()};
    byId('names').onclick=()=>{named=!named;render()};
    render();
    byId('results').hidden=byId('clear').hidden=false;
@@ -749,4 +1002,6 @@ byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
-if(location.hash==='#example')run(null);</script></body></html>
+if(location.hash==='#example'||location.hash==='#fan')run(null).then(()=>{
+ if(location.hash==='#fan'&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
+});</script></body></html>

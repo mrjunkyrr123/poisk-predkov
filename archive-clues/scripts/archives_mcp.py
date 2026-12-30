@@ -6,6 +6,7 @@ import re
 import runpy
 import sys
 
+books = runpy.run_path(str(Path(__file__).with_name("books.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 find = runpy.run_path(str(Path(__file__).with_name("find.py")))
 book = find["rows"]("sergi.tsv")
@@ -15,7 +16,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.3.0"}
+info = {"name": "archive-clues", "version": "1.4.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -44,6 +45,12 @@ tools = [
           "middle": text("Отчество."), "village": text("Название села или деревни, например Кугеси."),
           "council": text("Сельсовет, например Кугесьский."),
           "year": {"type": "integer", "minimum": 1800, "maximum": 1945, "description": "Год рождения."}}),
+    tool("archive_books", "Искитимский район по селению или Вытегорский уезд по церкви или шифру ГАВО. "
+         "Описание книг по году без имён. Учитывай предупреждения о датировке и копиях.",
+         {"query": text("Селение, церковь или шифр. Например, станция Евсино, Андомская или 1057.1.17."),
+          "year": {"type": "integer", "minimum": 1000, "maximum": 2099, "description": "Год поиска."},
+          "event": text("Состав семьи, рождение, смерть, брак или все виды.", enum=list(books["KINDS"]))},
+         ("query", "year")),
     tool("archive_places", "Книги Тамбовского и Новоторжского уездов по месту или шифру ГАТО. Для Твери укажи область или уезд. "
          "Разделы липецкой Книги Памяти по району, примеры Климентьево и Троекурово. Без ФИО.",
          {"query": text("Целое название села, района, области или шифр, например 1049-5-11."),
@@ -107,6 +114,10 @@ def lookup(name, args):
     if name == "cheboksary_memory":
         hits = memory["search"](**data)
         note = memory["SCOPE"]
+        page = hits[start:start+size]
+    elif name == "archive_books":
+        hits = books["search"](**data)
+        note = books["SCOPE"]
         page = hits[start:start+size]
     elif name == "archive_places":
         hits = find["find_places"](places, **data)

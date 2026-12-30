@@ -64,6 +64,8 @@
 !/sergi-list.md
 !/archive-clues/SKILL.md
 !/archive-clues/agents/openai.yaml
+!/archive-clues/scripts/books.py
+!/archive-clues/references/books.json
 !/archive-clues/scripts/find.py
 !/archive-clues/scripts/memory.py
 !/archive-clues/references/district-headings.json

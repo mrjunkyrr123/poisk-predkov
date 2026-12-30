@@ -17,7 +17,7 @@ DAY = '1916-02-19'
 
 
 def execute(script, *args, lines=''):
-    p = subprocess.run([sys.executable, '-I', '-S', '-B', str(SCRIPTS / script), *args],
+    p = subprocess.run([sys.executable, '-I', '-S', '-B', '-X', 'utf8', str(SCRIPTS / script), *args],
                        input=lines, encoding='utf-8', capture_output=True, timeout=15, check=True)
     return p.stdout
 
@@ -57,7 +57,7 @@ class Search(unittest.TestCase):
         replies = [json.loads(line) for line in out.splitlines()]
         self.assertEqual([r['id'] for r in replies], list(range(len(requests))))
         results = [r['result'] for r in replies]
-        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory'})
+        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory', 'archive_books'})
         for result in results[2:]:
             self.assertEqual(json.loads(result['content'][0]['text']), result['structuredContent'])
         both, one, surname, region, sources = [r['structuredContent']['items'] for r in results[2:]]
@@ -67,6 +67,71 @@ class Search(unittest.TestCase):
         self.assertTrue(region)
         self.assertEqual([x['url'].split('/')[-1] for x in sources], ['419379599', '419381048'])
         self.assertTrue(all(x['guide'] == URL + 'tambov' for x in sources))
+
+    def test_books(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+
+        def books(query, year, event='any'):
+            return lookup('archive_books', dict(query=query, year=year, event=event))
+
+        house, churches, pdf = json.loads((REF / 'books.json').read_bytes())
+        self.assertEqual([sum(len(r) for _, _, r in group) for group in (house, churches)], [199, 381])
+        for place, slug, rows in house:
+            for start, end, fund, district, page, kind, note in rows:
+                for year in {start, end}:
+                    result = books(place + ', Искитимский район', year, 'house')
+                    self.assertTrue(any(x['reference'] == f'Фонд {fund} · {district}' and
+                                        x['url'] == pdf + str(page) and x['note'] == note and
+                                        x['guide'].endswith('?from=github#' + slug)
+                                        for x in result['items']), (place, year, fund))
+        for place, slug, rows in churches:
+            for kind, dates, years, signature, unit, leaf, note, detailed in rows:
+                event = {'m': 'birth', 'birth': 'birth', 'b': 'marriage'}.get(kind, 'house')
+                for year in {years[0], years[-1]}:
+                    for query in (place + ', Вытегорский уезд', signature):
+                        args = dict(query=query, year=year, event=event)
+                        page = lookup('archive_books', args)
+                        items = list(page['items'])
+                        while 'next_offset' in page:
+                            self.assertEqual(page['next_offset'], len(items))
+                            page = lookup('archive_books', dict(args, offset=len(items)))
+                            items.extend(page['items'])
+                        self.assertEqual(len(items), page['total'])
+                        self.assertTrue(any(x['place'] == place and x['url'].endswith('/' + unit) and
+                                            leaf in x['location'] and x['note'] == note and
+                                            x['dates'] == dates and x['guide'].endswith('?from=github#' + slug)
+                                            for x in items), (place, year, signature))
+        self.assertEqual(books('Евсино', 1949)['total'], 3)
+        station = books('Новосибирская область, станция Евсино', 1949, 'house')
+        self.assertEqual([r['reference'] for r in station['items']], ['Фонд 90 · Евсинский'])
+        self.assertEqual(books('деревня Евсино', 1949)['total'], 2)
+        self.assertEqual(books('Евсино', 1949, 'birth')['items'], [])
+        self.assertEqual(books('Пионер', 1941)['items'], [])
+        self.assertIn('не подтверждён', books('Рябчинка', 1989)['items'][0]['note'])
+        self.assertIn('1985', books('Койниха', 1989)['items'][0]['note'])
+        self.assertEqual(books('Евсино, Омская область', 1949)['items'], [])
+        self.assertEqual(books('Андомская, Тверская область', 1812)['items'], [])
+        self.assertEqual(books('Андомская', 1812, 'birth')['total'], 2)
+        self.assertEqual(books('ГАВО, ф. 1057, оп. 1, д. 17', 1812), books('1057.1.17', 1812))
+        self.assertEqual(books('ГАТО 1057.1.17', 1812)['items'], [])
+        self.assertNotIn('Только рождения', str(books('Ундозёрская', 1838, 'death')))
+        self.assertIn('330–361 об.', str(books('Ундозёрская', 1848, 'birth')))
+        for args in [dict(query='Евсино'), dict(query='Андомская', year=True),
+                     dict(query='Евсино', year=1949, event='guess'), dict(year=1812, query=' ')]:
+            with self.assertRaises(ValueError):
+                lookup('archive_books', args)
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / 'план.md'
+            self.assertEqual(execute('books.py', 'Пионер', '--year', '1941', '--save', str(out)), '')
+            self.assertFalse(out.exists())
+            execute('books.py', 'ст. Евсино', '--year', '1949', '--save', str(out))
+            plan = out.read_text('utf8')
+            self.assertIn(URL + 'sverka', plan)
+            self.assertIn('Фонд 90', plan)
+            self.assertNotIn('Фонд 107', plan)
+            with self.assertRaises(subprocess.CalledProcessError):
+                execute('books.py', 'Евсино', '--year', '1949', '--save', str(out))
+            self.assertEqual(out.read_text('utf8'), plan)
 
     def test_tver(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']

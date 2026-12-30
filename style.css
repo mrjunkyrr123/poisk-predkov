@@ -1,4 +1,11 @@
-*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
+*{box-sizing:border-box}
+#next-actions{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600;font-size:16px}
+#next-actions a{padding:5px 0}
+#role-list{border-left:3px solid #ae8039;padding:2px 14px;background:#f4ead6}
+#role-demo{border:0;text-align:left;padding:9px 0;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+#role-price{font-weight:600}
+@media(max-width:520px){#next-actions{gap:2px}main .pick{margin-top:14px}}
+.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px}
 .cards article{padding:18px;border:1px solid #d5c9ad;border-radius:12px;background:#fffcf4}
 .cards article p{margin:10px 0}.cards a{display:block;padding:7px 0}

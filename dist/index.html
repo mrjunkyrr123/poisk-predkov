@@ -1,9 +1,16 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cZQx16ATZp274IwLd2gPof6Z/Ad0k4WJpfPhWNSTFIY='; style-src 'sha256-k2/IsIE6O/zHeCdIhCwFPiUDgPshdes9EUMBxgsnND8='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xU7twu1UE2FpggoMyx6y9VnwzGexP+Vw29mJAajPXks='; style-src 'sha256-I/yS7DhLdKoBoXjarp9hohnJGKAo/jBndKcS6MvRGHs='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
-<style>*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
+<style>*{box-sizing:border-box}
+#next-actions{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600;font-size:16px}
+#next-actions a{padding:5px 0}
+#role-list{border-left:3px solid #ae8039;padding:2px 14px;background:#f4ead6}
+#role-demo{border:0;text-align:left;padding:9px 0;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+#role-price{font-weight:600}
+@media(max-width:520px){#next-actions{gap:2px}main .pick{margin-top:14px}}
+.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:14px}
 .cards article{padding:18px;border:1px solid #d5c9ad;border-radius:12px;background:#fffcf4}
 .cards article p{margin:10px 0}.cards a{display:block;padding:7px 0}
@@ -68,8 +75,13 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <main><small>ПЕРЕНОС ДЕРЕВА &nbsp; / &nbsp; GEDCOM</small>
 <h1>Перенесите дерево <em>из файла GEDCOM</em></h1>
 <p>Проверьте карточки и связи из «Древа Жизни», Familio или Famiry. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
+<div id="next-actions">
+<a id="without-file" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#familiya" target="_blank" rel="noopener noreferrer">Нет файла? Начать с фамилии ↗</a>
+<a id="before-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки ↗</a>
+</div>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<button id="role-demo">Отец или отчим? Проверить пример</button>
 <details id="drevo"><summary>Как перенести дерево из «Древа Жизни»?</summary>
 <p>Сохраните исходную базу. Для проверки выберите отдельный файл .ged. Архив резервной копии и картинка дерева для переноса не подходят.</p>
 <ol>
@@ -92,6 +104,16 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <details><summary>Как скачать дерево из Famiry?</summary><p>На доске дерева откройте «Загрузить» → «Данные» → «Экспорт GEDCOM». Для выгрузки нужен расширенный тариф Famiry. <a href="https://famiry.ru/blog/p/346-backup" target="_blank" rel="noopener noreferrer">Инструкция Famiry ↗</a></p><p>Выберите полученный .ged. Если у вас только PDF или картинка, попробуйте учебный пример. Для проверки файла платить здесь не нужно.</p></details>
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
+<section id="roles-review" hidden aria-labelledby="role-title">
+<small>Проверка связей</small>
+<h2 id="role-title">Кто записан родителем?</h2>
+<p id="role-story" hidden>В списке двора Вера названа падчерицей. Двое взрослых и оба ребёнка сохранены. Для Веры мы пропустили обе родительские связи, поскольку пометка относится ко всей семье. Для Фёдора обе остались в дереве.</p>
+<div id="role-list"></div>
+<p>Откройте указанные строки в копии .ged. Проверьте каждого взрослого по записи о рождении или об усыновлении. Совместное проживание само по себе родство не подтверждает.</p>
+<div class="row"><button id="role-own" class="primary">Проверить своё дерево</button><button id="role-save">Скачать вопросы для проверки · MD</button></div>
+<p><a id="role-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Узнать цену сверки одной связи по скану ↗</a></p>
+<p class="muted">Передадим только тему вопроса. Срок и цену согласуем по почте.</p>
+</section>
 <section id="sergey-task" hidden>
 <small>Учебная задача · Верхние Серги</small>
 <h2>Который из трёх Сергиев?</h2>
@@ -1103,9 +1125,16 @@ function priorities(text,rows,pairs=[],found=new Map()){
       who.uncertain=true;
     }
   }
+  // The regional outline can run separately. Unreadable family records
+  // must not be used to select parents, siblings or proof priorities.
+  let blocked;
+  try{
+    const reader=typeof module!=='undefined'?require('./transfer.js'):Transfer;
+    blocked=reader.reviewChildren(text);
+  }catch{blocked=new Set(records.keys())}
   const parents=new Map();
   for(const child of records.values()){
-    if(child.skip||child.parents.length!==1)continue;
+    if(child.skip||blocked.has(child.id)||child.parents.length!==1)continue;
     const family=child.parents[0].family;
     const f=families.get(family);
     if(!f||f.skip||!f.children.has(child.id)||child.eventFamilies.some(x=>x!==family))continue;
@@ -1402,7 +1431,7 @@ const Transfer=(()=>{
  const many=(r,t)=>r?.kids.filter(x=>x.tag===t)||[];
  const one=(r,t)=>many(r,t)[0];
  const get=(r,t)=>one(r,t)?.value||'';
- function parse(text){
+ function parse(text,reviewOnly=false){
    const roots=[],stack=[],ids=new Map(),stats=new Map();
    if(text.length>MAX||text.includes('\0'))throw Error('Проверьте размер и кодировку GEDCOM.');
    let count=0;
@@ -1423,7 +1452,7 @@ const Transfer=(()=>{
    const enc=get(roots[0],'CHAR');
    if(enc&&!/^(UTF-?8|UNICODE|UTF-?16|ASCII)$/i.test(enc))throw Error('Сохраните копию GEDCOM в UTF-8.');
    const people=roots.filter(x=>x.tag==='INDI'),families=roots.filter(x=>x.tag==='FAM');
-   if(!people.length||people.length>2000||families.length>6000)throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
+   if(!people.length||people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
    for(const rec of people.concat(families))if(!rec.id)throw Error('Нет номера карточки на строке '+rec.line+'.');
    for(const f of families){
      f.children=new Set(many(f,'CHIL').map(x=>x.value));
@@ -1449,6 +1478,48 @@ const Transfer=(()=>{
      for(const key of r.adoptions.keys())if(!ids.get(key)?.children?.has(r.id))r.special=true;
    }
    return {people,families,ids,stats,roots};
+ }
+ // A household, an adoption and a birth are different facts. A note can
+ // flag a conflict but cannot establish a relationship or identify an adult.
+ function roleChecks({people,families,ids}){
+   const flags=new Map(),notes=new Map();
+   const role=/(?:^|[^\p{L}])(?:отчим[а-яё]*|мачех[а-яё]*|пасын(?:окъ?|к[а-яё]*)|падчериц[а-яё]*|не[ -]?родн[а-яё]* (?:отец|мать|сын|дочь|родител[а-яё]*)|при[её]мн[а-яё]* (?:отецъ?|отц[а-яё]+|мать|матер[а-яё]+|сын[а-яё]*|дочь|дочер[а-яё]+|реб[её]н[а-яё]+|родител[а-яё]*|семь[а-яё]*|сем[её]й[а-яё]*)|усыновл[а-яё]*|удочер[а-яё]*|опекун[а-яё]*|step[ -]?(?:child|father|mother|parent|daughter|son)|foster(?:ed)?|guardian|adopt(?:ive|ed|ion))(?=$|[^\p{L}])/iu;
+   function note(n){
+     const target=ids.get(n.value);
+     const source=['NOTE','SNOTE'].includes(target?.tag)?target:n;
+     if(!notes.has(source)){
+       const parts=[source.value];
+       for(const part of source.kids)if(['CONC','CONT'].includes(part.tag))parts.push((part.tag==='CONT'?' ':'')+part.value);
+       notes.set(source,role.test(parts.join('').replace(/\s+/gu,' ')));
+     }
+     return notes.get(source);
+   }
+   function reason(child,f,c){
+     const refs=child.childRefs.get(f.id)||[],ref=refs[0];
+     const status=many(ref,'STAT'),pedi=many(ref,'PEDI');
+     const adoption=child.adoptions.get(f.id);
+     if(status.length>1||status.some(s=>s.value.toLowerCase()!=='proven'))return 'status';
+     if(adoption&&(adoption.value&&adoption.value.toUpperCase()!=='Y'||many(one(adoption,'FAMC'),'ADOP').length!==1||get(one(adoption,'FAMC'),'ADOP')!=='BOTH'))return 'adoption';
+     if(child.special||c.kids.length||refs.length>1||ref?.kids.some(n=>/REL|^_PEDI/u.test(n.tag)))return 'custom';
+     if(pedi.length>1||pedi.some(n=>!['birth','adopted'].includes(n.value.toLowerCase())||n.kids.some(p=>p.tag==='PHRASE'&&note(p))))return 'custom';
+     if(ref?.kids.some(n=>['NOTE','SNOTE'].includes(n.tag)&&note(n))||status.some(n=>n.kids.some(p=>p.tag==='PHRASE'&&note(p))))return 'note';
+   }
+   for(const f of families)for(const c of many(f,'CHIL')){
+     const child=ids.get(c.value);
+     if(child?.tag!=='INDI')continue;
+     const kind=reason(child,f,c);
+     if(kind)flags.set(c,{kind,child:child.id,reference:child.childRefs.get(f.id)?.[0]?.line||c.line});
+   }
+   return flags;
+ }
+ const reasons={
+   status:'Статус связи оспорен, не распознан или указан несколько раз.',
+   adoption:'Неясно, кто из взрослых усыновил ребёнка. Сверьте участников и акт.',
+   custom:'В файле особый тип связи или несколько указаний. Сверьте роль каждого взрослого.',
+   note:'В примечании к связи есть указание на особую роль в семье. Проверьте текст целиком.'
+ };
+ function reviewChildren(text){
+   return new Set([...roleChecks(parse(text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim(),true)).values()].map(r=>r.child));
  }
  function date(s){
    const match=/^(\d{1,2}) ([A-Z]{3}) (\d{4})$/.exec(s);
@@ -1502,6 +1573,7 @@ const Transfer=(()=>{
    text=text.trim();
    const {people,families,ids,stats,roots}=parse(text);
    const attachments=mediaChecklist(roots,ids,offset),marriages=new Map();
+   const flags=roleChecks({people,families,ids}),reviews=[];
    const childFamilies=new Map();
    for(const f of families)for(const c of many(f,'CHIL')){
      if(!childFamilies.has(c.value))childFamilies.set(c.value,new Set());
@@ -1537,7 +1609,7 @@ const Transfer=(()=>{
      const key=(type==='partner'?[a,b].sort():[a,b]).join('/');
      if(seen.has(type+key))return;
      if(type!=='partner'){
-       if(seen.has((type==='parent'?'adoptive':'parent')+key))throw Error('Одна связь помечена и как родная, и как приёмная.');
+       if(seen.has((type==='parent'?'adoptive':'parent')+key))throw Error('Одна связь помечена сразу двумя разными способами. Сверьте тип родства.');
        if(!parents.has(b))parents.set(b,[]);
        parents.get(b).push(a);
      }
@@ -1556,11 +1628,15 @@ const Transfer=(()=>{
        const refs=child.childRefs.get(f.id)||[];
        const ped=get(refs[0],'PEDI').toLowerCase();
        const adoption=child.adoptions.get(f.id);
-       const familyMember=c.kids.length||child.special;
-       if(familyMember||refs.length>1||many(refs[0],'PEDI').length>1||!['','birth','adopted'].includes(ped)||
-         refs[0]?.kids.some(n=>/REL/.test(n.tag))||
-         (adoption&&get(one(adoption,'FAMC'),'ADOP')!=='BOTH')||(!ped&&childFamilies.get(c.value).size>1)||
-         (adoption&&ped==='birth')||['disproven','challenged'].includes(get(refs[0],'STAT').toLowerCase())){
+       const flag=flags.get(c);
+       if(flag){
+         const line=c.line+offset,reference=flag.reference+offset;
+         const message='Строки '+reference+' и '+line+' · '+reasons[flag.kind]+' Связь с родителями отложена.';
+         warnings.add(message);
+         reviews.push({line,reference,reason:flag.kind,message});
+         continue;
+       }
+       if((!ped&&childFamilies.get(c.value).size>1)||(adoption&&ped==='birth')){
          warnings.add('Строка '+c.line+' · нестандартное или спорное родство оставлено для ручной проверки.');continue;
        }
        if(!adults.length)warnings.add('Строка '+c.line+' · в семье не указаны родители.');
@@ -1575,11 +1651,11 @@ const Transfer=(()=>{
    }
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   const result={changes,warnings:[...warnings],counts,attachments,marriages};
+   const result={changes,warnings:[...warnings],counts,attachments,marriages,reviews};
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset});
    return result;
  }
- return {decode,convert,MAX,mediaLabels,mediaMarkdown};
+ return {decode,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 ;
@@ -1853,6 +1929,10 @@ const offerLink=document.querySelector('.offer a');
 offerLink.href=tagged(offerLink.href);
 el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=branch#sverka');
 el('source-price').href=el('line-price').href;
+for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['role-price','gedrole']]){
+ const link=el(id),dest=new URL(tagged(link.href));
+ dest.searchParams.set('via',via);link.href=dest.href;
+}
 let ticket=0;
 function reset(){
  ++ticket;
@@ -1863,6 +1943,7 @@ function reset(){
  el('expected').value='';el('expected').oninput=el('audit-save').onclick=null;
  el('marriages').replaceChildren();el('difference').textContent='';
  el('marriages').hidden=el('drevo-task').hidden=true;
+ el('roles-review').hidden=el('role-story').hidden=true;el('role-list').replaceChildren();el('role-save').onclick=null;
  el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
  el('quality').hidden=true;
  for(const id of ['source-summary','source-explain','source-list'])el(id).replaceChildren();
@@ -2112,7 +2193,26 @@ function compareCount(n){
  el('audit-save').disabled=!!s&&!valid;
  return valid?'Ожидалось людей — '+Number(s)+'. '+message:'';
 }
-function showCheck(people,links,counts,marriages,demo,training){
+const roleExample="0 HEAD\n1 SOUR ROD_SAMPLE\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Вера /Луговая/\n1 FAMC @F1@\n2 NOTE В списке двора Вера записана как падчерица.\n0 @I2@ INDI\n1 NAME Пётр /Луговой/\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Елена /Луговая/\n1 FAMS @F1@\n0 @I4@ INDI\n1 NAME Фёдор /Луговой/\n1 FAMC @F1@\n2 PEDI birth\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n1 CHIL @I4@\n0 TRLR";
+function showRoles(reviews,demo){
+ if(!reviews.length)return;
+ el('roles-review').hidden=false;
+ el('role-story').hidden=el('role-own').hidden=!demo;
+ const messages=reviews.map(r=>r.message);
+ for(const msg of messages.slice(0,6))append('role-list','p',msg);
+ if(messages.length>6)append('role-list','p','В полном списке для проверки — '+messages.length+'.');
+ el('role-save').onclick=()=>{
+   const rows=['# Сверка ролей в семье'+(demo?' · вымышленный пример':''),'',
+     'Откройте копию исходного GEDCOM с нумерацией строк. Исходные имена и текст примечаний здесь не сохранены.','',
+     ...messages.map(m=>'- [ ] '+m),'','## Что проверить','',
+     'Для каждого взрослого отдельно выпишите роль из документа, номер записи, лист и источник. Для проверки родства сопоставьте запись о рождении, браке и, если есть, акт усыновления.','',
+     '## Вопрос для ИИ по обезличенному фрагменту','',
+     'Какая связь прямо названа в каждой строке? Раздели роли родителей, опекунов, отчимов и мачех. Не выводи родство из общей фамилии или совместного проживания. Укажи пробелы, противоречия и следующий документ для проверки.','',
+     '[Узнать цену сверки одной записи]('+el('role-price').href+')',''];
+   download('Проверка родства.md',rows.join('\n'),'text/markdown;charset=utf-8');
+ };
+}
+function showCheck(people,links,counts,marriages,demo,training,reviews){
  const n=people.length;
  el('drevo-task').hidden=!demo;
  el('marriages').hidden=!marriages.size;
@@ -2137,6 +2237,7 @@ function showCheck(people,links,counts,marriages,demo,training){
      '- [ ] Сверить состав ветки и фильтры выгрузки с исходным деревом.',
      '- [ ] Сравнить карточки и связи в нескольких поколениях.',
      '- [ ] Сверить даты рождения. Проверить, менялся ли календарный стиль при экспорте.',
+     ...reviews.map(r=>'- [ ] '+r.message),
      ...(marriages.size?['- [ ] Сверить фамилии в браке с документами. Карточек с полем _MARNM — '+marriages.size+'.']:[]),
      ...(counts.media?['- [ ] Сохранить вложения отдельно. Ссылок и путей к файлам — '+counts.media+'.']:[]),
      '- [ ] Сохранить исходную базу до проверки нового архива.',''].join('\n');
@@ -2148,15 +2249,16 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='roles'?roleExample:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
+   const {changes,warnings,counts,lineage,attachments,marriages,reviews}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':trio?'Сергей в дереве, Сергий в книге':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
    el('counts').textContent='Людей — '+people.length+' · Семей — '+counts.families+' · Связей — '+links.length;
-   if(trio)el('crosscheck').hidden=true;else showCheck(people,links,counts,marriages,demo,!file);
+   if(trio)el('crosscheck').hidden=true;else showCheck(people,links,counts,marriages,demo,!file,reviews);
+   showRoles(reviews,branch==='roles');
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
@@ -2191,11 +2293,17 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('result').hidden=el('clear').hidden=false;
    if(branch==='sheet'||file&&sheetMode&&lineage.starts.length){
      el('sheet-title').focus();el('sheet-title').scrollIntoView();
-   }else el('status').focus();
+   }else{
+     el('status').focus();
+     if(reviews.length)el('status').scrollIntoView({block:'start'});
+   }
  }catch(e){if(ticket===current)el('error').textContent=e.message}
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
+el('role-demo').onclick=()=>run(null,false,'roles');
+el('role-own').onclick=()=>el('file').click();
+if(location.hash==='#step')el('role-demo').click();
 el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
 el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);

@@ -25,9 +25,9 @@ async function run(file){
    if(file&&file.size>Transfer.MAX)throw Error('Выберите файл до 6 МБ.');
    const raw=file?Transfer.decode(await file.arrayBuffer()):FamilySheet.example();
    if(seq!==serial)return;
-   const {lineage,changes:{people,links},warnings}=await Transfer.convert(raw,Lineage.index);
+   const {lineage,changes:{people,links},warnings,reviews}=await Transfer.convert(raw,Lineage.index);
    if(seq!==serial)return;
-   if(!lineage.starts.length)throw Error('Для росписи нужна хотя бы одна однозначная связь ребёнка с родителем. Проверьте разделы семьи и ребёнка в файле.');
+   if(!lineage.starts.length)throw Error(reviews.length?reviews[0].message+' Для росписи нужна хотя бы одна однозначная связь.':'Для росписи нужна хотя бы одна однозначная связь ребёнка с родителем. Проверьте разделы семьи и ребёнка в файле.');
    const first=byId('first'),way=byId('way'),groups=byId('groups');
    const norm=s=>s.toLowerCase().replaceAll('ё','е');
    const options=people.map((p,i)=>({text:(i+1)+'. '+Register.name(p.profile),key:norm(p.profile.name),id:p.id,number:String(i+1)}));
@@ -53,6 +53,7 @@ async function run(file){
    byId('limits').textContent=Register.tips;
    if(warnings.length||links.filter(e=>e.type!=='partner').length!==lineage.relations().length)
      byId('warnings').textContent='Есть особенности выгрузки. Сравните роспись с оригиналом и проверьте связи, которые могли быть пропущены.';
+   if(reviews.length)byId('warnings').textContent=reviews.slice(0,3).map(r=>r.message).join(' ')+(reviews.length>3?' Всего отложено связей с семьями — '+reviews.length+'.':'');
    function render(){
      const model=Register.list(lineage,first.value,way.value==='down');
      byId('headline').textContent='Поколений — '+model.total+' · Карточек — '+model.rows.length;

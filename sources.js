@@ -566,9 +566,16 @@ function priorities(text,rows,pairs=[],found=new Map()){
       who.uncertain=true;
     }
   }
+  // The regional outline can run separately. Unreadable family records
+  // must not be used to select parents, siblings or proof priorities.
+  let blocked;
+  try{
+    const reader=typeof module!=='undefined'?require('./transfer.js'):Transfer;
+    blocked=reader.reviewChildren(text);
+  }catch{blocked=new Set(records.keys())}
   const parents=new Map();
   for(const child of records.values()){
-    if(child.skip||child.parents.length!==1)continue;
+    if(child.skip||blocked.has(child.id)||child.parents.length!==1)continue;
     const family=child.parents[0].family;
     const f=families.get(family);
     if(!f||f.skip||!f.children.has(child.id)||child.eventFamilies.some(x=>x!==family))continue;

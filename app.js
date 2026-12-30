@@ -25,6 +25,10 @@ const offerLink=document.querySelector('.offer a');
 offerLink.href=tagged(offerLink.href);
 el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=branch#sverka');
 el('source-price').href=el('line-price').href;
+for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['role-price','gedrole']]){
+ const link=el(id),dest=new URL(tagged(link.href));
+ dest.searchParams.set('via',via);link.href=dest.href;
+}
 let ticket=0;
 function reset(){
  ++ticket;
@@ -35,6 +39,7 @@ function reset(){
  el('expected').value='';el('expected').oninput=el('audit-save').onclick=null;
  el('marriages').replaceChildren();el('difference').textContent='';
  el('marriages').hidden=el('drevo-task').hidden=true;
+ el('roles-review').hidden=el('role-story').hidden=true;el('role-list').replaceChildren();el('role-save').onclick=null;
  el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
  el('quality').hidden=true;
  for(const id of ['source-summary','source-explain','source-list'])el(id).replaceChildren();
@@ -284,7 +289,26 @@ function compareCount(n){
  el('audit-save').disabled=!!s&&!valid;
  return valid?'Ожидалось людей — '+Number(s)+'. '+message:'';
 }
-function showCheck(people,links,counts,marriages,demo,training){
+const roleExample="0 HEAD\n1 SOUR ROD_SAMPLE\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Вера /Луговая/\n1 FAMC @F1@\n2 NOTE В списке двора Вера записана как падчерица.\n0 @I2@ INDI\n1 NAME Пётр /Луговой/\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Елена /Луговая/\n1 FAMS @F1@\n0 @I4@ INDI\n1 NAME Фёдор /Луговой/\n1 FAMC @F1@\n2 PEDI birth\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n1 CHIL @I4@\n0 TRLR";
+function showRoles(reviews,demo){
+ if(!reviews.length)return;
+ el('roles-review').hidden=false;
+ el('role-story').hidden=el('role-own').hidden=!demo;
+ const messages=reviews.map(r=>r.message);
+ for(const msg of messages.slice(0,6))append('role-list','p',msg);
+ if(messages.length>6)append('role-list','p','В полном списке для проверки — '+messages.length+'.');
+ el('role-save').onclick=()=>{
+   const rows=['# Сверка ролей в семье'+(demo?' · вымышленный пример':''),'',
+     'Откройте копию исходного GEDCOM с нумерацией строк. Исходные имена и текст примечаний здесь не сохранены.','',
+     ...messages.map(m=>'- [ ] '+m),'','## Что проверить','',
+     'Для каждого взрослого отдельно выпишите роль из документа, номер записи, лист и источник. Для проверки родства сопоставьте запись о рождении, браке и, если есть, акт усыновления.','',
+     '## Вопрос для ИИ по обезличенному фрагменту','',
+     'Какая связь прямо названа в каждой строке? Раздели роли родителей, опекунов, отчимов и мачех. Не выводи родство из общей фамилии или совместного проживания. Укажи пробелы, противоречия и следующий документ для проверки.','',
+     '[Узнать цену сверки одной записи]('+el('role-price').href+')',''];
+   download('Проверка родства.md',rows.join('\n'),'text/markdown;charset=utf-8');
+ };
+}
+function showCheck(people,links,counts,marriages,demo,training,reviews){
  const n=people.length;
  el('drevo-task').hidden=!demo;
  el('marriages').hidden=!marriages.size;
@@ -309,6 +333,7 @@ function showCheck(people,links,counts,marriages,demo,training){
      '- [ ] Сверить состав ветки и фильтры выгрузки с исходным деревом.',
      '- [ ] Сравнить карточки и связи в нескольких поколениях.',
      '- [ ] Сверить даты рождения. Проверить, менялся ли календарный стиль при экспорте.',
+     ...reviews.map(r=>'- [ ] '+r.message),
      ...(marriages.size?['- [ ] Сверить фамилии в браке с документами. Карточек с полем _MARNM — '+marriages.size+'.']:[]),
      ...(counts.media?['- [ ] Сохранить вложения отдельно. Ссылок и путей к файлам — '+counts.media+'.']:[]),
      '- [ ] Сохранить исходную базу до проверки нового архива.',''].join('\n');
@@ -320,15 +345,16 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='roles'?roleExample:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
+   const {changes,warnings,counts,lineage,attachments,marriages,reviews}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
    el('status').textContent=file?'Проверьте перенос':trio?'Сергей в дереве, Сергий в книге':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
    el('counts').textContent='Людей — '+people.length+' · Семей — '+counts.families+' · Связей — '+links.length;
-   if(trio)el('crosscheck').hidden=true;else showCheck(people,links,counts,marriages,demo,!file);
+   if(trio)el('crosscheck').hidden=true;else showCheck(people,links,counts,marriages,demo,!file,reviews);
+   showRoles(reviews,branch==='roles');
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
@@ -363,11 +389,17 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('result').hidden=el('clear').hidden=false;
    if(branch==='sheet'||file&&sheetMode&&lineage.starts.length){
      el('sheet-title').focus();el('sheet-title').scrollIntoView();
-   }else el('status').focus();
+   }else{
+     el('status').focus();
+     if(reviews.length)el('status').scrollIntoView({block:'start'});
+   }
  }catch(e){if(ticket===current)el('error').textContent=e.message}
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
+el('role-demo').onclick=()=>run(null,false,'roles');
+el('role-own').onclick=()=>el('file').click();
+if(location.hash==='#step')el('role-demo').click();
 el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
 el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);

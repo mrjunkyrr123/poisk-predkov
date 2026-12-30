@@ -6,7 +6,7 @@ async function run(){
  if(!source||!directory)throw Error('node cli.cjs input.ged new-folder');
  if(fs.statSync(source).size>T.MAX)throw Error('Превышено ограничение в 6 МБ.');
  const text=T.decode(fs.readFileSync(source));
- const {changes,warnings,counts,lineage}=await T.convert(text,L.index);
+ const {changes,warnings,counts,lineage,reviews}=await T.convert(text,L.index);
  let md,matchedEvents=0,candidateRows=0;
  try{
    const plan=lookup.outline(text);
@@ -18,6 +18,7 @@ async function run(){
  fs.mkdirSync(directory,{mode:0o700});
  function write(f,s){fs.writeFileSync(path.join(directory,f),s,{flag:'wx',mode:0o600})}
  write('archive.json',JSON.stringify(changes,null,2));
+ if(reviews.length)write('roles.md','# Связи для ручной проверки\n\n'+reviews.map(r=>'- [ ] '+r.message).join('\n')+'\n');
  if(md)write('plan.md',md);
  if(lineage.citations.length)write('sources.md',L.report(lineage.citations));
  write('review.json',JSON.stringify(summary,null,2));

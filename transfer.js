@@ -12,7 +12,7 @@ const Transfer=(()=>{
  const many=(r,t)=>r?.kids.filter(x=>x.tag===t)||[];
  const one=(r,t)=>many(r,t)[0];
  const get=(r,t)=>one(r,t)?.value||'';
- function parse(text){
+ function parse(text,reviewOnly=false){
    const roots=[],stack=[],ids=new Map(),stats=new Map();
    if(text.length>MAX||text.includes('\0'))throw Error('Проверьте размер и кодировку GEDCOM.');
    let count=0;
@@ -33,7 +33,7 @@ const Transfer=(()=>{
    const enc=get(roots[0],'CHAR');
    if(enc&&!/^(UTF-?8|UNICODE|UTF-?16|ASCII)$/i.test(enc))throw Error('Сохраните копию GEDCOM в UTF-8.');
    const people=roots.filter(x=>x.tag==='INDI'),families=roots.filter(x=>x.tag==='FAM');
-   if(!people.length||people.length>2000||families.length>6000)throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
+   if(!people.length||people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
    for(const rec of people.concat(families))if(!rec.id)throw Error('Нет номера карточки на строке '+rec.line+'.');
    for(const f of families){
      f.children=new Set(many(f,'CHIL').map(x=>x.value));
@@ -59,6 +59,48 @@ const Transfer=(()=>{
      for(const key of r.adoptions.keys())if(!ids.get(key)?.children?.has(r.id))r.special=true;
    }
    return {people,families,ids,stats,roots};
+ }
+ // A household, an adoption and a birth are different facts. A note can
+ // flag a conflict but cannot establish a relationship or identify an adult.
+ function roleChecks({people,families,ids}){
+   const flags=new Map(),notes=new Map();
+   const role=/(?:^|[^\p{L}])(?:отчим[а-яё]*|мачех[а-яё]*|пасын(?:окъ?|к[а-яё]*)|падчериц[а-яё]*|не[ -]?родн[а-яё]* (?:отец|мать|сын|дочь|родител[а-яё]*)|при[её]мн[а-яё]* (?:отецъ?|отц[а-яё]+|мать|матер[а-яё]+|сын[а-яё]*|дочь|дочер[а-яё]+|реб[её]н[а-яё]+|родител[а-яё]*|семь[а-яё]*|сем[её]й[а-яё]*)|усыновл[а-яё]*|удочер[а-яё]*|опекун[а-яё]*|step[ -]?(?:child|father|mother|parent|daughter|son)|foster(?:ed)?|guardian|adopt(?:ive|ed|ion))(?=$|[^\p{L}])/iu;
+   function note(n){
+     const target=ids.get(n.value);
+     const source=['NOTE','SNOTE'].includes(target?.tag)?target:n;
+     if(!notes.has(source)){
+       const parts=[source.value];
+       for(const part of source.kids)if(['CONC','CONT'].includes(part.tag))parts.push((part.tag==='CONT'?' ':'')+part.value);
+       notes.set(source,role.test(parts.join('').replace(/\s+/gu,' ')));
+     }
+     return notes.get(source);
+   }
+   function reason(child,f,c){
+     const refs=child.childRefs.get(f.id)||[],ref=refs[0];
+     const status=many(ref,'STAT'),pedi=many(ref,'PEDI');
+     const adoption=child.adoptions.get(f.id);
+     if(status.length>1||status.some(s=>s.value.toLowerCase()!=='proven'))return 'status';
+     if(adoption&&(adoption.value&&adoption.value.toUpperCase()!=='Y'||many(one(adoption,'FAMC'),'ADOP').length!==1||get(one(adoption,'FAMC'),'ADOP')!=='BOTH'))return 'adoption';
+     if(child.special||c.kids.length||refs.length>1||ref?.kids.some(n=>/REL|^_PEDI/u.test(n.tag)))return 'custom';
+     if(pedi.length>1||pedi.some(n=>!['birth','adopted'].includes(n.value.toLowerCase())||n.kids.some(p=>p.tag==='PHRASE'&&note(p))))return 'custom';
+     if(ref?.kids.some(n=>['NOTE','SNOTE'].includes(n.tag)&&note(n))||status.some(n=>n.kids.some(p=>p.tag==='PHRASE'&&note(p))))return 'note';
+   }
+   for(const f of families)for(const c of many(f,'CHIL')){
+     const child=ids.get(c.value);
+     if(child?.tag!=='INDI')continue;
+     const kind=reason(child,f,c);
+     if(kind)flags.set(c,{kind,child:child.id,reference:child.childRefs.get(f.id)?.[0]?.line||c.line});
+   }
+   return flags;
+ }
+ const reasons={
+   status:'Статус связи оспорен, не распознан или указан несколько раз.',
+   adoption:'Неясно, кто из взрослых усыновил ребёнка. Сверьте участников и акт.',
+   custom:'В файле особый тип связи или несколько указаний. Сверьте роль каждого взрослого.',
+   note:'В примечании к связи есть указание на особую роль в семье. Проверьте текст целиком.'
+ };
+ function reviewChildren(text){
+   return new Set([...roleChecks(parse(text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim(),true)).values()].map(r=>r.child));
  }
  function date(s){
    const match=/^(\d{1,2}) ([A-Z]{3}) (\d{4})$/.exec(s);
@@ -112,6 +154,7 @@ const Transfer=(()=>{
    text=text.trim();
    const {people,families,ids,stats,roots}=parse(text);
    const attachments=mediaChecklist(roots,ids,offset),marriages=new Map();
+   const flags=roleChecks({people,families,ids}),reviews=[];
    const childFamilies=new Map();
    for(const f of families)for(const c of many(f,'CHIL')){
      if(!childFamilies.has(c.value))childFamilies.set(c.value,new Set());
@@ -147,7 +190,7 @@ const Transfer=(()=>{
      const key=(type==='partner'?[a,b].sort():[a,b]).join('/');
      if(seen.has(type+key))return;
      if(type!=='partner'){
-       if(seen.has((type==='parent'?'adoptive':'parent')+key))throw Error('Одна связь помечена и как родная, и как приёмная.');
+       if(seen.has((type==='parent'?'adoptive':'parent')+key))throw Error('Одна связь помечена сразу двумя разными способами. Сверьте тип родства.');
        if(!parents.has(b))parents.set(b,[]);
        parents.get(b).push(a);
      }
@@ -166,11 +209,15 @@ const Transfer=(()=>{
        const refs=child.childRefs.get(f.id)||[];
        const ped=get(refs[0],'PEDI').toLowerCase();
        const adoption=child.adoptions.get(f.id);
-       const familyMember=c.kids.length||child.special;
-       if(familyMember||refs.length>1||many(refs[0],'PEDI').length>1||!['','birth','adopted'].includes(ped)||
-         refs[0]?.kids.some(n=>/REL/.test(n.tag))||
-         (adoption&&get(one(adoption,'FAMC'),'ADOP')!=='BOTH')||(!ped&&childFamilies.get(c.value).size>1)||
-         (adoption&&ped==='birth')||['disproven','challenged'].includes(get(refs[0],'STAT').toLowerCase())){
+       const flag=flags.get(c);
+       if(flag){
+         const line=c.line+offset,reference=flag.reference+offset;
+         const message='Строки '+reference+' и '+line+' · '+reasons[flag.kind]+' Связь с родителями отложена.';
+         warnings.add(message);
+         reviews.push({line,reference,reason:flag.kind,message});
+         continue;
+       }
+       if((!ped&&childFamilies.get(c.value).size>1)||(adoption&&ped==='birth')){
          warnings.add('Строка '+c.line+' · нестандартное или спорное родство оставлено для ручной проверки.');continue;
        }
        if(!adults.length)warnings.add('Строка '+c.line+' · в семье не указаны родители.');
@@ -185,11 +232,11 @@ const Transfer=(()=>{
    }
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
-   const result={changes,warnings:[...warnings],counts,attachments,marriages};
+   const result={changes,warnings:[...warnings],counts,attachments,marriages,reviews};
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset});
    return result;
  }
- return {decode,convert,MAX,mediaLabels,mediaMarkdown};
+ return {decode,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 

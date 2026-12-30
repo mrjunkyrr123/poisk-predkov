@@ -8,8 +8,13 @@
 <main><small>ПЕРЕНОС ДЕРЕВА &nbsp; / &nbsp; GEDCOM</small>
 <h1>Перенесите дерево <em>из файла GEDCOM</em></h1>
 <p>Проверьте карточки и связи из «Древа Жизни», Familio или Famiry. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
+<div id="next-actions">
+<a id="without-file" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#familiya" target="_blank" rel="noopener noreferrer">Нет файла? Начать с фамилии ↗</a>
+<a id="before-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки ↗</a>
+</div>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<button id="role-demo">Отец или отчим? Проверить пример</button>
 <details id="drevo"><summary>Как перенести дерево из «Древа Жизни»?</summary>
 <p>Сохраните исходную базу. Для проверки выберите отдельный файл .ged. Архив резервной копии и картинка дерева для переноса не подходят.</p>
 <ol>
@@ -32,6 +37,16 @@
 <details><summary>Как скачать дерево из Famiry?</summary><p>На доске дерева откройте «Загрузить» → «Данные» → «Экспорт GEDCOM». Для выгрузки нужен расширенный тариф Famiry. <a href="https://famiry.ru/blog/p/346-backup" target="_blank" rel="noopener noreferrer">Инструкция Famiry ↗</a></p><p>Выберите полученный .ged. Если у вас только PDF или картинка, попробуйте учебный пример. Для проверки файла платить здесь не нужно.</p></details>
 <p id="error" role="alert"></p></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
+<section id="roles-review" hidden aria-labelledby="role-title">
+<small>Проверка связей</small>
+<h2 id="role-title">Кто записан родителем?</h2>
+<p id="role-story" hidden>В списке двора Вера названа падчерицей. Двое взрослых и оба ребёнка сохранены. Для Веры мы пропустили обе родительские связи, поскольку пометка относится ко всей семье. Для Фёдора обе остались в дереве.</p>
+<div id="role-list"></div>
+<p>Откройте указанные строки в копии .ged. Проверьте каждого взрослого по записи о рождении или об усыновлении. Совместное проживание само по себе родство не подтверждает.</p>
+<div class="row"><button id="role-own" class="primary">Проверить своё дерево</button><button id="role-save">Скачать вопросы для проверки · MD</button></div>
+<p><a id="role-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Узнать цену сверки одной связи по скану ↗</a></p>
+<p class="muted">Передадим только тему вопроса. Срок и цену согласуем по почте.</p>
+</section>
 <section id="sergey-task" hidden>
 <small>Учебная задача · Верхние Серги</small>
 <h2>Который из трёх Сергиев?</h2>

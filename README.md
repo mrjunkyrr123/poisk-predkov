@@ -1,12 +1,31 @@
 # Поиск предков с ИИ · GEDCOM, Familio, Famiry и MCP
 
-**[Начать с фамилии](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya)** · [Найти награды по фамилии](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) · [Сравнить три упоминания бойца](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl) · [Проверить ответ ИИ на 12 записях](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github)
+| С чего вы начинаете | Что можно получить бесплатно |
+|---|---|
+| [Знаю только фамилию](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya) | Варианты запросов к архивам и план в Markdown |
+| [Есть дерево GEDCOM](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey) | Сверка записей, схема семьи и подготовка переноса |
+| [Есть таблицы ex-USSR Kinship Research](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github) | Проверка родства по источникам, повторы и номера строк |
+| [Ищу фронтовика](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) | Сравнение двух наградных записей по военкомату и части |
+| [Хочу проверить ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github) | Контрольное чтение 12 записей по шести сканам |
 
-Если дерева пока нет, введите фамилию предка. Получите варианты запросов для архивов и сохраните план поиска в Markdown. Для поиска по военным документам можно указать регион и вставить текст открытой Книги Памяти. Сравнение имён работает в браузере без регистрации и ключа API.
+[Сравнить три упоминания бойца](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl) · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Проверить ссылки QUAY](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#quay) · [Как запустить проект](#запуск-из-репозитория)
 
-**Уже есть GEDCOM?** [Открыть пример](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey) · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
+## Проверка родства после поиска в Claude Code или Codex
 
-[Проверить источники в дереве от ИИ](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#quay) · [Что значит оценка QUAY](#quality)
+[Попробовать без файлов](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github) · [Два экземпляра одной метрики 1862 года](https://moya-rodoslovnaya.ru/vtoroy-ekzemplyar-metricheskoy-knigi.html#proof)
+
+Если вы работали с [ex-USSR Kinship Research](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/tree/f146bc76363cf47bcfc1661cddf82090864eb250), откройте вместе `relationship-register.csv` и `artifact-register.csv` из папки одного исследования. Обе таблицы обрабатываются в браузере. В Markdown попадут номера строк и вопросы для проверки. Имена, идентификаторы и текст документов не копируются. Сохраняйте таблицы вне репозитория.
+
+Для работы без сети с Node.js укажите пути к двум исходным файлам UTF-8.
+
+```sh
+node kin-check.js ../case/relationship-register.csv ../case/artifact-register.csv
+node test-kin-check.cjs
+```
+
+В [учебном деле навыка](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/tree/f146bc76363cf47bcfc1661cddf82090864eb250/evals/behavior/resume-case/case) четыре связи `parent-of`. У двух есть материалы A-0003 и A-0004 об одном крещении. Обе связи отмечены `single-source`, поэтому повторы отражены отдельно от замечаний. Если в учебной копии изменить только один из этих статусов на `corroborated`, появится одно замечание о недостающем независимом свидетельстве.
+
+Проверяем заявленные группы по ссылкам на материалы, повторы, возражения и пропуски. Два разных номера группы сами по себе ничего не доказывают. Содержимое сканов и личность родителя нужно сверить отдельно. Для полного аудита проекта используйте также [audit_evidence.py](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/blob/f146bc76363cf47bcfc1661cddf82090864eb250/scripts/audit_evidence.py). Если есть снимок, можно [узнать цену ручной сверки одного листа](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github#offer). Цена и срок согласуются по почте.
 
 ## Отец или отчим в семейном дереве
 

@@ -8,6 +8,12 @@ byId('ask-document').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from=
 let serial=0;
 function reset(){
  ++serial;FanView.clear();
+ byId('common-source').hidden=true;
+ byId('common').ontoggle=null;byId('common').open=false;
+ for(const id of ['common-second','common-pick','common-first','common-result'])byId(id).replaceChildren();
+ for(const id of ['common-second','common-pick','common-adopt'])byId(id).onchange=null;
+ byId('common-search').oninput=null;byId('common-search').value='';
+ byId('common-adopt').checked=false;byId('common-demo').hidden=false;
  byId('results').hidden=byId('clear').hidden=true;
  for(const id of ['kind','first','groups','headline','mode','todo','ask-memory','err','warnings'])byId(id).replaceChildren();
  byId('first').onchange=byId('way').onchange=byId('save').onclick=byId('names').onclick=null;
@@ -20,12 +26,13 @@ function reset(){
 function add(parent,tag,text){
  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
 }
-async function run(file){
+async function run(file,shared=false){
  reset();
  const seq=serial;
  try{
    if(file&&file.size>Transfer.MAX)throw Error('Выберите файл до 6 МБ.');
-   const raw=file?Transfer.decode(await file.arrayBuffer()):FamilySheet.example();
+   const record=shared==='m148';
+   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared?SharedRoots.example():FamilySheet.example();
    if(seq!==serial)return;
    const {lineage,changes:{people,links},warnings,reviews}=await Transfer.convert(raw,Lineage.index);
    if(seq!==serial)return;
@@ -52,17 +59,83 @@ async function run(file){
    first.value=lineage.starts[0];
    let named=!file,depth=4;
    const history=[];
+   const second=byId('common-second'),pick=byId('common-pick'),adopt=byId('common-adopt');
+   const result=byId('common-result'),compare=byId('common'),search=byId('common-search');
+   const allEdges=lineage.relations();
+   function renderPair(){
+     result.replaceChildren();
+     const choice=options.find(o=>o.id===second.value);
+     const start=options.find(o=>o.id===first.value);
+     byId('common-first').textContent='А · '+start.text;
+     pick.onchange=null;
+     pick.replaceChildren();pick.parentElement.hidden=true;
+     if(!choice)return;
+     const pairs=SharedRoots.compare(allEdges,Number(start.number),Number(choice.number),adopt.checked);
+     if(!pairs.length){
+       add(result,'p','По принятым связям пути не сходятся. В файле могут отсутствовать родители или один человек записан в двух карточках.');return;
+     }
+     pick.replaceChildren(...pairs.map(({number},i)=>new Option(named?options[number-1].text:'№ '+number,String(i))));
+     pick.parentElement.hidden=pairs.length===1;
+     const draw=()=>{
+       const pair=pairs[Number(pick.value)];
+       result.replaceChildren();
+       add(result,'small','Общая карточка № '+pair.number);
+       add(result,'h3',SharedRoots.kind(pair));
+       const grid=add(result,'div','');grid.className='common-grid';
+       for(const [i,path] of pair.paths.entries()){
+         const col=add(grid,'div','');
+         add(col,'b','Ветка '+(i?'Б':'А')+' · шагов '+path.length);
+         const nums=path.map(e=>e.child).concat(pair.number);
+         const line=add(col,'ol','');
+         for(const n of nums)add(line,'li',named?options[n-1].text:'№ '+n);
+       }
+       add(result,'p',SharedRoots.note).className='fine';
+       const edges=pair.paths.flat(),gaps=edges.filter(e=>e.review);
+       add(result,'strong',gaps.length?'Сначала проверьте связь № '+gaps[0].child+' → № '+gaps[0].parent:'Сверьте обе стороны по источникам');
+       const list=add(result,'details','');
+       add(list,'summary','Строки GEDCOM по каждому шагу · '+edges.length);
+       for(const [i,path] of pair.paths.entries())if(path.length){
+         add(list,'b','Ветка '+(i?'Б':'А'));
+         const ol=add(list,'ol','');
+         for(const e of path)add(ol,'li',SharedRoots.hint(e));
+       }
+       const bar=add(result,'div','');bar.className='buttons';
+       const save=add(bar,'button','Скачать обе ветки без имён · MD');save.id='common-save';
+       save.onclick=()=>{
+         const a=document.createElement('a');
+         a.download='Две ветки без имён.md';
+         a.href=URL.createObjectURL(new Blob([SharedRoots.markdown(pair,adopt.checked,record?'m148':!file)],{type:'text/markdown;charset=utf-8'}));
+         a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+       };
+       const price=add(bar,'a','Сколько стоит сверить одну запись?');price.href='#order';
+     };
+     pick.onchange=draw;draw();
+   }
+   function refreshPair(){
+     const q=norm(search.value.trim()).replace(/^№\s*/,'');
+     const terms=q.split(/\s+/),prev=second.value;
+     const matches=options.filter(p=>p.id!==first.value&&(/^\d+$/.test(q)?p.number===q:terms.every(t=>p.key.includes(t))));
+     second.replaceChildren(new Option(matches.length?'Выбрать второго человека':'Уточните имя или номер',''),...matches.map(p=>new Option(p.text,p.id)));
+     if(matches.some(p=>p.id===prev))second.value=prev;
+     else if(q&&matches.length===1)second.value=matches[0].id;
+     renderPair();
+   }
+   search.oninput=refreshPair;
+   search.parentElement.hidden=people.length<10;
+   second.onchange=adopt.onchange=renderPair;
+   compare.ontoggle=()=>{if(compare.open)refreshPair()};
    function changeCenter(id){
      byId('find').value='';byId('found').textContent='';
      fill(options);first.value=id;render();
      byId('fan-title').focus({preventScroll:true});byId('fan').scrollIntoView({block:'start'});
    }
-   byId('kind').textContent=file?'Ваша роспись · только на устройстве':'Учебный пример · имена вымышлены';
+   byId('kind').textContent=record?'Верхние Серги · разбор одной записи':file?'Ваша роспись · только на устройстве':'Учебный пример · имена вымышлены';
    byId('limits').textContent=Register.tips;
    if(warnings.length||links.filter(e=>e.type!=='partner').length!==lineage.relations().length)
      byId('warnings').textContent='Есть особенности выгрузки. Сравните роспись с оригиналом и проверьте связи, которые могли быть пропущены.';
    if(reviews.length)byId('warnings').textContent=reviews.slice(0,3).map(r=>r.message).join(' ')+(reviews.length>3?' Всего отложено связей с семьями — '+reviews.length+'.':'');
    function render(){
+     if(compare.open||second.options.length)refreshPair();
      const model=Register.list(lineage,first.value,way.value==='down');
      byId('headline').textContent='Поколений — '+model.total+' · Карточек — '+model.rows.length;
      byId('names').textContent=named?'Скрыть имена и даты':'Показать имена и даты';
@@ -73,8 +146,8 @@ async function run(file){
      byId('ask-gap').hidden=!model.gaps.length;
      byId('ask-memory').textContent=model.gaps.length?Register.interview(model.gaps[0]):'';
      byId('open-order').hidden=model.rows.length===1;
-     byId('fan-example').hidden=!!file;
-     FanView.show(model,people,named,!file,number=>{
+     byId('fan-example').hidden=!!file||record;
+     FanView.show(model,people,named,!file&&!record,number=>{
        history.push(first.value);changeCenter(people[number-1].id);
      },history.length,()=>{if(history.length)changeCenter(history.pop())},depth,n=>{depth=n;render()});
      groups.replaceChildren();
@@ -101,7 +174,7 @@ async function run(file){
        if(g<=2&&rows.length<=15){populate();box.open=true}
      }
      byId('save').onclick=()=>{
-       const text=Register.markdown(model,people,named,!file);
+       const text=Register.markdown(model,people,named,!file&&!record);
        const a=document.createElement('a');
        a.download='Поколенная роспись '+(model.down?'потомков':'предков')+(named?'':' без имён')+'.md';
        a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
@@ -112,14 +185,28 @@ async function run(file){
    byId('names').onclick=()=>{named=!named;render()};
    render();
    byId('results').hidden=byId('clear').hidden=false;
-   byId('headline').focus({preventScroll:true});byId('results').scrollIntoView();
+   byId('common-demo').hidden=!!file;
+   if(shared){
+     byId('common-source').hidden=!record;
+     compare.open=true;refreshPair();second.value=options[record?3:1].id;renderPair();
+     compare.querySelector('summary').focus({preventScroll:true});compare.scrollIntoView();
+   }else{byId('headline').focus({preventScroll:true});byId('results').scrollIntoView()}
  }catch(e){if(seq===serial){reset();byId('err').textContent=e.message;byId('file').focus()}}
 }
 byId('fan-own').onclick=()=>byId('file').click();
 byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
+byId('common-demo').onclick=()=>run(null,true);
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
-if(location.hash==='#example'||location.hash==='#fan'||(viaCatalog&&!location.hash))run(null).then(()=>{
+byId('common-ged').onclick=()=>{
+ const a=document.createElement('a');
+ a.download='Верхние Серги М148.ged';
+ a.href=URL.createObjectURL(new Blob([SharedRoots.record().replaceAll('\n','\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+if(location.hash==='#m148')run(null,'m148');
+else if(location.hash==='#common')run(null,true);
+else if(location.hash==='#example'||location.hash==='#fan'||(viaCatalog&&!location.hash))run(null).then(()=>{
  if((location.hash==='#fan'||viaCatalog)&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
 });

@@ -44,3 +44,22 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 #fan-pick{margin:4px 0 16px}#fan-branch{margin:8px 0;padding-left:22px}#fan-branch:empty{display:none}
 #fan .buttons{margin:12px 0}
 @media(max-width:540px){#fan-zoom{flex:1}.fan-bar h2{width:100%}.fan-card{padding:12px}.fan-bar label{font-size:13px}.fan-bar{gap:9px}}
+
+#common{background:#fffdf6;border:1px solid #d5c7ac;padding:0 clamp(12px,2.4vw,25px) 10px;border-radius:12px;margin:18px 0}
+#common[open]{padding-bottom:18px}
+#common-first{font-weight:600;margin:12px 0}
+#common label{display:block;font-size:16px;margin:12px 0}
+#common .adopt{display:flex;gap:8px;align-items:center}
+#common-adopt{width:18px;height:18px;flex-shrink:0}
+#common-search{display:block;margin-top:5px;font:inherit;width:100%;border:1px solid #799087;border-radius:9px;padding:10px}
+#common-result:not(:empty){border-top:1px solid #d5c7ac;margin-top:18px;padding-top:16px}
+#common-result h3{font:normal clamp(25px,3vw,34px)/1.14 Georgia,serif;margin:6px 0 16px}
+.common-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.common-grid>div{background:#e8efe5;border-radius:9px;padding:14px 18px;font-size:16px}
+.common-grid ol{list-style:none;padding:0;margin:6px 0 0}
+.common-grid li{padding:5px 0}
+.common-grid li+li:before{content:"↑ ";color:#815327}
+.common-grid li:last-child{border-top:1px solid #aebfae;font-weight:650;margin-top:6px}
+#common-result .buttons{align-items:center;gap:14px}
+#common-demo{font-size:16px;color:#185741;text-decoration:underline;text-underline-offset:4px;padding:8px 0;background:none;border:0;text-align:left}
+@media(max-width:600px){.common-grid{grid-template-columns:1fr}}

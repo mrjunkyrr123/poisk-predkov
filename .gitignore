@@ -21,6 +21,8 @@
 !/fan.js
 !/fan-view.js
 !/test-fan.cjs
+!/common.js
+!/test-common.cjs
 !/ged-diff.js
 !/diff-view.js
 !/test-ged-diff.cjs

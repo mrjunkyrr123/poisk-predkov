@@ -4,7 +4,9 @@
 
 ## Каталог
 
-[sources.tsv](sources.tsv) — названия и адреса из открытой подборки проекта на основе [ex-USSR Kinship Research Дениса Ширяева](https://github.com/DenisSergeevitch/ex-ussr-kinship-research). Лицензия на материал каталога сохранена в [LICENSE-catalog.txt](LICENSE-catalog.txt). Из 232 заголовков получается 231 адрес. Два заголовка к фонду 1781 НИАБ ведут на одну страницу. Доступность дел, регистрация и стоимость зависят от держателя документа.
+[sources.tsv](sources.tsv) — названия и адреса из открытой подборки проекта на основе [ex-USSR Kinship Research Дениса Ширяева](https://github.com/DenisSergeevitch/ex-ussr-kinship-research). Лицензия на материал каталога сохранена в [LICENSE-catalog.txt](LICENSE-catalog.txt). Из 249 заголовков получается 248 адресов. Два заголовка к фонду 1781 НИАБ ведут на одну страницу. Доступность дел, регистрация и стоимость зависят от держателя документа.
+
+В FamilySearch для Твери отдельно проверены [метрические книги](https://www.familysearch.org/en/search/collection/1921824), [ревизские сказки](https://www.familysearch.org/en/search/collection/1929530) и [исповедные ведомости](https://www.familysearch.org/en/search/collection/1929531). Для [Нижнего Новгорода](https://www.familysearch.org/en/search/collection/2115663) и [Татарстана](https://www.familysearch.org/en/search/collection/1931807) разные коллекции ревизий. Даты в заголовке означают границы коллекции. Для отдельного прихода состав лет может отличаться. Просмотр изображений может требовать входа или иметь ограничения.
 
 ## Село, район и шифр дела
 

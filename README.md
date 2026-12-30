@@ -4,6 +4,18 @@
 
 **[Попробовать без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey)** · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
 
+## Поиск предков в Codex и Claude Code
+
+Чтобы увидеть навык `archive-clues` перед установкой, выполните в пустой папке команду ниже. Нужны Git и Node.js от 22.20.0 с npx. Для поиска нужен Python от 3.9.
+
+```text
+npx skills@1.13.1 add mrjunkyrr123/poisk-predkov --list
+```
+
+[Выбрать помощника и установить навык](MCP.md#install) · [Инструкция для помощника](archive-clues/SKILL.md) · [Попробовать в браузере](https://moya-rodoslovnaya.ru/verkhnie-sergi-1916.html#parents)
+
+Спросите «Какие дети родились у Ивана Округина и Марии в Верхних Сергах в 1916 году?» Найдутся две записи с разными отчествами отцов и ещё три для проверки фамилии. [Команда и ссылки на сканы](MCP.md#parents).
+
 ## Тест ИИ на шести сканах метрической книги
 
 [Проверить ответ своей нейросети](https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html?from=ghread) · [Скачать тест для работы без сети](https://moya-rodoslovnaya.ru/assets/reading-test.zip) · [Данные и методика](reading/README.md)

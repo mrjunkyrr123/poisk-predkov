@@ -186,6 +186,53 @@ class Search(unittest.TestCase):
         self.assertNotIn('unread_surnames', lookup('sergi_baptisms', dict(q, offset=1)))
         self.assertEqual(lookup('sergi_baptisms', dict(q, number='Ж75')), {'total': 0, 'items': []})
 
+    def test_parents_without_child(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        with (REF / 'sergi.tsv').open(encoding='utf-8') as src:
+            rows = list(csv.DictReader(src, delimiter='\t'))
+        keys = {(r['father'], r['mother'], r['father_surname']) for r in rows
+                if r['father'] and r['mother'] and r['father_surname']}
+        self.assertEqual(len(keys), 124)
+        with_gaps = 0
+        for father, mother, surname in sorted(keys):
+            family = [r for r in rows if r['father'] == father and r['mother'] == mother]
+            matches = [r['number'] for r in family if r['father_surname'] == surname]
+            gaps = [r['number'] for r in family if not r['father_surname']]
+            with_gaps += bool(gaps)
+            result = lookup('sergi_baptisms', dict(father=father, mother=mother, surname=surname))
+            self.assertEqual(result['total'], len(matches))
+            self.assertEqual([x['number'] for x in result['items']], matches)
+            self.assertEqual([x['number'] for x in result.get('unread_surnames', [])], gaps)
+        self.assertEqual(with_gaps, 71)
+        q = dict(father='Иван', mother='Мария', surname='Округин')
+        first = lookup('sergi_baptisms', q)
+        self.assertEqual(first['total'], 2)
+        self.assertEqual(first['items'][0]['number'], 'Ж86')
+        self.assertEqual([r['number'] for r in first['unread_surnames']], ['М40', 'М54', 'М114'])
+        second = lookup('sergi_baptisms', dict(q, offset=1))
+        self.assertEqual(second['items'][0]['number'], 'М94')
+        self.assertNotIn('unread_surnames', second)
+        self.assertNotIn('unread_surnames', lookup('sergi_baptisms', dict(father='Иван', surname='Округин')))
+        self.assertEqual(lookup('sergi_baptisms', dict(q, surname='Неттакого')), {'total': 0, 'items': []})
+        args = ('sergi', '--father', 'Иван', '--mother', 'Мария', '--surname', 'Округин')
+        with tempfile.TemporaryDirectory() as folder:
+            md = Path(folder) / 'Семьи.md'
+            self.assertEqual(execute('find.py', *args, '--save', str(md)), '')
+            header = (REF / 'primer.csv').read_text('utf-8-sig').splitlines()[0] + ';Фамилия отца\n'
+            table = Path(folder) / 'list.csv'
+            table.write_text(header + ';;Иван;Мария;;;;;Округин\n;;Иван;Мария;;;;;Неттакого\n', 'utf-8')
+            batch = execute('find.py', 'list', str(table))
+            self.assertIn('| 1 | 2 |', batch)
+            self.assertNotIn('\n| 2 |', batch)
+            for report in (md.read_text('utf-8'), batch):
+                main, extra = report.split('Дополнитель', 1)
+                for number in ('Ж86', 'М94'):
+                    self.assertEqual(main.count(number), 1)
+                    self.assertNotIn(number, extra)
+                for number in ('М40', 'М54', 'М114'):
+                    self.assertNotIn(number, main)
+                    self.assertEqual(extra.count(number), 1)
+
     def test_surname_reports(self):
         args = ('sergi', '--child', 'Николай', '--father', 'Пётр', '--mother', 'Мария')
         both = execute('find.py', *args)

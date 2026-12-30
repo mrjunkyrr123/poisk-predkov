@@ -258,9 +258,11 @@ def card_url(number):
 
 def missing_surnames(book, hits, **query):
     """Report a separate gap only when the family names or a child and date agree."""
-    if not hits or not query.get("surname", "").strip() or not query.get("child", "").strip():
+    if not hits or not query.get("surname", "").strip():
         return []
-    if not (query.get("day") or (query.get("father") and query.get("mother"))):
+    both_parents = all(query.get(field, "").strip() for field in ("father", "mother"))
+    child_and_date = query.get("child", "").strip() and query.get("day")
+    if not (both_parents or child_and_date):
         return []
     query.pop("surname")
     return [(r, why) for r, why in find_records(book, **query) if not r["father_surname"]]

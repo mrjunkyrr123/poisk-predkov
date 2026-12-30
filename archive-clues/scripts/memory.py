@@ -13,7 +13,7 @@ FILE = "cheboksary-given-full.json"
 HASH = "d0fb9cede8fa47f4f259a8657bcf734a85509ba2c23a6ccd473a176a8cecf3a7"
 HEADINGS = "c2ebe6a58af90a16de62b61653bea388f98321f80c2e5a841741f3e14656ec23"
 PDF = "https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page="
-ATLAS = "https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html#rvk-"
+ATLAS = "https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=mcbook#rvk-"
 SCOPE = ("Книга Памяти Чебоксарского района, 1995. Неполный указатель по текстовому слою. "
          "Сверьте заголовок раздела и строку по изображению. Числа совпадений относятся ко всей книге в пределах указателя. "
          "До проверки по донесениям не объединяйте строки по ФИО, году и военкомату.")

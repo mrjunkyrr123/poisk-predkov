@@ -8,9 +8,9 @@
 
 ## Поиск участника Великой Отечественной войны с ИИ
 
-В [Книге Памяти Чебоксарского района](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html) можно искать по фамилии, имени, деревне и году рождения. Например, по ФИО «Иванов Андрей Иванович» в указателе 12 строк. Даже если уточнить год рождения, 1918-й, останутся две. В книге у них разные звания.
+В [Книге Памяти Чебоксарского района](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook) можно искать по фамилии, имени, деревне и году рождения. Например, по ФИО «Иванов Андрей Иванович» в указателе 12 строк. Даже если уточнить год рождения, 1918-й, останутся две. В книге у них разные звания.
 
-**[Сравнить две записи без установки](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html#rvk-228r84)** · [Команды для MCP и Python](MCP.md#memory) · [Скачать навык с указателем](https://moya-rodoslovnaya.ru/assets/archive-clues.zip)
+**[Сравнить две записи без установки](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-228r84)** · [Команды для MCP и Python](MCP.md#memory) · [Скачать навык с указателем](https://moya-rodoslovnaya.ru/assets/archive-clues.zip)
 
 [Проверить фамилию и село в браузере](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya). Попробуйте фамилию Иванов, имя Андрей, отчество Иванович и место Кугеси. Останется одна строка со ссылкой на страницу 33. Родство по ней ещё нужно доказать.
 

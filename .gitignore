@@ -41,6 +41,8 @@
 !/test-register.cjs
 !/dist/pokolennaya-rospis.html
 !/dist/fotoatelie.html
+!/dist/brak.html
+!/familysearch.ged
 !/sheet.svg
 !/test-sheet.cjs
 !/test-lineage.cjs

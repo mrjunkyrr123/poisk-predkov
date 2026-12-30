@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9wpMgWM8Idhoe620AMUBGC2he5HUluyBbDPVtFjOMcE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>От венчания к рождению · Моя родословная</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f4eb;color:#233e34;font:17px/1.53 system-ui,sans-serif}
+main,header,footer{width:min(900px,92%);margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;padding:20px 0;border-bottom:1px solid #d6cebd}
+header b{font:23px Georgia,serif}
+footer{border-top:1px solid #d6cebd;margin-top:28px}
+h1,h2{font:normal clamp(36px,6vw,58px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:28px 0 14px}
+h2{font-size:clamp(25px,4vw,35px);margin:0 0 12px}
+p{margin:10px 0 16px;max-width:71ch}
+a{color:#155a48;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:#783d09}
+form,section,details{padding:clamp(16px,3vw,26px);border:1px solid #d6cebd;border-radius:12px;background:#fffdf6;margin-top:20px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:16px}
+input,select,button,.action{font:inherit;border:1px solid #82958b;border-radius:7px;min-height:46px;color:#1c463a;background:white;padding:10px 12px}
+label,summary{font-size:16px;font-weight:600}
+input,select{width:100%;margin-top:5px;font-weight:400}
+button,summary{cursor:pointer}
+.primary,.action{background:#154c3f;color:white;display:inline-block;text-decoration:none}
+button:hover,.action:hover{background:#e2edde;color:#153b32}
+:focus-visible{outline:3px solid #af671a;outline-offset:3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+small{display:block;color:#546359;margin-top:12px;font-size:15px}
+#answer{background:#e6eee2;border-color:#cddbc7}
+#cards>div{background:#fffdf6;padding:14px;border-radius:9px}
+strong{font-variant-numeric:tabular-nums;display:block;font-size:clamp(17px,2.1vw,21px)}
+#alert{color:#8f3828;font-weight:600;margin:10px 0 0}
+#alert:empty{margin:0}
+details p:last-child{margin-bottom:0}
+.tag{color:#795425;font-size:14px;font-weight:650;letter-spacing:.04em}
+@media(max-width:620px){.pair{grid-template-columns:1fr;gap:12px}.actions>*{width:100%}button,.action{text-align:center}body{font-size:16px}header{padding-block:14px}}
+@media print{body{background:white}form,.actions,footer,#request{display:none}}
+</style></head>
+<body><header><b>Моя родословная</b><span>Метрическая книга · часть II</span></header>
+<main>
+<h1>От венчания к рождению</h1>
+<p>Возраст в записи о браке помогает выбрать книги для поиска родителей. Введите дату венчания или только год. Если один возраст не читается, оставьте его пустым.</p>
+<form id="calc" autocomplete="off" novalidate>
+<div class="pair"><label>Дата венчания или год<input id="date" placeholder="18.01.1916" maxlength="10" inputmode="text"></label>
+<label>Календарь записи<select id="style"><option value="old">Старый стиль</option><option value="new">Новый стиль</option></select></label></div>
+<div class="pair"><label>Жених, полных лет<input id="groom" inputmode="numeric" maxlength="3" placeholder="25"></label>
+<label>Невеста, полных лет<input id="bride" inputmode="numeric" maxlength="3" placeholder="19"></label></div>
+<div class="actions"><button type="submit" class="primary">Рассчитать периоды</button><button type="reset">Очистить</button></div>
+<div role="alert" id="alert"></div>
+<small>Работает без сети. Ссылки на архив открываются через интернет. Календарь при расчёте сохраняется.</small>
+</form>
+<noscript>Для расчёта включите JavaScript в браузере.</noscript>
+<section id="answer" tabindex="-1" hidden>
+<h2>Когда искать рождение</h2>
+<p id="basis"></p>
+<div id="cards" class="pair"></div>
+<p id="note"></p>
+<p>Обе границы включены. Если возраст округлили, проверьте соседние годы. Сопоставьте имя, родителей и место. Крещение могло попасть в следующую книгу.</p>
+<div class="actions"><button id="save" class="primary" type="button">Скачать план для ИИ · MD</button></div>
+<small>В файле будут указанные даты и возраст. Проверьте их перед передачей.</small></section>
+<section>
+<span class="tag">Верхние Серги · 18 января 1916 года</span>
+<h2>Две свадьбы в один день</h2>
+<p>На <a href="https://metriki.gaso-ural.ru/show/images/1344007/" rel="noopener noreferrer" target="_blank">листе 78 об. — 79 ↗</a> найдите номера слева. Для каждого номера прочтите два возраста, затем сравните периоды.</p>
+<div class="actions"><button id="two" type="button">№ 2 · 25 и 19 лет</button><button id="three" type="button">№ 3 · 27 и 20 лет</button></div>
+<small>ГАСО, ф. 6, оп. 11, д. 403, часть II. Даты в книге по старому стилю.</small>
+</section>
+<details><summary>Как проверить версию об Атиге</summary>
+<p>В строке № 2 Ольге 19 полных лет. Если возраст точен, рождение приходится на период с 19 января 1896 года по 18 января 1897 года включительно. Указание на Атигскую волость даёт повод проверить приход Атигского завода.</p>
+<p>Сначала откройте <a href="https://metriki.gaso-ural.ru/show/images/595492/" target="_blank" rel="noopener noreferrer">титул книги за 1897 год ↗</a>. Проверьте название церкви и завод. ГАСО, ф. 6, оп. 7, д. 789, л. 151.</p>
+<p>Сопоставьте <a href="https://metriki.gaso-ural.ru/show/images/595664/" target="_blank" rel="noopener noreferrer">л. 151 об. ↗</a> и <a href="https://metriki.gaso-ural.ru/show/images/595874/" target="_blank" rel="noopener noreferrer">л. 152 об. ↗</a>. У девочек под № 1–3 читаются имена Нина, Татиана и Мария. Следующая девочка в этом списке родилась 21 января, за пределами расчёта.</p>
+<p>Рождение Ольги по этим строкам не установлено. Проверьте оставшиеся листы, поздние крещения и книгу за 1896 год. Если возраст округлили, расширьте период. Не переносите в дерево совпадение по одному имени.</p>
+</details>
+<section id="request"><h2>Сомневаетесь в чтении?</h2>
+<p>Для сверки одной записи можно приложить снимок в почте. Цену и срок согласуем заранее. Закройте данные живых людей.</p>
+<a class="action" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghrelease&amp;via=release_price#sverka" target="_blank" rel="noopener noreferrer">Узнать цену сверки</a></section>
+</main><footer><a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghrelease#familysearch">Найти метрические книги</a><a href="https://github.com/mrjunkyrr123/poisk-predkov">Код проекта</a></footer>
+<script>'use strict';
+const by=id=>document.getElementById(id);
+function lengthOf(y,m,old){
+ if(m===2)return (y%4===0&&(old||y%100!==0||y%400===0))?29:28;
+ return [4,6,9,11].includes(m)?30:31;
+}
+function shiftDays(date,n,old){
+ let [y,m,d]=date;
+ d+=n;
+ while(d<1){if(--m<1){y--;m=12}d+=lengthOf(y,m,old)}
+ while(d>lengthOf(y,m,old)){d-=lengthOf(y,m,old);if(++m>12){m=1;y++}}
+ return [y,m,d];
+}
+// Latest birth for which the nth anniversary has already occurred.
+// Missing anniversaries (e.g. 29 February) fall on the last day of the month.
+function latest(date,n,unit,old){
+ if(unit==='days')return shiftDays(date,-n,old);
+ const [y,m,d]=date,idx=y*12+m-1-n*(unit==='years'?12:1);
+ const by=Math.floor(idx/12),bm=idx%12+1,last=lengthOf(by,bm,old);
+ return [by,bm,d===lengthOf(y,m,old)?last:Math.min(d,last)];
+}
+function solve(value,age,unit,old){
+ const parts=/^(?:(\d{1,2})\.(\d{1,2})\.)?(\d{4})$/.exec(value);
+ if(!parts)throw Error('Введите дату в формате ДД.ММ.ГГГГ или только год.');
+ const [d,m,y]=[+(parts[1]??1),+(parts[2]??1),+parts[3]];
+ if(y<1000||y>new Date().getFullYear())throw Error('Укажите год от 1000 до текущего.');
+ if(m<1||m>12||d<1||d>lengthOf(y,m,old))throw Error('Такой даты в выбранном календаре нет. Проверьте день, месяц и стиль.');
+ const n=Number(age);
+ if(!/^\d+$/.test(age)||n>{years:130,months:1571,days:47848}[unit])throw Error('Укажите целое число полных лет, месяцев или дней до 130 лет включительно.');
+ const start=[y,m,d],end=parts[1]?start:[y,12,31];
+ const lo=shiftDays(latest(start,n+1,unit,old),1,old),hi=latest(end,n,unit,old);
+ const style=old?'старый стиль':'новый стиль',units={years:'лет',months:'мес.',days:'дн.'};
+ const basis=value+' · '+n+' '+units[unit]+' · '+style;
+ const fmt=([y,m,d])=>[d,m,y].map((x,i)=>String(x).padStart(i===2?4:2,'0')).join('.');
+ const interval=fmt(lo)===fmt(hi)?fmt(lo):fmt(lo)+' — '+fmt(hi);
+ const guide=(parts[1]?'':'День венчания неизвестен, поэтому учитываем весь год. ')+(lo[0]===hi[0]?'Проверьте книгу за '+lo[0]+' год.':'Проверьте книги за '+lo[0]+' и '+hi[0]+' годы.')+' Учитывайте, что крещение могло попасть в следующую книгу.';
+ return {lo,hi,basis,interval,guide};
+}
+
+function clearResult(){
+ by('answer').hidden=true;
+ by('cards').replaceChildren();
+ by('save').onclick=null;
+ by('alert').textContent='';
+}
+by('calc').oninput=by('calc').onreset=clearResult;
+function run(example){
+ clearResult();
+ const value=by('date').value.trim(),old=by('style').value==='old';
+ const entries=[['groom','Жених'],['bride','Невеста']].filter(([key])=>by(key).value.trim());
+ if(!entries.length){by('alert').textContent='Укажите возраст хотя бы одного человека.';return}
+ const results=[];
+ for(const [key,person] of entries){
+  const age=by(key).value.trim();
+  try{
+   if(!/^\d{1,3}$/.test(age)||+age<1||+age>130)throw Error('Проверьте возраст. Нужны полные годы от 1 до 130.');
+   results.push({person,age:+age,...solve(value,age,'years',old)});
+  }catch(e){by('alert').textContent=person+'. '+e.message;return}
+ }
+ const basis=(example?'Запись № '+example+' · ':'')+value+' · '+(old?'старый стиль':'новый стиль');
+ by('basis').textContent=basis;
+ const report=['# От венчания к рождению','',basis,''];
+ if(example)report.push('[ГАСО, ф. 6, оп. 11, д. 403, ч. II, л. 78 об. — 79](https://metriki.gaso-ural.ru/show/images/1344007/)','');
+ for(const item of results){
+  const card=document.createElement('div'),title=document.createElement('span'),range=document.createElement('strong');
+  title.textContent=item.person+' · полных лет '+item.age;
+  range.textContent=item.interval;
+  card.append(title,range);by('cards').append(card);
+  report.push('## '+title.textContent,'',item.interval,'',item.guide,'');
+ }
+ by('note').textContent=example===2?'У Ольги в графе невесты указана Атигская волость. Проверьте приход по документам. Это место могло отличаться от места рождения.':example===3?'У жениха указан второй брак. Проверьте также запись о первом браке.':value.length===4?'Известен только год. Расчёт учитывает все возможные дни венчания.':'Возраст взят на день венчания.';
+ if(example===2)report.push('## Проверка прихода Атигского завода','','ГАСО, ф. 6, оп. 7, д. 789. [Титул за 1897 год](https://metriki.gaso-ural.ru/show/images/595492/) · [л. 151 об.](https://metriki.gaso-ural.ru/show/images/595664/) · [л. 152 об.](https://metriki.gaso-ural.ru/show/images/595874/)','','Под женскими номерами 1–3 читаются имена Нина, Татиана и Мария. У № 4 указано рождение 21 января. Проверьте поздние крещения и книгу за 1896 год. Рождение Ольги по этим листам не установлено.','');
+ report.push(by('note').textContent,'','Границы включены. Возраст мог быть указан приблизительно. Проверьте и соседние годы. Для рождения 29 февраля в невисокосный год используем 28 февраля как годовщину.','','## Задание для ИИ','','Сначала перепиши только видимые графы венчания. Раздели жениха, невесту и поручителей. Укажи номер, дату, возраст, селение и каким браком вступает каждый. Не переноси слова из соседней строки. Не считай волость местом рождения без прямой записи. Для каждой версии назови источник и оставь неразборчивое под вопросом. Когда получишь запись о рождении, сравни имена родителей и проверь, нет ли записи о ранней смерти тёзки. Не приписывай родство поручителям.','','[Подобрать архив](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghrelease#route) · [Узнать цену сверки](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghrelease&via=release_price#sverka)','');
+ by('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([report.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  a.download='От венчания к рождению.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+ by('answer').hidden=false;by('answer').focus({preventScroll:true});by('answer').scrollIntoView({block:'nearest'});
+}
+by('calc').onsubmit=e=>{e.preventDefault();run()};
+for(const [id,n,g,b] of [['two',2,25,19],['three',3,27,20]])by(id).onclick=()=>{
+ by('date').value='18.01.1916';by('style').value='old';by('groom').value=g;by('bride').value=b;run(n);
+};</script></body></html>

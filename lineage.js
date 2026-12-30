@@ -61,19 +61,21 @@ const Lineage=(()=>{
      if(states.length>1||states.some(x=>x.value.toLowerCase()!=='proven'))continue;
      const adopted=type==='adoptive';
      const events=child.kids.filter(x=>(adopted?['ADOP']:['BIRT','CHR','BAPM']).includes(x.tag));
+     const refsAtEvent=[];
      let broken=false,hit=null;
      for(const event of events){
        const family=fields(event,'FAMC');
        if(family.length>1||family.some(f=>f.value!==fid)||event.value.toUpperCase()==='N')continue;
        for(const s of fields(event,'SOUR')){
          const ref=citationsByNode.get(s);
+         refsAtEvent.push(ref);
          if(ref.broken){broken=true;continue}
          const candidate={line:ref.line,event:event.tag,grade:ref.grade};
          if(!hit||(!needsReview(hit)&&needsReview(candidate)))hit=candidate;
        }
      }
      if(!edges.has(b))edges.set(b,[]);
-     edges.get(b).push({from:b,to:a,adopted,hit,broken});
+     edges.get(b).push({from:b,to:a,adopted,hit,broken,refsAtEvent});
    }
    for(const entry of info.values())delete entry.record;
    const position=id=>({number:info.get(id).number,line:info.get(id).line});
@@ -99,7 +101,14 @@ const Lineage=(()=>{
      const parents=depth<3?(edges.get(id)||[]).map(e=>sheet(e.to,depth+1,e)):[];
      return {number:info.get(id).number,parents,adopted:!!edge?.adopted,review:!!edge&&attention(edge)};
    }
-   return {citations,sheet,starts:[...info.keys()].filter(id=>edges.has(id)),trace};
+   function relations(){
+     return [...edges.values()].flat().map(e=>{
+       const a=position(e.from),b=position(e.to);
+       return {child:a.number,parent:b.number,childLine:a.line,parentLine:b.line,
+         review:attention(e),adopted:e.adopted,refs:e.refsAtEvent};
+     });
+   }
+   return {citations,sheet,position,relations,starts:[...info.keys()].filter(id=>edges.has(id)),trace};
  }
  function label(e){
    if(e.hit)return eventNames.get(e.hit.event)+' · источник в строке '+e.hit.line+

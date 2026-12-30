@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Поколенная роспись из GEDCOM бесплатно · Образец и файл Markdown</title>
+<meta name="description" content="Составьте роспись предков или потомков из семейного дерева. Бесплатный образец на 15 человек, ссылки на строки GEDCOM и вопросы для проверки с ИИ.">
+<link rel="canonical" href="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
+<meta property="og:url" content="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
+<meta property="og:title" content="Поколенная роспись из семейного дерева">
+<meta property="og:description" content="Список по поколениям и вопросы для проверки родства. Посмотрите на примере четырёх поколений или выберите свой GEDCOM.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://moya-rodoslovnaya.ru/assets/rospis-share.jpg">
+<meta property="og:image:alt" content="Поколенная роспись. В дереве 15 человек. Какие две связи стоит проверить первыми?">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://moya-rodoslovnaya.ru/assets/rospis-share.jpg">
+<link rel="stylesheet" href="rospis.css"></head>
+<body>
+<header><nav><a href="https://moya-rodoslovnaya.ru/">Моя родословная</a><a href="#how">Как это работает</a></nav></header>
+<main>
+<section class="hero">
+<div><small>Без регистрации · бесплатно</small>
+<h1>Поколенная роспись <em>из дерева</em></h1>
+<p>Выберите человека. Получите список его предков или потомков по поколениям и узнайте, какие связи стоит проверить по документам.</p>
+<div class="buttons"><input id="file" type="file" accept=".ged,.gedcom"><label for="file" class="button primary">Выбрать файл .ged</label><button id="demo">Открыть пример</button></div>
+<p class="fine">До 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
+<button id="clear" hidden>Очистить данные</button><div role="alert" id="err"></div>
+</div>
+<aside aria-label="Учебный пример">
+<small>Из учебной росписи</small>
+<div class="person"><span>01</span>Елена Речная</div>
+<div class="person inset"><span>03</span>Анна Луговая</div>
+<div class="person inset2"><span>06</span>Михаил Луговой</div>
+<div class="person inset2"><span>07</span>Софья Лесная</div>
+<p>В записи о рождении Анны можно проверить сразу две связи с родителями.</p>
+</aside>
+</section>
+<noscript>Для чтения файла в браузере включите JavaScript.</noscript>
+<section id="results" hidden>
+<small id="kind"></small>
+<h2 tabindex="-1" id="headline"></h2>
+<div class="filter" hidden><label for="find">Найти по имени, фамилии или номеру</label><input id="find" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="120"><span class="fine" id="found" role="status"></span></div>
+<div class="fields">
+<label>С кого начать<select id="first"></select></label>
+<label>Кого показать<select id="way"><option value="up">Предков</option><option value="down">Потомков</option></select></label>
+</div>
+<p id="warnings" role="status"></p>
+<div class="buttons"><button id="save" class="primary">Скачать роспись · MD</button><button id="names" aria-pressed="false">Показать имена и даты</button></div>
+<p class="fine" id="mode" aria-live="polite"></p>
+<section class="focus"><small>С чего начать</small><p id="todo"></p><a id="open-order" href="#order">Узнать цену сверки записи ↓</a></section>
+<div id="groups"></div>
+<p class="fine" id="limits"></p>
+</section>
+<section id="how">
+<h2>Что такое поколенная роспись?</h2>
+<p>Это нумерованный список родственников по поколениям. В восходящей росписи после выбранного человека идут его родители, затем бабушки и дедушки. В нисходящей идут дети, внуки и правнуки.</p>
+<details><summary>Как проверить пример с Анной?</summary><p>Откройте пример с Еленой. У Анны под № 3 в учебном файле указаны родители № 6 и № 7, но нет ссылки на запись о её рождении. Разверните третье поколение. Обе связи отмечены для сверки. Теперь выберите Михаила под № 6 и переключитесь на потомков. Увидите Анну и её дочь Елену. Имена вымышлены.</p></details>
+<details><summary>Где взять файл семейного дерева?</summary><p>Выберите текстовую выгрузку GEDCOM. Если скачан ZIP, распакуйте его и найдите файл .ged. <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#guide">Инструкции для Familio, Famiry и «Древа Жизни»</a>. Там же можно <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#sheet">распечатать схему на А4</a>.</p></details>
+<details><summary>Почему некоторые люди пропущены?</summary><p>В выбранном направлении учитываются только связи ребёнка с родителями. Братья, сёстры и супруги сами по себе в этот список не входят. Для включения связи требуются встречные записи ребёнка и семьи. Неоднозначные семьи и оспоренные связи проверьте отдельно. Приёмные связи помечены.</p></details>
+<details><summary>Как использовать роспись с ИИ?</summary><p>Файл Markdown открывается в обычном текстовом редакторе. В нём есть номера строк GEDCOM, список проверок и задание для чтения документа. Для ИИ подготовьте обезличенный фрагмент со всеми нужными заголовками. Проверьте цитаты по скану. Программа работает без подключения к модели.</p><a href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html">Как проверить расшифровку по скану →</a></details>
+</section>
+<section id="order">
+<small>Сверка одной записи · платно</small>
+<h2>Кто указан родителем?</h2>
+<p>Если у вас есть снимок документа, прочитаем запись и проверим одну связь. В отчёте покажем источник, дословную фразу и то, что осталось под сомнением.</p>
+<p><a href="https://moya-rodoslovnaya.ru/assets/record-148.pdf" target="_blank" rel="noopener noreferrer">Посмотреть готовый отчёт о родстве · PDF ↗</a></p>
+<a class="button primary" id="price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=rospis&amp;via=branch#sverka">Узнать цену и срок ↗</a>
+<p class="fine">Согласуем до начала работы. Перейдёте к подготовке письма. Данные дерева в него не попадут.</p>
+</section>
+<footer><a href="https://github.com/mrjunkyrr123/poisk-predkov">Код и автономная версия на GitHub</a> · <a href="https://moya-rodoslovnaya.ru/kak-sostavit-rodoslovnuyu.html">С чего начать родословную</a></footer>
+</main><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="register.js"></script><script src="rospis.js"></script></body></html>

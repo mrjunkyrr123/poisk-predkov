@@ -15,6 +15,13 @@
 !/transfer.js
 !/lineage.js
 !/sheet.js
+!/register.js
+!/rospis-example.md
+!/rospis.html
+!/rospis.css
+!/rospis.js
+!/test-register.cjs
+!/dist/pokolennaya-rospis.html
 !/sheet.svg
 !/test-sheet.cjs
 !/test-lineage.cjs

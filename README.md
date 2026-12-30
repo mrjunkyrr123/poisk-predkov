@@ -6,6 +6,14 @@
 
 **[Проверить источники в дереве от ИИ](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#quay)** · [Что значит оценка QUAY](#quality)
 
+## Поколенная роспись предков и потомков из GEDCOM
+
+[Получить роспись бесплатно](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github) · [Пример на 15 человек](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github#example) · [Роспись в Markdown](rospis-example.md) · [Автономная версия](dist/pokolennaya-rospis.html)
+
+Скачайте файл HTML из dist и откройте в браузере. На компьютере с закрытым деревом интернет не нужен. Выберите .ged, человека и направление. В росписи вы увидите номера карточек и строки со ссылками на источники. Если предок общий для двух веток, обе связи попадут в одну карточку ближайшего поколения. Карточки полных тёзок останутся раздельными. Сомнительная связь или пропущенное поколение требует сверки с документами.
+
+Скачайте Markdown с заданиями для ИИ. По умолчанию в выгрузке из личного дерева имена и даты скрыты. Даже нумерованная роспись показывает семейные связи. Не публикуйте её без согласия родных. Нажатие на ссылку под списком позволяет запросить цену сверки одного документа, семейный файл при этом не передаётся.
+
 ## Как распечатать семейное дерево из GEDCOM на одном листе А4
 
 [Открыть пример с 15 людьми](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#sheet) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
@@ -223,6 +231,7 @@ node test.cjs
 node test-book.cjs
 node test-lineage.cjs
 node test-sheet.cjs
+node test-register.cjs
 node build.cjs
 node cli.cjs example.ged ../example-result
 ```

@@ -40,3 +40,14 @@
 !/date-audit.md
 !/name-audit.md
 !/test-names.cjs
+!/reading/
+!/reading/README.md
+!/reading/index.html
+!/reading/template.html
+!/reading/pages.json
+!/reading/prompt.txt
+!/reading/january.txt
+!/reading/score.cjs
+!/reading/build.cjs
+!/reading/run.cjs
+!/reading/test.cjs

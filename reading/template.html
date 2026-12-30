@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+__CSP__
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как ИИ читает метрическую книгу — тест на шести сканах | Моя родословная</title>
+<meta name="description" content="Вставьте ответ нейросети и сверьте по семи графам. Сравните два чтения 29 записей о рождении в Верхних Сергах. Ссылки на сканы, задание и отчёт Markdown.">
+<link rel="canonical" href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html">
+<style>
+:root{--ink:#123f35;--pine:#245343;--bronze:#805d32;--paper:#fbf8ef;--line:#d5cebb}
+*{box-sizing:border-box}
+body{margin:0;color:#293d35;background:var(--paper);font:17px/1.53 Arial,sans-serif}
+a{color:var(--pine);text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover{color:var(--bronze)}
+:focus-visible{outline:3px solid #b77c28;outline-offset:3px}
+header{background:var(--ink);color:var(--paper)}
+header div,main,footer{margin:auto;width:min(1040px,91%)}
+header div,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header div{min-height:72px}
+header a{color:inherit;font-size:15px}
+header a:hover{color:#f7d8a4}
+.brand{font:24px Georgia,serif;text-decoration:none}
+.crest{width:37px;height:40px;color:#dfbc7d}
+
+main,footer{max-width:980px}
+main{padding-top:clamp(24px,4vw,48px)}
+.meta{font-size:13px;font-weight:bold;letter-spacing:.1em;color:var(--bronze);text-transform:uppercase}
+h1,h2{font:normal clamp(38px,4.6vw,61px)/1.07 Georgia,serif;color:var(--ink);margin:14px 0}
+h1 span{color:var(--bronze)}
+h2{font-size:clamp(28px,3vw,37px)}
+p{margin:.65em 0;max-width:76ch}
+.box{margin:22px 0;padding:24px 28px;background:#e6ecdf;border-radius:12px}
+label{display:block;color:var(--ink);font-weight:bold;margin-bottom:8px}
+input,button,.price{font:inherit;border:1px solid var(--pine);border-radius:7px;min-height:48px}
+button,.price{cursor:pointer;background:var(--pine);color:white;padding:10px 18px;font-size:16px;text-decoration:none}
+button:hover,.price:hover{background:var(--ink);color:white}
+[hidden]{display:none!important}
+
+main,footer{max-width:848px}
+h1{font-size:clamp(35px,5vw,57px);text-wrap:balance}
+h2{font-size:clamp(27px,3vw,34px)}
+h3{font-size:20px;margin-top:24px;color:var(--ink)}
+small,.small,footer{font-size:15px;color:#516258}
+.actions{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.actions a{font-weight:bold;font-size:16px}
+#own,#results,#offer{scroll-margin:12px}
+#own h2{margin-top:0}
+#prompt{overflow-wrap:anywhere}
+#results{border-top:1px solid var(--line);margin-top:24px;padding-top:8px;outline:none}
+#tally{background:#f1e9d8;display:grid;grid-template-columns:repeat(4,1fr);padding:16px;border-radius:12px;gap:12px}
+#tally div{text-align:center}#tally b{display:block;color:var(--ink);font:40px Georgia,serif}
+#tally span{font-size:15px}
+.reading{display:grid;grid-template-columns:1fr 1.15fr;border-top:1px solid var(--line);padding:12px 0;gap:14px;overflow-wrap:anywhere}
+.reading small{display:block}.reading b{color:var(--ink)}
+textarea,select{font:16px/1.5 Arial,sans-serif;background:#fffef9;color:var(--ink);border:1px solid var(--pine);border-radius:7px;max-width:100%;padding:10px}
+textarea{width:100%;resize:vertical;min-height:145px}select{min-height:48px}
+label{margin-top:14px}
+.ghost{color:var(--pine);background:transparent}
+.ghost:hover{color:white}
+#error{color:#812816;font-weight:bold}
+summary{cursor:pointer;color:var(--pine);font-weight:bold;padding:10px 0}
+table{width:100%;font-size:16px;border-collapse:collapse}
+th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+#method,#offer,footer{border-top:1px solid var(--line);margin-top:30px;padding:12px 0}
+.price{display:inline-flex;align-items:center}
+footer{padding:20px 0}
+@media(max-width:620px){
+header div{min-height:58px}.brand{font-size:18px;gap:5px}.crest{height:28px;width:26px}header a{font-size:13px}
+body{font-size:16px}.box{padding:15px}.meta{font-size:11px}
+#tally{grid-template-columns:1fr 1fr}.actions>*{width:100%}.actions{text-align:center;gap:10px}
+small,.small,.reading{font-size:14px}table{font-size:13px}th,td{padding:7px 2px}
+footer{display:block}footer a{display:block}h1{margin-top:10px}}
+@media(max-width:380px){.crest{display:none}table{font-size:12px}.reading small{font-size:13px}}</style>
+</head>
+<body>
+<header><div><a class="brand" href="https://moya-rodoslovnaya.ru/"><svg class="crest" viewBox="0 0 54 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 11Q18 14 27 8Q36 14 44 11V28Q44 43 27 50Q10 43 10 28ZM27 41V19m0 14L17 23m10 6 9-9m-9 16 10-9M22 40l5-4 5 4"/>
+        <path fill="currentColor" d="M27 21q-5-4 0-7 5 3 0 7Zm-5 7q-8 0-6-7 5 0 6 7Zm10-4q0-6 6-6 0 6-6 6Zm1 7q1-6 6-6 0 6-6 6ZM17 30q5 0 6 5-6 0-6-5Z"/>
+        <path d="M19 7l-2-5 6 3 4-4 4 4 6-3-2 5M6 17Q0 41 21 49M6 30l-4-6m6 13-6-4m10 10-7-2m43-24q6 24-15 32m15-19 4-6m-6 13 6-4m-10 10 7-2"/>
+      </svg>Моя родословная</a><a href="#method">Как считаем ↓</a></div></header>
+<main>
+<div class="meta">Верхние Серги · 1916 год · локальная версия</div>
+<h1>Как ИИ читает <span>метрическую книгу?</span></h1>
+<p>Мы дважды дали ИИ одни и те же рукописные страницы. В 29 записях совпали все даты крещения, а фамилии отцов без оговорок совпали лишь 10 раз.</p>
+<div id="workspace" hidden>
+<div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a></div>
+<section id="results" tabindex="-1" hidden>
+<h2 id="mode"></h2><div id="tally"></div>
+<p id="explain"></p>
+<details id="detail"><summary>Посмотреть итоги по семи графам</summary>
+<table aria-label="Сравнение по графам"><thead><tr><th>Графа</th><th>Совп.</th><th>Разн.</th><th>Сомн.</th><th>Пусто</th></tr></thead><tbody id="stats"></tbody></table>
+</details>
+<div class="actions"><button id="save">Скачать сверку · MD</button><a href="#offer">Узнать цену проверки своего скана ↓</a></div>
+<h3 id="header"></h3><div id="rows"></div>
+<p class="small">Номера взяты из указателя. Откройте скан по номеру и сравните буквы с соседними строками. В файле MD будут все поля.</p>
+</section>
+<section class="box" id="own">
+<h2>Проверить свой ответ</h2>
+<p>Выберите разворот, откройте его и приложите снимок к заданию в новом чате с ИИ. Ссылку на эту страницу модели не давайте.</p>
+<div class="actions"><select id="leaf" aria-label="Разворот метрической книги"></select><a id="scan" rel="noopener noreferrer" target="_blank">Открыть скан в ГАСО ↗</a></div>
+<div class="actions"><button class="ghost" id="copy">Скопировать задание</button><small id="message" role="status"></small></div>
+<details id="task"><summary>Прочитать задание</summary><p id="prompt">__PROMPT__</p></details>
+<label for="answer" id="entry">Ответ ИИ</label>
+<textarea spellcheck="false" autocapitalize="off" autocomplete="off" id="answer" maxlength="6000" placeholder="Номер | Рождение | Крещение | Ребёнок | Отец | Мать | Фамилия отца"></textarea>
+<div id="error" role="alert"></div>
+<div class="actions"><button id="check">Сверить с указателем</button><small>Без регистрации и оплаты</small></div>
+<small>Работает без сети. Ссылки на сканы и услуги откроются в интернете. Для теста подходят только эти шесть сканов. Если поменяете лист, черновик останется в этой вкладке.</small>
+</section></div>
+<noscript><p>Для сравнения включите JavaScript. <a href="https://moya-rodoslovnaya.ru/assets/chtenie-29.md">Скачать результаты двух чтений</a>.</p></noscript>
+<section id="method"><h2>Что считается совпадением</h2>
+<p>Для примера взяли два сеанса ИИ из одного семейства. Показывали сканы в разном порядке без подсказок. Сравнили их ответы друг с другом. Для вашего ответа берём текущий указатель проекта, который уже исправляли по рукописи.</p>
+<p>Сравниваем строки сверху вниз. Не различаем «ё» и «е», регистр и порядок цифр и буквы в номере. Например, «10Ж» и «Ж10» совпадут. «Мария» и «Марья» останутся разными. Два пропуска считаем отдельно. Вопросительный знак означает сомнение.</p>
+<p>Совпадение не доказывает правильность чтения. У нас одна книга, листы выбраны вручную. Заключения архивиста нет. <a href="https://moya-rodoslovnaya.ru/assets/chtenie-29.md" download>Разбор спорной даты и двух исправлений · MD</a></p>
+<small>ГАСО, ф. 6, оп. 11, д. 403. Введенская церковь Верхнесергинского завода. Даты по книге. <a href="https://moya-rodoslovnaya.ru/verkhnie-sergi-1916.html">Именной указатель →</a></small>
+</section>
+<section id="offer"><h2>ИИ разошёлся с семейной записью?</h2>
+<p>Сверим одну строку по вашему снимку. Покажем, какие буквы подтверждаются по соседним словам, а где остаются варианты. Согласуем цену и срок до начала работы.</p>
+<a class="price" id="price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=readzip&amp;via=letters#sverka">Узнать стоимость сверки →</a></section>
+</main><footer><span>Моя родословная</span><a href="https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html">Задания для пяти видов документов →</a></footer>
+<script>
+'use strict';
+__LIBRARY__
+const book=__CORPUS__;
+const el=id=>document.getElementById(id);
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+const page=()=>book[+el('leaf').value];
+const input=el('answer');
+const drafts=new Map();let lastLeaf=null;
+let current=null;
+function hide(){
+ current=null;el('results').hidden=true;el('error').textContent='';el('rows').replaceChildren();el('detail').open=false;
+}
+function choose(){
+ if(lastLeaf!==null)drafts.set(lastLeaf,input.value);
+ lastLeaf=el('leaf').value;hide();input.value=drafts.get(lastLeaf)||'';el('message').textContent='';
+ el('scan').href=page().url;el('scan').textContent='Открыть скан в ГАСО ↗';
+ el('entry').textContent='Вставьте ответ для листа '+page().leaf+' об. · строк в книге '+page().ref.length;
+}
+function show(list,demo){
+ const vals=names.map((_,n)=>list.filter(v=>v.index===n).length);
+ current={list,demo,vals};
+ el('results').hidden=false;
+ el('mode').textContent=demo?'Два чтения ИИ · 29 строк · 203 поля':'Ваш ответ и указатель · лист '+page().leaf+' об. · '+list.length+' полей';
+ el('tally').replaceChildren();
+ vals.forEach((v,i)=>{const box=node('div','');box.append(node('b',v),node('span',names[i]));el('tally').append(box)});
+ el('explain').textContent=demo?'Считаем совпадения между двумя ответами. В Ж13 оба дали 14 января, в указателе стоит 16-е. Дата остаётся спорной.':'Сравнение с рабочим указателем. Спорные места, включая дату рождения Ж13, не засчитываются как совпадение или ошибка.';
+ el('header').textContent=demo?'Какие строки стоит перепроверить':'Что сверить на скане';
+ el('rows').replaceChildren();
+ const marked=list.filter(x=>x.index===1||x.bothVsRef||x.id==='Ж13'&&x.k===1||!demo&&x.index===2);
+ if(!marked.length)el('rows').append(node('p','Явных расхождений нет. Сверьте по снимку самые важные для семьи имена и даты.'));
+ for(const x of marked){
+  const block=node('div','');block.className='reading';
+  const a=node('a','Л. '+x.page.leaf+' об. · '+x.id+' ↗');a.href=x.page.url;a.target='_blank';a.rel='noopener noreferrer';
+  const label=node('span','');label.append(a,node('small','Строка '+x.pos+' · '+fields[x.k].toLowerCase()));
+  const pair=node('span','');
+  pair.append(node('b',x.a+' / '+x.b),node('small',demo?'А / Б · указатель '+x.ref+(x.disputed?' (спорно)':''):'Ваш ответ / указатель'+(x.disputed?' · спорно':'')));
+  block.append(label,pair);el('rows').append(block);
+ }
+ el('stats').replaceChildren();
+ fields.forEach((f,i)=>{
+  const tr=node('tr','');
+  tr.append(node('th',f));
+  for(let j=0;j<4;j++)tr.append(node('td',list.filter(x=>x.k===i&&x.index===j).length));
+  el('stats').append(tr);
+ });
+ el('detail').open=false;
+ el('results').focus({preventScroll:true});el('results').scrollIntoView({block:'start'});
+
+}
+book.forEach((p,i)=>el('leaf').add(new Option(p.month+' · лист '+p.leaf+' об.',i)));
+el('leaf').onchange=choose;choose();
+input.oninput=hide;
+el('demo').onclick=()=>{hide();show(book.flatMap(p=>compare(p)),true)};
+el('check').onclick=()=>{
+ hide();
+ try{show(compare(page(),parse(input.value,page())),false)}
+ catch(error){el('error').textContent=error.message}
+};
+
+
+el('copy').onclick=async()=>{
+ const p=el('prompt');
+ try{await navigator.clipboard.writeText(p.textContent);el('message').textContent='Задание скопировано. Приложите снимок в чате с ИИ.';}
+ catch{el('task').open=true;const r=document.createRange(),s=window.getSelection();r.selectNodeContents(p);s.removeAllRanges();s.addRange(r);el('message').textContent='Скопируйте выделенный текст вручную.'}
+};
+el('save').onclick=()=>{
+ if(!current)return;
+ const {list,demo,vals}=current;
+ const md=['# Проверка чтения · Верхние Серги, 1916','',el('mode').textContent,'',names.map((n,i)=>n+' — '+vals[i]).join(' · '),'',el('explain').textContent,'','ГАСО, ф. 6, оп. 11, д. 403. Введенская церковь. Даты по книге. Сопоставление по положению на развороте.','',
+ 'Контрольные номера относятся к указателю. Сомнения отмечены вопросительным знаком. Регистр и е/ё не различаются. Это сверка чтений. Родство и точность моделей не установлены.','',demo?'| Лист | Строка | Номер | Графа | А | Б | Указатель | Сверка А и Б |':'| Лист | Строка | Номер | Графа | Ответ | Указатель | Сверка |',demo?'|---|---|---|---|---|---|---|---|':'|---|---|---|---|---|---|---|'];
+ for(const x of list)md.push('| ['+x.page.leaf+' об.]('+x.page.url+') | '+[x.pos,x.id,fields[x.k],x.a,x.b,...(demo?[x.ref]:[]),names[x.index]+(x.disputed?' · спорный указатель':'')].join(' | ')+' |');
+ md.push('','## Задание','',el('prompt').textContent,'','[Повторить проверку](https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html?from=readzip)');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='Сверка чтения — '+(demo?'29 записей':'лист '+page().leaf)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+el('workspace').hidden=false;
+</script></body></html>

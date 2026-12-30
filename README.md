@@ -4,6 +4,20 @@
 
 **[Попробовать без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey)** · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
 
+## Тест ИИ на шести сканах метрической книги
+
+[Проверить ответ своей нейросети](https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html?from=ghread) · [Скачать тест для работы без сети](https://moya-rodoslovnaya.ru/assets/reading-test.zip) · [Данные и методика](reading/README.md)
+
+В двух чтениях 29 записей совпали все даты крещения. Фамилии отцов без оговорок совпали лишь 10 раз. Совпадение ответов само по себе не доказывает правильность чтения. В записи Ж13 у Марии спорный день рождения, 14 или 16 января. Указатель пока ищет её по 16 января по старому стилю.
+
+Распакуйте комплект и откройте index.html. В полном репозитории откройте reading/index.html. Для машинного сравнения ответов в корне репозитория выполните команды ниже. Сторонние пакеты не нужны.
+
+```sh
+node reading/test.cjs
+node reading/run.cjs --leaf 4 reading/january.txt
+node reading/run.cjs --json
+```
+
 ## Как найти Сергея, если в метрической книге написано «Сергий»?
 
 [Сравнить три записи в браузере](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#sergey) · [Проверить расчёт по 81 запросу](name-audit.md)

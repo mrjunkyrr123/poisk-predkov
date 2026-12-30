@@ -39,6 +39,10 @@ function reset(){
  el('quality').hidden=true;
  for(const id of ['source-summary','source-explain','source-list'])el(id).replaceChildren();
  el('save-sources').onclick=null;el('quality').querySelector('details').open=false;
+ el('sheet-panel').hidden=true;
+ for(const id of ['sheet-art','sheet-root','sheet-hint','sheet-intro'])el(id).replaceChildren();
+ for(const id of ['sheet-svg','sheet-own','sheet-names','sheet-print'])el(id).onclick=null;
+ el('sheet-root').onchange=null;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
  el('start').onchange=el('end').onchange=el('save-line').onclick=null;
@@ -167,6 +171,34 @@ function showRatings(rows){
  if(rows.length>5)append('source-list','li','Ещё ссылок в отчёте — '+(rows.length-5)+'.');
  el('save-sources').onclick=()=>download('Источники GEDCOM.md',Lineage.report(rows),'text/markdown;charset=utf-8');
 }
+function showSheet(index,people,names,training){
+ if(!index.starts.length)return;
+ const root=el('sheet-root'),toggle=el('sheet-names'),panel=el('sheet-panel');
+ let named=training;
+ root.replaceChildren(...index.starts.map(id=>new Option(names.get(id),id)));
+ el('sheet-own').hidden=!training;
+ el('sheet-intro').textContent=training?'Учебные имена вымышлены. Выберите свою ветку из файла GEDCOM, чтобы распечатать её дома.':'В вашем файле имена на схеме изначально скрыты. Можно включить их перед печатью.';
+ function redraw(){
+   const {sheet,checks,shortened}=FamilySheet.draw(index.sheet(root.value),people,named,training);
+   el('sheet-art').replaceChildren(sheet);
+   const scroll=el('sheet-scroll');
+   const left=Number(sheet.querySelector('[data-card]').getAttribute('x'));
+   scroll.scrollLeft=Math.max(0,(left-30)*sheet.getBoundingClientRect().width/1120);
+   toggle.textContent=named?'Скрыть имена':'Показать имена';
+   toggle.setAttribute('aria-pressed',String(named));
+   el('sheet-hint').textContent=(checks?'Связей для первичной сверки — '+checks+'. Начните с карточек «сверить».':'Ссылки на источники есть. Проверьте, кого в них назвали родителями.')+
+     (shortened?' Длинные имена сокращены многоточием. Сверьте номер карточки с файлом.':'');
+   el('sheet-svg').onclick=()=>download('Моя родословная.svg',new XMLSerializer().serializeToString(sheet),'image/svg+xml;charset=utf-8');
+ }
+ root.onchange=redraw;
+ toggle.onclick=()=>{named=!named;redraw()};
+ el('sheet-print').onclick=()=>window.print();
+ el('sheet-own').onclick=()=>el('file').click();
+ el('sheet-price').href=el('line-price').href;
+ panel.hidden=false;
+ redraw();
+
+}
 function showBranch(index,people,names){
  if(!index.starts.length)return;
  const start=el('start'),end=el('end');
@@ -284,10 +316,11 @@ function showCheck(people,links,counts,marriages,demo,training){
  };
 }
 async function run(file,pair=false,branch=false,demo=false,trio=false){
+ const sheetMode=location.hash==='#sheet'||!el('sheet-panel').hidden;
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='quay'?qualityExample:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
    const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
@@ -302,6 +335,8 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('own-line').hidden=!!file;
    showMedia(attachments,!file&&!demo);
    showBranch(lineage,people,names);
+   if(file||branch==='sheet')showSheet(lineage,people,names,!file);
+   if(file&&!lineage.starts.length)append('warnings','p','Для схемы на А4 нужна хотя бы одна однозначная связь с родителем. Проверьте записи семьи и ребёнка в GEDCOM.');
    showRatings(lineage.citations);
    el('source-own').hidden=!!file;
    el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
@@ -326,7 +361,9 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
      el('plan').onclick=()=>download('План поиска.md',md,'text/markdown;charset=utf-8');
    }catch{el('matches').hidden=true;el('lookup').replaceChildren();append('lookup','p','Подбор источников для этого файла недоступен. Проверьте кодировку и количество событий. Карточки можно перенести отдельно.')}
    el('result').hidden=el('clear').hidden=false;
-   el('status').focus();
+   if(branch==='sheet'||file&&sheetMode&&lineage.starts.length){
+     el('sheet-title').focus();el('sheet-title').scrollIntoView();
+   }else el('status').focus();
  }catch(e){if(ticket===current)el('error').textContent=e.message}
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
@@ -336,6 +373,8 @@ el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+el('sheet-demo').onclick=()=>run(null,false,'sheet');
+if(location.hash==='#sheet')el('sheet-demo').click();
 el('source-own').onclick=()=>el('file').click();
 el('quay').onclick=()=>run(null,false,'quay');
 if(location.hash==='#quay')el('quay').click();

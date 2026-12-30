@@ -95,7 +95,11 @@ const Lineage=(()=>{
      }
      return {distance,path,ancestors:queue.slice(1)};
    }
-   return {citations,starts:[...info.keys()].filter(id=>edges.has(id)),trace};
+   function sheet(id,depth=0,edge=null){
+     const parents=depth<3?(edges.get(id)||[]).map(e=>sheet(e.to,depth+1,e)):[];
+     return {number:info.get(id).number,parents,adopted:!!edge?.adopted,review:!!edge&&attention(edge)};
+   }
+   return {citations,sheet,starts:[...info.keys()].filter(id=>edges.has(id)),trace};
  }
  function label(e){
    if(e.hit)return eventNames.get(e.hit.event)+' · источник в строке '+e.hit.line+

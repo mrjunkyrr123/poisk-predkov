@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/au+7087++rZnewjkcQO65bB2aW3C3ZKd+FH/OK+3nc='; style-src 'sha256-LxROVZDw8bglKtfEUn70Iv9XDfsVP1404WvaLRRu3b8='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5O2rtSppaDNl1UQJnqgUAT2tVMu3Z+DLy1KAxHXEawQ='; style-src 'sha256-k2/IsIE6O/zHeCdIhCwFPiUDgPshdes9EUMBxgsnND8='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}.try{border-top:1px solid #d5c9ad;padding-top:16px;margin-bottom:12px}
@@ -48,12 +48,27 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #sergey-next .row{gap:12px 24px}
 #sergey-save{background:#fffcf4}
 #sergey-next a{font-weight:bold}
-@media(max-width:680px){#sergey-options{grid-template-columns:1fr}#sergey-options button{display:flex;align-items:center;gap:14px}#sergey-options strong{margin:0}}</style></head><body>
+@media(max-width:680px){#sergey-options{grid-template-columns:1fr}#sergey-options button{display:flex;align-items:center;gap:14px}#sergey-options strong{margin:0}}
+#sheet-panel{scroll-margin:20px}
+#sheet-title{outline:none;scroll-margin:20px}
+.sheet-options{align-items:flex-end}
+.sheet-options>div{flex:1 1 270px;min-width:0}
+#sheet-root{display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;background:#fffcf4;color:#143f33;border:1px solid #7d9084;border-radius:8px;padding:12px}
+#sheet-scroll{overflow:auto;border:1px solid #cfbe95;border-radius:10px}
+#sheet-art svg{display:block;width:100%;min-width:760px;height:auto}
+#sheet-hint{color:#804219;font-size:16px}
+@media print{
+ @page family{size:A4 landscape;margin:9mm}
+ body:has(#sheet-panel:not([hidden])){page:family;background:white;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body:has(#sheet-panel:not([hidden])) header,body:has(#sheet-panel:not([hidden])) main>:not(#result),body:has(#sheet-panel:not([hidden])) #result>:not(#sheet-panel),body:has(#sheet-panel:not([hidden])) #sheet-panel>:not(#sheet-scroll){display:none!important}
+ body:has(#sheet-panel:not([hidden])) main,body:has(#sheet-panel:not([hidden])) #sheet-panel,body:has(#sheet-panel:not([hidden])) #sheet-scroll{width:100%;padding:0;margin:0;border:0;overflow:visible}
+ body:has(#sheet-panel:not([hidden])) #sheet-art svg{width:100%;min-width:0;max-height:191mm}
+}</style></head><body>
 <header><div><b>Моя родословная</b><span>Без регистрации</span></div></header>
 <main><small>ПЕРЕНОС ДЕРЕВА &nbsp; / &nbsp; GEDCOM</small>
 <h1>Перенесите дерево <em>из файла GEDCOM</em></h1>
 <p>Проверьте карточки и связи из «Древа Жизни», Familio или Famiry. По месту и году подберём источники для поиска предков до конца 1917 года.</p>
-<section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="clear" hidden>Очистить</button></div>
+<section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
 <details id="drevo"><summary>Как перенести дерево из «Древа Жизни»?</summary>
 <p>Сохраните исходную базу. Для проверки выберите отдельный файл .ged. Архив резервной копии и картинка дерева для переноса не подходят.</p>
@@ -118,6 +133,21 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <p class="muted">Считаем записи о вложениях. Один снимок может встречаться несколько раз. Ссылки не открываем.</p>
 </section>
 <section id="matches" hidden></section>
+<section id="sheet-panel" hidden>
+<h2 id="sheet-title" tabindex="-1">До четырёх поколений на листе А4</h2>
+<p id="sheet-intro"></p>
+<div class="row sheet-options">
+<div><span id="sheet-label">От кого построить дерево</span><select id="sheet-root" aria-labelledby="sheet-label"></select></div>
+<button id="sheet-names" aria-pressed="false">Показать имена</button>
+</div>
+<p class="muted" id="sheet-help">Если у ребёнка указано несколько родительских семей или связь спорная, схема её пропустит. Один предок может появиться в двух ветках под одним номером. На телефоне лист можно прокрутить вправо.</p>
+<div id="sheet-scroll" tabindex="0" role="region" aria-label="Предпросмотр дерева" aria-describedby="sheet-help"><div id="sheet-art"></div></div>
+<p id="sheet-hint" aria-live="polite"></p>
+<div class="row"><button id="sheet-print" class="primary">Печать или PDF</button><button id="sheet-svg">Скачать SVG</button><button id="sheet-own">Выбрать свой файл .ged</button></div>
+<p class="muted">В окне печати выберите А4, альбомную ориентацию и отключите колонтитулы. Перед сохранением убедитесь, что виден только лист со схемой. Для пересылки можно скрыть имена.</p>
+<p><b>Кто указан родителем?</b> Если у вас есть снимок записи, сверим одну связь и укажем спорные места в отчёте. Цену и срок согласуем до начала работы.</p>
+<a id="sheet-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Узнать цену сверки записи ↗</a>
+</section>
 <section id="line" hidden>
 <h2>Связи между поколениями</h2>
 <div class="cards">
@@ -1650,7 +1680,11 @@ const Lineage=(()=>{
      }
      return {distance,path,ancestors:queue.slice(1)};
    }
-   return {citations,starts:[...info.keys()].filter(id=>edges.has(id)),trace};
+   function sheet(id,depth=0,edge=null){
+     const parents=depth<3?(edges.get(id)||[]).map(e=>sheet(e.to,depth+1,e)):[];
+     return {number:info.get(id).number,parents,adopted:!!edge?.adopted,review:!!edge&&attention(edge)};
+   }
+   return {citations,sheet,starts:[...info.keys()].filter(id=>edges.has(id)),trace};
  }
  function label(e){
    if(e.hit)return eventNames.get(e.hit.event)+' · источник в строке '+e.hit.line+
@@ -1675,6 +1709,111 @@ const Lineage=(()=>{
  return {index,label,next,markdown,attention,needsReview,overview,reviewText,report,caveat};
 })();
 if(typeof module!=='undefined')module.exports=Lineage;
+;
+'use strict';
+// A landscape sheet uses only the parent edges admitted by Lineage.index.
+// A repeated ancestor has a slot on each branch and the same file number.
+const FamilySheet=(()=>{
+ function layout(tree){
+   const rows=[],leaves=[];
+   function place(person,depth){
+     const node={...person,depth};rows.push(node);
+     node.parents=person.parents.map(parent=>place(parent,depth+1));
+     if(!node.parents.length){node.slot=leaves.length;leaves.push(node)}
+     else node.slot=node.parents.reduce((sum,p)=>sum+p.slot,0)/node.parents.length;
+     return node;
+   }
+   place(tree,0);
+   const last=Math.max(...rows.map(n=>n.depth));
+   const pitch=Math.min(118,614/leaves.length);
+   for(const node of rows){
+     node.x=560+270*(node.depth-last/2);
+     node.y=418+pitch*(node.slot-(leaves.length-1)/2);
+   }
+   return {rows,last};
+ }
+ function draw(tree,people,named,training){
+   const {rows,last}=layout(tree),green='#153f36',ochre='#8b491d',ink='#213f37',paper='#fffcf4';
+   const ns='http://www.w3.org/2000/svg';
+   const sheet=document.createElementNS(ns,'svg');
+   function set(n,attrs){for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v)}
+   function add(tag,attrs,label){
+     const node=document.createElementNS(ns,tag);set(node,attrs);
+     if(label!=null)node.textContent=label;
+     sheet.append(node);return node;
+   }
+   set(sheet,{viewBox:'0 0 1120 780',width:'277mm',height:'193mm',role:'img','aria-label':'Схема предков по GEDCOM','font-family':'Arial, sans-serif'});
+   const line=(d,stroke='#97aa99',width=2)=>add('path',{d,stroke,'stroke-width':width,fill:'none'});
+   const text=(x,y,label,size,fill=ink,opts={})=>add('text',{x,y,fill,'font-size':size,'text-anchor':'middle',...opts},label);
+   add('rect',{width:1120,height:780,fill:paper});
+   add('rect',{x:8,y:8,width:1104,height:764,rx:13,stroke:'#b39967',fill:'none'});
+   text(40,54,'Моя родословная',36,green,{'text-anchor':'start','font-family':'Georgia, serif'});
+   text(1076,40,(training?'Учебный пример  ·  ':'')+'Поколений — '+(last+1)+'   /   Человек — '+new Set(rows.map(n=>n.number)).size,17,green,{'text-anchor':'end'});
+   text(1076,64,named?'Имена из файла GEDCOM':'Только номера карточек',16,ochre,{'text-anchor':'end'});
+   line('M38 78H1082','#c6b388',1);
+   ['Начало ветки','Родители','Бабушки и дедушки','Прабабушки и прадедушки'].slice(0,last+1).forEach((label,i)=>{
+     text(560+270*(i-last/2),103,label,16,green,{'font-weight':'bold'});
+   });
+   for(const n of rows)for(const p of n.parents){
+     const x=n.x+115,dx=p.x-115;
+     line('M'+x+' '+n.y+' H'+(x+20)+' V'+p.y+' H'+dx, p.review?'#ad7438':'#648578',2.4);
+   }
+   const ctx=document.createElement('canvas').getContext('2d');
+   ctx.font='bold 18px Arial, sans-serif';
+   const fits=s=>ctx.measureText(s).width<=204;
+   let shortened=false;
+   for(const n of rows){
+     const {x,y}=n,root=n.depth===0,inkColor=root?paper:ink;
+     const body=add('rect',{x:x-115,y:y-34,width:230,height:68,rx:9,fill:root?green:n.review?'#fff1dc':'#f1f6ef',stroke:root?green:n.review?'#b47737':'#86a699','stroke-width':1.4});
+     body.setAttribute('data-card',n.number);
+     const id='№ '+n.number;
+     const note=[named?id:'',n.adopted?'приёмный':'',root?'начало ветки':n.review?'сверить':'есть ссылка'].filter(Boolean).join(' · ');
+     const caption=text(x,y-13,note,15,root?'#f8db9c':n.review?ochre:green);
+     if(ctx.measureText(note).width>222)caption.setAttribute('font-size','13');
+     let name=named?people[n.number-1].profile.name:id;
+     const lines=[];
+     if(!fits(name)){
+       const words=name.split(' ');
+       let part=words.shift();
+       while(words.length&&fits(part+' '+words[0]))part+=' '+words.shift();
+       if(!fits(part)){
+         const rest=Array.from(part);part='';
+         while(rest.length&&fits(part+rest[0]))part+=rest.shift();
+         words.unshift(rest.join(''));
+       }
+       lines.push(part);name=words.join(' ');
+       if(!fits(name)){
+         const chars=Array.from(name);while(chars.length&&!fits(chars.join('')+'…'))chars.pop();
+         name=chars.join('')+'…';shortened=true;
+       }
+     }
+     lines.push(name);
+     lines.forEach((s,i)=>text(x,y+(lines.length===1?15:6+i*20),s,18,inkColor,{'font-weight':'bold'}));
+   }
+   line('M38 733H1082','#c6b388',1);
+   text(560,757,'«Сверить» — проверьте связь с ребёнком слева. Даже если ссылка есть, прочитайте документ.',17,green);
+   return {sheet,shortened,checks:rows.filter(n=>n.review).length};
+ }
+ function example(){
+   const names=['Елена /Речная/','Андрей /Речной/','Анна /Луговая/','Иван /Речной/','Дарья /Соснова/','Михаил /Луговой/','Софья /Лесная/','Степан /Речной/','Вера /Горная/','Алексей /Соснов/','Зоя /Тихая/','Никита /Луговой/','Любовь /Ясная/','Павел /Лесной/','Лидия /Дальняя/'];
+   const ged=['0 HEAD','1 SOUR TEST','1 CHAR UTF-8'];
+   for(let i=1;i<=names.length;i++){
+     ged.push('0 @I'+i+'@ INDI','1 NAME '+names[i-1]);
+     if(i<=7){
+       if(i!==3)ged.push('1 BIRT','2 SOUR @S'+i+'@');
+       ged.push('1 FAMC @F'+i+'@');
+     }
+     if(i>1)ged.push('1 FAMS @F'+Math.floor(i/2)+'@');
+   }
+   for(let i=1;i<=7;i++){
+     ged.push('0 @F'+i+'@ FAM','1 HUSB @I'+2*i+'@','1 WIFE @I'+(2*i+1)+'@','1 CHIL @I'+i+'@');
+     if(i!==3)ged.push('0 @S'+i+'@ SOUR','1 TITL Учебная запись '+i);
+   }
+   return ged.concat('0 TRLR').join('\n');
+ }
+ return {draw,example,layout};
+})();
+if(typeof module!=='undefined')module.exports=FamilySheet;
 ;
 const example="0 HEAD\n1 SOUR TEST_FAMILY\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Варвара /Тестова/\n1 BIRT\n2 DATE 13 JAN 1917\n2 PLAC Верхние Серги, Свердловская область\n1 DEAT Y\n1 FAMC @F1@\n0 @I2@ INDI\n1 NAME Спиридон /Тестов/\n1 BIRT\n2 DATE ABT 1888\n2 PLAC Покровка, Самарская область\n1 DEAT Y\n1 FAMS @F1@\n0 @I3@ INDI\n1 NAME Ксения /Учебная/\n1 BIRT\n2 DATE 15 APR 1890\n2 PLAC Покровка\n1 DEAT Y\n1 FAMS @F1@\n0 @I4@ INDI\n1 NAME Приватный /Примеров/\n1 BIRT\n2 DATE 20 MAY 2010\n2 PLAC Личный город\n1 NOTE Приватная заметка\n0 @I5@ INDI\n1 NAME Татьяна /Тестова/\n1 BIRT\n2 DATE 1910\n2 PLAC Покровка, Новоторжский уезд, Тверская губерния\n1 DEAT Y\n1 FAMC @F1@\n0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n1 CHIL @I5@\n1 MARR\n2 DATE 1909\n2 PLAC Покровка, Новоторжский уезд, Тверская губерния\n0 TRLR\n";
 ;
@@ -1719,6 +1858,10 @@ function reset(){
  el('quality').hidden=true;
  for(const id of ['source-summary','source-explain','source-list'])el(id).replaceChildren();
  el('save-sources').onclick=null;el('quality').querySelector('details').open=false;
+ el('sheet-panel').hidden=true;
+ for(const id of ['sheet-art','sheet-root','sheet-hint','sheet-intro'])el(id).replaceChildren();
+ for(const id of ['sheet-svg','sheet-own','sheet-names','sheet-print'])el(id).onclick=null;
+ el('sheet-root').onchange=null;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
  el('start').onchange=el('end').onchange=el('save-line').onclick=null;
@@ -1847,6 +1990,34 @@ function showRatings(rows){
  if(rows.length>5)append('source-list','li','Ещё ссылок в отчёте — '+(rows.length-5)+'.');
  el('save-sources').onclick=()=>download('Источники GEDCOM.md',Lineage.report(rows),'text/markdown;charset=utf-8');
 }
+function showSheet(index,people,names,training){
+ if(!index.starts.length)return;
+ const root=el('sheet-root'),toggle=el('sheet-names'),panel=el('sheet-panel');
+ let named=training;
+ root.replaceChildren(...index.starts.map(id=>new Option(names.get(id),id)));
+ el('sheet-own').hidden=!training;
+ el('sheet-intro').textContent=training?'Учебные имена вымышлены. Выберите свою ветку из файла GEDCOM, чтобы распечатать её дома.':'В вашем файле имена на схеме изначально скрыты. Можно включить их перед печатью.';
+ function redraw(){
+   const {sheet,checks,shortened}=FamilySheet.draw(index.sheet(root.value),people,named,training);
+   el('sheet-art').replaceChildren(sheet);
+   const scroll=el('sheet-scroll');
+   const left=Number(sheet.querySelector('[data-card]').getAttribute('x'));
+   scroll.scrollLeft=Math.max(0,(left-30)*sheet.getBoundingClientRect().width/1120);
+   toggle.textContent=named?'Скрыть имена':'Показать имена';
+   toggle.setAttribute('aria-pressed',String(named));
+   el('sheet-hint').textContent=(checks?'Связей для первичной сверки — '+checks+'. Начните с карточек «сверить».':'Ссылки на источники есть. Проверьте, кого в них назвали родителями.')+
+     (shortened?' Длинные имена сокращены многоточием. Сверьте номер карточки с файлом.':'');
+   el('sheet-svg').onclick=()=>download('Моя родословная.svg',new XMLSerializer().serializeToString(sheet),'image/svg+xml;charset=utf-8');
+ }
+ root.onchange=redraw;
+ toggle.onclick=()=>{named=!named;redraw()};
+ el('sheet-print').onclick=()=>window.print();
+ el('sheet-own').onclick=()=>el('file').click();
+ el('sheet-price').href=el('line-price').href;
+ panel.hidden=false;
+ redraw();
+
+}
 function showBranch(index,people,names){
  if(!index.starts.length)return;
  const start=el('start'),end=el('end');
@@ -1964,10 +2135,11 @@ function showCheck(people,links,counts,marriages,demo,training){
  };
 }
 async function run(file,pair=false,branch=false,demo=false,trio=false){
+ const sheetMode=location.hash==='#sheet'||!el('sheet-panel').hidden;
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='quay'?qualityExample:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
    const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
@@ -1982,6 +2154,8 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('own-line').hidden=!!file;
    showMedia(attachments,!file&&!demo);
    showBranch(lineage,people,names);
+   if(file||branch==='sheet')showSheet(lineage,people,names,!file);
+   if(file&&!lineage.starts.length)append('warnings','p','Для схемы на А4 нужна хотя бы одна однозначная связь с родителем. Проверьте записи семьи и ребёнка в GEDCOM.');
    showRatings(lineage.citations);
    el('source-own').hidden=!!file;
    el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
@@ -2006,7 +2180,9 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
      el('plan').onclick=()=>download('План поиска.md',md,'text/markdown;charset=utf-8');
    }catch{el('matches').hidden=true;el('lookup').replaceChildren();append('lookup','p','Подбор источников для этого файла недоступен. Проверьте кодировку и количество событий. Карточки можно перенести отдельно.')}
    el('result').hidden=el('clear').hidden=false;
-   el('status').focus();
+   if(branch==='sheet'||file&&sheetMode&&lineage.starts.length){
+     el('sheet-title').focus();el('sheet-title').scrollIntoView();
+   }else el('status').focus();
  }catch(e){if(ticket===current)el('error').textContent=e.message}
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
@@ -2016,6 +2192,8 @@ el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+el('sheet-demo').onclick=()=>run(null,false,'sheet');
+if(location.hash==='#sheet')el('sheet-demo').click();
 el('source-own').onclick=()=>el('file').click();
 el('quay').onclick=()=>run(null,false,'quay');
 if(location.hash==='#quay')el('quay').click();

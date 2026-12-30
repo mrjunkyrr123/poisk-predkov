@@ -14,6 +14,9 @@
 !/example.js
 !/transfer.js
 !/lineage.js
+!/sheet.js
+!/sheet.svg
+!/test-sheet.cjs
 !/test-lineage.cjs
 !/sources.js
 !/book.js

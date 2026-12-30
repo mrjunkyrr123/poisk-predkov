@@ -44,3 +44,18 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #sergey-save{background:#fffcf4}
 #sergey-next a{font-weight:bold}
 @media(max-width:680px){#sergey-options{grid-template-columns:1fr}#sergey-options button{display:flex;align-items:center;gap:14px}#sergey-options strong{margin:0}}
+#sheet-panel{scroll-margin:20px}
+#sheet-title{outline:none;scroll-margin:20px}
+.sheet-options{align-items:flex-end}
+.sheet-options>div{flex:1 1 270px;min-width:0}
+#sheet-root{display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;background:#fffcf4;color:#143f33;border:1px solid #7d9084;border-radius:8px;padding:12px}
+#sheet-scroll{overflow:auto;border:1px solid #cfbe95;border-radius:10px}
+#sheet-art svg{display:block;width:100%;min-width:760px;height:auto}
+#sheet-hint{color:#804219;font-size:16px}
+@media print{
+ @page family{size:A4 landscape;margin:9mm}
+ body:has(#sheet-panel:not([hidden])){page:family;background:white;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body:has(#sheet-panel:not([hidden])) header,body:has(#sheet-panel:not([hidden])) main>:not(#result),body:has(#sheet-panel:not([hidden])) #result>:not(#sheet-panel),body:has(#sheet-panel:not([hidden])) #sheet-panel>:not(#sheet-scroll){display:none!important}
+ body:has(#sheet-panel:not([hidden])) main,body:has(#sheet-panel:not([hidden])) #sheet-panel,body:has(#sheet-panel:not([hidden])) #sheet-scroll{width:100%;padding:0;margin:0;border:0;overflow:visible}
+ body:has(#sheet-panel:not([hidden])) #sheet-art svg{width:100%;min-width:0;max-height:191mm}
+}

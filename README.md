@@ -1,6 +1,6 @@
 # Поиск предков с ИИ · GEDCOM, Familio, Famiry и MCP
 
-**[Начать с фамилии](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya)** · [Сравнить три упоминания бойца](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl) · [Проверить ответ ИИ на 12 записях](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github)
+**[Начать с фамилии](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya)** · [Найти награды по фамилии](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) · [Сравнить три упоминания бойца](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl) · [Проверить ответ ИИ на 12 записях](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github)
 
 Если дерева пока нет, введите фамилию предка. Получите варианты запросов для архивов и сохраните план поиска в Markdown. Для поиска по военным документам можно указать регион и вставить текст открытой Книги Памяти. Сравнение имён работает в браузере без регистрации и ключа API.
 
@@ -21,6 +21,21 @@
 - Метка PEDI BIRTH сама по себе не доказывает кровное родство. PEDI ADOPTED описывает социальную связь, документ об усыновлении нужно проверить отдельно. [Спецификация FamilySearch GEDCOM 7](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html#enumset-PEDI).
 
 Проверки на искусственной семье запускаются командой `node test-roles.cjs`. Если уже переносили дерево старой версией, сверьте заново копию исходного .ged. Сохранённые архивы автоматически не переписываются.
+
+## Как найти награды ВОВ по фамилии и году рождения
+
+[Сравнить две записи «Подвига народа»](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) · [Пройти по ссылкам на приказы](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github#case)
+
+На [портале](https://podvignaroda.ru/?#tab=navPeople_search) запросы «Никулин Алексей Никитич 1923» и «Никулин Алексей Никитович 1923» 30 декабря 2026 года вернули по три документа. Без отчества нашёлся 51 документ. Медаль и орден оказались под разными отчествами. В [учётной карточке](https://podvignaroda.ru/?#id=1274835631&tab=navDetailManCard) есть ссылки на оба награждения. Для проверки посмотрите пункт 11 на кадре 30 [октябрьского дела](https://podvignaroda.ru/?#id=36246343&tab=navDetailDocument) и строку 26 на кадре 10 [февральского](https://podvignaroda.ru/?#id=21754020&tab=navDetailDocument).
+
+Для работы без сети сохраните в разные текстовые файлы UTF-8 по одному описанию награждения. Скопируйте строки с полным ФИО, годом, военкоматом и местом службы до номера записи. Подойдут и целые страницы отдельных награждений с текстом. Список наград и юбилейная запись устроены иначе.
+
+```sh
+node awards.js first.txt second.txt
+node test-awards.cjs
+```
+
+Первая команда выводит Markdown со сравнением и заданием для ИИ. Сохраняйте документы вне репозитория. Программа не загружает сканы и не объединяет людей автоматически. Для полка и дивизии распознаются некоторые сокращения. Проверяйте полные строки в отчёте. Военкоматы с одинаковым названием могут относиться к разным регионам.
 
 ## Поиск участника Первой мировой войны
 

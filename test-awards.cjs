@@ -1,0 +1,38 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {parse,compare,markdown,queries,link}=require('./awards.js');
+const examples=[
+  "Никулин Алексей Никитич 1923г.р.\nЗвание: мл. сержант\nМесто призыва: Дубьязский РВК, Татарская АССР, Дубьязский р-н\nМесто службы: 133 ап 32 сд\nДата подвига: 03.02.1944-07.02.1944\n№ записи: 21754056",
+  "Никулин Алексей Никитович 1923г.р.\nЗвание: сержант\nв РККА с 03.1942 года Место призыва: Дубьязский РВК, Татарская АССР, Дубьязский р-н\nМесто службы: 133 ап 32 сд 43 А 1 ПрибФ\nДата подвига: 08.10.1944\n№ записи: 36246358",
+  "Никулин Алексей Никитич 1923г.р.\nЗвание: гв. лейтенант\nв РККА с 11.1941 года Место призыва: Ширинский РВК, Красноярский край, Хакасская АО, Ширинский р-н\nМесто службы: 21 гв. сп 5 гв. сд\nДата подвига: 24.01.1945\n№ записи: 25969067"
+];
+const [a,b,c]=examples.map(parse);
+assert.equal(link(a.id),'https://podvignaroda.ru/?#id=21754056&tab=navDetailManAward');
+assert.deepEqual(a.values.slice(4,7),['Дубьязский РВК','133 ап','32 сд']);
+assert.deepEqual(b.values.slice(4,7),a.values.slice(4,7));
+assert.deepEqual(c.values.slice(4,7),['Ширинский РВК','21 гв. сп','5 гв. сд']);
+for(const [x,y] of [[a,b],[b,a]]){
+ const z=compare(x,y);
+ assert.equal(z.rows[2].status,'различается');
+ assert(z.warnings.some(s=>s.includes('Совпали военкомат')));
+ assert(markdown(x,y).includes('21754056&tab=navDetailManAward'));
+}
+for(const [x,y] of [[a,c],[b,c],[c,b],[c,a]]){
+ const z=compare(x,y);
+ assert(z.warnings.some(s=>s.includes('Военкоматы различаются')));
+ assert(!z.warnings.some(s=>s.includes('Совпали военкомат')));
+}
+for(const raw of [examples[0]+'\n'+examples[1], examples[0]+'\nНомер записи: 55555',examples[0]+'\nПеречень наград',examples[1]+'\n№ наградного документа: 84','Фамилия 1923',examples[0]+'\nМесто службы: 10 ап'])assert.throws(()=>parse(raw));
+assert.throws(()=>compare(a,a));
+const otherRegion=compare(a,parse(examples[1].replace('Татарская АССР','Другой регион')));
+assert(!otherRegion.warnings.some(s=>s.includes('Совпали военкомат')));
+assert(otherRegion.warnings.some(s=>s.includes('Проверьте регион')));
+const empty=parse('Тестов Пётр Иванович 02.03.1920 г. р.\nМесто службы: 28 ап 133 ап 7 бригада');
+assert.equal(empty.values[4]+empty.values[5]+empty.values[6],'');
+assert.equal(compare(a,empty).rows[4].status,'нет пары');
+assert(!markdown(a,parse(examples[1].replace('133 ап','<a>|[link](file)'))).includes('[link](file)'));
+assert.deepEqual(queries(' Никулин  Алексей Никитич 1923 '),['Никулин Алексей Никитич 1923','Никулин Алексей 1923','Никулин Алексей Никитич']);
+assert.deepEqual(queries('Орлов-Второй'),['Орлов-Второй']);
+assert.deepEqual(queries('Иванов Пётр 1919'),['Иванов Пётр 1919','Иванов Пётр']);
+for(const bad of ['','Никулин А.','1923','Имя 1','А Б В Г','Иванов 1944 1923','https://example.org'])assert.throws(()=>queries(bad));
+console.log('PASS 3 cards, 6 directed pairs, missing data, mixed records, Markdown and queries');

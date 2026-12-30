@@ -12,6 +12,7 @@
 | [Хочу увидеть ветку целиком](https://moya-rodoslovnaya.ru/pokolennaya-rospis.html?from=github#fan) | Веер предков и проверка самой длинной ветки в Markdown |
 | [Есть две версии GEDCOM](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#compare-demo) | Список отличий перед повторной загрузкой дерева в Familio |
 | [Есть дерево GEDCOM](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey) | Сверка записей, схема семьи и подготовка переноса |
+| [Какую связь проверить первой?](#какую-связь-проверить-первой) | Сколько предков зависят от одной версии и кто останется в дереве по второй линии |
 | [Есть таблицы ex-USSR Kinship Research](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github) | Проверка родства по источникам, повторы и номера строк |
 | [Ищу фронтовика](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) | Сравнение двух наградных записей по военкомату и части |
 | [Хочу проверить ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github) | Контрольное чтение 12 записей по шести сканам |
@@ -78,6 +79,37 @@
 Схему можно сохранить в SVG. Выбранная и самая длинная ветки скачиваются отдельно в Markdown без имён, с номерами карточек и строк. Глубина считается по связям в файле, включая приёмных родителей. Например, для 19 поколений достаточно одной цепочки из 18 связей. Остальные ветки могут быть пустыми.
 
 Файл до 6 МБ и 2 000 человек обрабатывается в браузере. Для работы без интернета скачайте репозиторий и откройте `dist/pokolennaya-rospis.html`. Тест `node test-fan.cjs` проверяет 19 поколений, повтор предка в разных ветках, приёмного родителя и выгрузку без имён.
+
+## Какую связь проверить первой
+
+[Проверить ветки в браузере](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github#branches) · [Учебная таблица](branch-example.csv) · [Проверки](test-branch-impact.cjs)
+
+Если одна родительская связь окажется неверной, какие люди потеряют все пути к выбранному человеку? Для ответа достаточно `relationship-register.csv` из [ex-USSR Kinship Research](https://github.com/DenisSergeevitch/ex-ussr-kinship-research). Вопрос о таком расчёте [поднят в обсуждении № 658](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/658). Это отдельный инструмент проекта «Моя родословная». Он не меняет ни исходные строки, ни статусы.
+
+В учебном примере у P-01 две линии к P-06. На одной из них под вопросом родство P-02 и P-04. Чтобы проверить, как это влияет на дерево, откройте пример на сайте или запустите в корне проекта с Node.js без установки пакетов.
+
+```sh
+node branch-impact.js branch-example.csv P-01
+node branch-impact.js branch-example.csv P-01 --line=4
+node branch-impact.js branch-example.csv P-01 --single
+node test-branch-impact.cjs
+```
+
+| Строка CSV | Если убрать только эту пару | Кто потеряет связь с P-01 |
+|---|---|---|
+| 4 | P-04 больше не родитель P-02 | P-04, P-07, P-08 |
+| 5 | P-05 больше не родитель P-03 | P-05 |
+| 7 | P-06 больше не родитель P-05 | Никто. Остаётся другой путь через P-04 |
+
+P-06 остаётся доступен при исключении каждой отдельной пары. Если одновременно опровергнуть строки 4 и 7, результат будет другим. Каждый раз остальные версии считаются возможными, поэтому числа нельзя складывать или принимать за оценку доказательств.
+
+Для своего исследования замените путь и идентификатор. В `parent-of` родитель записан в `person_a_id`, ребёнок в `person_b_id`. Программа рассматривает все такие связи, включая юридические. Строки `contradicted` пропускаются. В списке по умолчанию только `hypothesis` и `unresolved`. С флагом `--single` добавляются `single-source`. Повтор одной пары с тем же статусом проверяется как одна связь. Разные действующие статусы одной пары требуют уточнения. При цикле в выбранной ветке расчёт остановится.
+
+Отчёт Markdown по умолчанию содержит номера строк, статусы, количество людей и задание для проверки документа. Заголовок — первая строка, переносы внутри полей учитываются. Только при явном выборе `--line=N` программа печатает локально JSON с идентификаторами затронутых людей. Сохраняйте личные таблицы и вывод с идентификаторами вне репозитория.
+
+### Parent link impact for ex-USSR Kinship Research
+
+The read-only checker follows parent links from a subject towards ancestors. With pedigree collapse, the same person can be reached through several branches. A parent link can cut off anyone only if that parent has one reachable child in this graph. For such a link, the affected people are precisely the parent's subtree in the dominator tree. The program builds that tree in topological order, using lowest common ancestors of the already processed children. Each affected set is a slice of a single traversal. A 15,000-row register fits the input limit if it is UTF-8, at most 6 MiB and within the CSV field limit. The tests compare the counts and actual IDs against repeated removal and traversal.
 
 ## Проверка родства после поиска в Claude Code или Codex
 

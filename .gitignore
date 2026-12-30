@@ -30,6 +30,9 @@
 !/awards.js
 !/test-awards.cjs
 !/kin-check.js
+!/branch-impact.js
+!/branch-example.csv
+!/test-branch-impact.cjs
 !/test-kin-check.cjs
 !/test-front1914.cjs
 !/test-roles.cjs

@@ -123,7 +123,7 @@ const KinCheck=(()=>{
      ...x.findings.map(f=>'## '+heading(f)+'\n\n'+f.messages.map(m=>'- '+m).join('\n')+(f.rows.length?'\n- Материалы в artifact-register.csv, строки '+f.rows.join(', '):'')),
      '## Задание для ИИ',prompt,''].join('\n\n');
  }
- return {run,decode,limit,summary,heading,caution,prompt,md};
+ return {run,decode,limit,summary,heading,caution,prompt,md,parse};
 })();
 if(typeof module!=='undefined'&&module.exports){
  module.exports=KinCheck;

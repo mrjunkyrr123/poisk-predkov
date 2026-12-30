@@ -6,6 +6,7 @@ import re
 import runpy
 import sys
 
+memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 find = runpy.run_path(str(Path(__file__).with_name("find.py")))
 book = find["rows"]("sergi.tsv")
 catalog = find["rows"]("sources.tsv")
@@ -14,7 +15,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.2.0"}
+info = {"name": "archive-clues", "version": "1.3.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -26,7 +27,7 @@ def text(description, **extra):
 
 
 def tool(name, description, fields, required=()):
-    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 354,
+    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 5701 if name == "cheboksary_memory" else 354,
                         "description": "Для продолжения передай next_offset из прошлого ответа."}
     return {"name": name, "description": description,
             "inputSchema": {"type": "object", "properties": fields,
@@ -36,6 +37,13 @@ def tool(name, description, fields, required=()):
 
 
 tools = [
+    tool("cheboksary_memory", "Книга Памяти Чебоксарского района, 1995. "
+         "Локальный неполный указатель. Нужен хотя бы один именной или географический признак. "
+         "В ZIP с сайта данные уже есть, для версии из GitHub добавьте указатель по MCP.md.",
+         {"surname": text("Фамилия, например Иванов."), "first": text("Имя, например Андрей."),
+          "middle": text("Отчество."), "village": text("Название села или деревни, например Кугеси."),
+          "council": text("Сельсовет, например Кугесьский."),
+          "year": {"type": "integer", "minimum": 1800, "maximum": 1945, "description": "Год рождения."}}),
     tool("archive_places", "Книги Тамбовского и Новоторжского уездов по месту или шифру ГАТО. Для Твери укажи область или уезд. "
          "Разделы липецкой Книги Памяти по району, примеры Климентьево и Троекурово. Без ФИО.",
          {"query": text("Целое название села, района, области или шифр, например 1049-5-11."),
@@ -63,7 +71,7 @@ def unpack(schema, args):
         spec = schema["properties"][key]
         if key == "year":
             if type(value) is not int or not spec["minimum"] <= value <= spec["maximum"]:
-                raise ValueError("Год книги укажите целым числом из четырёх цифр.")
+                raise ValueError(f"Год укажите целым числом от {spec['minimum']} до {spec['maximum']}.")
         elif key == "offset":
             if type(value) is not int or not 0 <= value <= spec["maximum"]:
                 raise ValueError("Для продолжения передайте next_offset.")
@@ -96,7 +104,11 @@ def lookup(name, args):
         raise ValueError("Инструмент не найден.")
     data = unpack(schema, args)
     start = data.pop("offset", 0)
-    if name == "archive_places":
+    if name == "cheboksary_memory":
+        hits = memory["search"](**data)
+        note = memory["SCOPE"]
+        page = hits[start:start+size]
+    elif name == "archive_places":
         hits = find["find_places"](places, **data)
         note = find["PLACE_SCOPE"]
         page = hits[start:start+size]

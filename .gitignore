@@ -28,6 +28,8 @@
 !/archive-clues/SKILL.md
 !/archive-clues/agents/openai.yaml
 !/archive-clues/scripts/find.py
+!/archive-clues/scripts/memory.py
+!/archive-clues/references/district-headings.json
 !/archive-clues/scripts/archives_mcp.py
 !/archive-clues/references/places.tsv
 !/archive-clues/references/primer.csv

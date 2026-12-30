@@ -57,7 +57,7 @@ class Search(unittest.TestCase):
         replies = [json.loads(line) for line in out.splitlines()]
         self.assertEqual([r['id'] for r in replies], list(range(len(requests))))
         results = [r['result'] for r in replies]
-        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places'})
+        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory'})
         for result in results[2:]:
             self.assertEqual(json.loads(result['content'][0]['text']), result['structuredContent'])
         both, one, surname, region, sources = [r['structuredContent']['items'] for r in results[2:]]
@@ -328,6 +328,31 @@ class Search(unittest.TestCase):
         self.assertEqual(ids(event='birth', style='new'), ['М42'])
         self.assertEqual(ids(), ['М41', 'М42'])
         self.assertEqual(ids(mother='Матрона'), ['М41'])
+
+    def test_memory(self):
+        memory = runpy.run_path(str(SCRIPTS / 'memory.py'))
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        query = dict(surname='Иванов', first='Андрей', middle='Иванович', year=1918)
+        name = 'cheboksary_memory'
+        with self.assertRaises(ValueError):
+            lookup(name, dict(year=1918))
+        with self.assertRaises(ValueError):
+            lookup(name, dict(village='Атлашево', path='other'))
+        if not (REF / memory['FILE']).exists():
+            with self.assertRaisesRegex(ValueError, 'полный комплект'):
+                lookup(name, query)
+            return
+        result = lookup(name, query)
+        self.assertEqual(result['total'], 2)
+        self.assertEqual([x['page'] for x in result['items']], [228, 293])
+        self.assertEqual([x['same_name'] for x in result['items']], [12, 12])
+        self.assertEqual([x['same_name_year'] for x in result['items']], [2, 2])
+        self.assertEqual(lookup(name, dict(first='Иван', middle='Павлович', village='Атлашево'))['total'], 2)
+        self.assertEqual(lookup(name, dict(surname='Семёнов', village='Чиршкасы'))['total'], 4)
+        self.assertEqual(lookup(name, dict(surname='Иванов', offset=324))['total'], 335)
+        self.assertEqual(lookup(name, dict(village='Атлашево', council='Ошибочный')), {'items': [], 'total': 0})
+        self.assertEqual(execute('memory.py', '--surname', 'Иванов', '--first', 'Андрей', '--middle', 'Иванович',
+                                 '--year', '1918'), memory['report'](result['items']))
 
     def test_report(self):
         report = execute('find.py', 'list', str(REF / 'primer.csv'))

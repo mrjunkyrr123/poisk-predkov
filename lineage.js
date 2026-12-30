@@ -31,7 +31,29 @@ const Lineage=(()=>{
      'Откройте копию исходного .ged в редакторе с нумерацией строк. У каждой ссылки сверьте название источника, шифр и лист с оригиналом. Отметьте, какие сведения подтверждены и какие им противоречат.','',
      ...rows.map(r=>'- [ ] '+reviewText(r)), ''].join('\n');
  }
- function index({people,ids,changes,byId,childFamilies,offset=0}){
+ // The three-generation sketch keeps each explicitly confirmed birth parent
+ // in a separate family to avoid adding a spouse. Accept only that simple
+ // structure, never infer a second parent from competing family records.
+ function sketchParents(child,all,ids){
+   if(all?.size!==2||child.childRefs.size!==2||child.special||child.adoptions.size||
+     child.kids.some(k=>!['NAME','SEX','FAMC','FAMS'].includes(k.tag)))return null;
+   const byParent=new Map(),roles=new Set();
+   for(const fid of all){
+     const refs=child.childRefs.get(fid),f=ids.get(fid);
+     if(refs?.length!==1||refs[0].kids.length!==1||f?.tag!=='FAM'||f.kids.length!==2)return null;
+     const ped=refs[0].kids[0];
+     if(ped.tag!=='PEDI'||ped.value!=='birth'||ped.kids.length)return null;
+     const [parent,link]=f.kids;
+     if(!['HUSB','WIFE'].includes(parent.tag)||parent.kids.length||link.tag!=='CHIL'||link.value!==child.id||link.kids.length)return null;
+     const adult=ids.get(parent.value);
+     if(adult?.tag!=='INDI'||adult.special||adult.kids.some(k=>!['NAME','SEX','FAMC','FAMS'].includes(k.tag)))return null;
+     const back=fields(adult,'FAMS');
+     if(back.length!==1||back[0].value!==fid||back[0].kids.length)return null;
+     byParent.set(parent.value,fid);roles.add(parent.tag);
+   }
+   return roles.size===2&&byParent.size===2?byParent:null;
+ }
+ function index({people,ids,changes,byId,childFamilies,offset=0,source=''}){
    const citations=[],citationsByNode=new Map();
    for(const record of ids.values()){
      if(!['INDI','FAM'].includes(record.tag))continue;
@@ -54,8 +76,12 @@ const Lineage=(()=>{
      if(type==='partner')continue;
      const child=info.get(b).record,adult=info.get(a).record;
      // Only consider unambiguous families with reciprocal child pointers.
-     if(childFamilies.get(child.id)?.size!==1||child.childRefs.size!==1)continue;
-     const [fid,refs]=child.childRefs.entries().next().value;
+     const all=childFamilies.get(child.id);
+     let fid;
+     if(all?.size===1&&child.childRefs.size===1)fid=child.childRefs.keys().next().value;
+     else if(source==='MOYAROD'&&type==='parent')fid=sketchParents(child,all,ids)?.get(adult.id);
+     if(!fid)continue;
+     const refs=child.childRefs.get(fid);
      if(refs.length!==1||!ids.get(fid).adults.has(adult.id))continue;
      const states=fields(refs[0],'STAT');
      if(states.length>1||states.some(x=>x.value.toLowerCase()!=='proven'))continue;

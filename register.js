@@ -33,6 +33,12 @@ const Register=(()=>{
    const result=kind+' для № '+edge.via+' · '+(edge.review?'сверить':'есть ссылка');
    return result+(edge.refs.length?' · '+edge.refs.map(r=>r.kind.toLowerCase()+' · ссылка в строке '+r.line+(r.broken?' (ссылка не читается)':r.grade!==null?' (QUAY '+(r.grade==='invalid'?'неясно':r.grade)+')':'')).join(', '):' · нет ссылки при событии');
  }
+ function interview(gap){
+   const subject='Уточните у родных сведения о человеке № '+gap.child+'. ';
+   return subject+(gap.adopted?
+    'С кем можно наедине обсудить семейный документ и получить разрешение его посмотреть?':
+    'Как называлось место, где прошло детство? Кто из братьев и сестёр был старше? У кого остались письма с адресом?');
+ }
  function task(gap){
    return '№ '+gap.child+' → '+gap.parents.map(n=>'№ '+n).join(' и ')+'. '+(gap.adopted?
     'Проверьте акт об усыновлении и имена приёмных родителей.':
@@ -58,9 +64,11 @@ const Register=(()=>{
    out.push('','## С чего начать сверку','');
    if(model.gaps.length)for(const gap of model.gaps)out.push('- [ ] '+task(gap));
    else out.push(model.rows.length>1?'Откройте указанные источники и сравните с оригиналом.':'В выбранном направлении доступна только начальная карточка. Проверьте связи в исходном файле.');
+   if(model.gaps.length)out.push('','## Семейное интервью','',interview(model.gaps[0]),'',
+    'С разрешения собеседника запишите его слова и дату разговора. Отметьте, что он помнит сам и что слышал от других. Сохраните разные версии отдельно. Место детства может отличаться от места рождения.');
    out.push('','## Вопрос для ИИ по обезличенному фрагменту','',ask,'','Для каждой находки запишите архив, фонд, опись, дело, лист, номер записи, ссылку и дату проверки.','');
    return out.join('\n');
  }
- return {list,relation,task,name,markdown,tips,ask};
+ return {list,relation,task,interview,name,markdown,tips,ask};
 })();
 if(typeof module!=='undefined')module.exports=Register;

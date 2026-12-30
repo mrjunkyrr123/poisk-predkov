@@ -4,11 +4,12 @@ const originTag=new URLSearchParams(location.search).get('from');
 const viaCatalog=originTag==='patronim'||(!originTag&&/^https?:\/\/(?:www\.)?patronim\.ru\//i.test(document.referrer));
 const priceTag=viaCatalog?'patronim':originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
 byId('price').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via=branch#sverka';
+byId('ask-document').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'#razgovor-5';
 let serial=0;
 function reset(){
  ++serial;FanView.clear();
  byId('results').hidden=byId('clear').hidden=true;
- for(const id of ['kind','first','groups','headline','mode','todo','err','warnings'])byId(id).replaceChildren();
+ for(const id of ['kind','first','groups','headline','mode','todo','ask-memory','err','warnings'])byId(id).replaceChildren();
  byId('first').onchange=byId('way').onchange=byId('save').onclick=byId('names').onclick=null;
  byId('file').value='';
  byId('find').value='';byId('find').oninput=null;
@@ -69,6 +70,8 @@ async function run(file){
      byId('mode').textContent=named?'В списке и скачанном файле будут имена и даты.':'В росписи и файле только номера, связи и подсказки. В меню выбора остаются имена.';
      byId('todo').textContent=model.gaps.length?Register.task(model.gaps[0])+(model.gaps.length>1?' Все задания есть в файле Markdown.':''):
       model.rows.length===1?'Для этой карточки нет связей в выбранном направлении. Смените направление или выберите другого человека.':'Ссылки на источники есть. Откройте их и проверьте родство по тексту записи.';
+     byId('ask-gap').hidden=!model.gaps.length;
+     byId('ask-memory').textContent=model.gaps.length?Register.interview(model.gaps[0]):'';
      byId('open-order').hidden=model.rows.length===1;
      byId('fan-example').hidden=!!file;
      FanView.show(model,people,named,!file,number=>{

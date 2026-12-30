@@ -233,7 +233,7 @@ const Transfer=(()=>{
    for(const id of byId.values())visit(id);
    const counts={families:families.length,media:attachments.filter(row=>row.kind!=='review').length,notes:stats.get('NOTE')||0,sources:people.concat(families).reduce((n,r)=>n+many(r,'SOUR').length+r.kids.reduce((m,e)=>m+many(e,'SOUR').length,0),0)};
    const result={changes,warnings:[...warnings],counts,attachments,marriages,reviews};
-   if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset});
+   if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset,source:get(roots[0],'SOUR')});
    return result;
  }
  return {decode,parse,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};

@@ -11,6 +11,23 @@ async function check(text,n=1,down=false){
  return {model,hidden,named,people};
 }
 (async()=>{
+ const split=['0 HEAD','1 SOUR MOYAROD','1 CHAR UTF-8','0 @I1@ INDI','1 NAME Елена',
+  '1 FAMC @A@','2 PEDI birth','1 FAMC @B@','2 PEDI birth',
+  '0 @I2@ INDI','1 NAME Иван','1 FAMS @A@','0 @I3@ INDI','1 NAME Анна','1 FAMS @B@',
+  '0 @A@ FAM','1 HUSB @I2@','1 CHIL @I1@','0 @B@ FAM','1 WIFE @I3@','1 CHIL @I1@','0 TRLR'].join('\n');
+ const sketch=await check(split);
+ assert.deepEqual(sketch.model.gaps,[{child:1,adopted:false,parents:[2,3]}]);
+ assert.match(sketch.hidden,/Семейное интервью/);
+ assert(!/Елена|Иван|Анна/.test(sketch.hidden));
+ assert.equal((await check(split,3,true)).model.rows.length,2);
+ for(const [a,b] of [['MOYAROD','OTHER'],['1 FAMS @A@',''],['1 WIFE','1 HUSB'],
+  ['2 PEDI birth','2 PEDI adopted'],['2 PEDI birth','2 PEDI birth\n2 STAT challenged'],
+  ['2 PEDI birth',''],['1 CHIL @I1@','1 CHIL @I1@\n2 NOTE отчим'],
+  ['1 NAME Елена','1 NAME Елена\n1 BIRT\n2 SOUR документ'],['1 FAMC @A@','1 FAMC @A@\n1 FAMC @A@']]){
+   const disputedPair=await check(split.replace(a,b));
+   assert.equal(disputedPair.model.rows.length,1,a+' '+b);
+   assert(!disputedPair.hidden.includes('Семейное интервью'));
+ }
  const up=await check(src);
  assert.equal(up.model.rows.length,15);
  assert.equal(up.model.total,4);

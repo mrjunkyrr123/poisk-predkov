@@ -36,3 +36,19 @@ assert.deepEqual(queries('Орлов-Второй'),['Орлов-Второй'])
 assert.deepEqual(queries('Иванов Пётр 1919'),['Иванов Пётр 1919','Иванов Пётр']);
 for(const bad of ['','Никулин А.','1923','Имя 1','А Б В Г','Иванов 1944 1923','https://example.org'])assert.throws(()=>queries(bad));
 console.log('PASS 3 cards, 6 directed pairs, missing data, mixed records, Markdown and queries');
+const [j,k]=[
+  "Никулин Алексей Никитич 1923г.р.\nГод рождения: __.__.1923\nМесто рождения: Татарская АССР, Дубьязский р-н, д. М. Алаты\n№ наградного документа: 84\nДата наградного документа: 06.04.1985\nНомер записи: 1512989604",
+  "Никулин Алексей Никитович 1923г.р.\nГод рождения: __.__.1923\nМесто рождения: Волгоградская обл., Карабалинский р-н, с. Сосоколье\n№ наградного документа: 76\nДата наградного документа: 06.04.1985\nНомер записи: 1512989614"
+].map(parse);
+assert.throws(()=>compare(j,b));
+assert.throws(()=>compare(k,k));
+{
+ const md=markdown(j,k);
+ assert(md.includes('1512989604&tab=navDetailManUbil')&&md.includes('1512989614&tab=navDetailManUbil'));
+ assert(md.includes('Волгоградская')&&!md.includes('Место службы')&&!md.includes('navDetailManAward'));
+ const rows=compare(j,k).rows;
+ assert.equal(rows[4].status,'различается');
+ assert.equal(rows[5].status,'различается');
+ assert.equal(rows[6].status,'совпадает');
+}
+console.log('PASS 1985 entries, separate birthplaces, correct links, mixed type rejection');

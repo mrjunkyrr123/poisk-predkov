@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mCxExqpg9yN7ova9zGy+M85uXFz2BkK0pr5VPabJN5U='; style-src 'sha256-ljO9CiQb6XB7YQ7G2MeQzg2vhyFn1ASNkVA0mCbHV44='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Kvg79HIOSOu4kmp5fUKjq2nvQL9bJOt37osJZOiAwUc='; style-src 'sha256-NgMxpsw8YsWrM44xyinv/A5XU78n/cO+5clNJktLsbk='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
 <meta name="description" content="Постройте веерное дерево из GEDCOM. Выберите предка, скачайте схему в SVG или список поколений в Markdown. Файл остаётся на устройстве.">
@@ -40,6 +40,9 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding:29px 0;gap:16px}aside{max-width:500px}.hero:has(+noscript+#results:not([hidden])) aside{display:none}}
 @media(max-width:540px){nav a:first-child{font-size:20px}nav a:last-child{font-size:13px;text-align:right}h1{font-size:clamp(37px,10.6vw,48px)}.buttons>*:not(input),.button{width:100%;text-align:center}.fields{grid-template-columns:1fr}aside,.focus,#order{padding:17px}.person{font-size:18px}.inset2{margin-left:36px}.inset{margin-left:18px}.inset2:before,.inset:before{left:-3px;width:3px}small{letter-spacing:1px}#results,#how{padding:18px 0}}
 #fan{background:#fffcf4;border:1px solid #d5c7ac;border-radius:16px;padding:clamp(12px,2.4vw,25px);margin:22px 0}
+#fan-example{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 15px;border-bottom:1px solid #ded5c0;margin-bottom:16px}
+#fan-example p{margin:2px 0 0;font-size:15px}#fan-own{flex:none}
+@media(max-width:750px){#fan-example{display:block}#fan-own{width:100%;margin-top:12px}#fan-example small{letter-spacing:.7px}}
 #fan h2{margin:0 auto 0 0}.fan-bar,.fan-key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .fan-bar label{font-size:14px;display:flex;align-items:center;gap:8px}.fan-bar select{width:auto;margin:0}
 #fan button{font-size:15px;padding:12px 14px}
@@ -90,6 +93,8 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <div class="buttons"><button id="save" class="primary">Скачать роспись · MD</button><button id="names" aria-pressed="false">Показать имена и даты</button></div>
 <p class="fine" id="mode" aria-live="polite"></p>
 <section id="fan" hidden aria-labelledby="fan-title">
+<div id="fan-example" hidden><div><small>Моя родословная · Пример</small><p>Имена вымышлены. Выберите сектор, чтобы проследить ветку.</p></div>
+<button type="button" class="primary" id="fan-own">Открыть свой GEDCOM</button></div>
 <div class="fan-bar"><h2 id="fan-title" tabindex="-1">Веер предков</h2>
 <label>Поколений на схеме <select id="fan-depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
 <button id="fan-zoom" aria-pressed="false">Увеличить</button></div>
@@ -889,7 +894,8 @@ const FanView=(()=>{
 'use strict';
 const byId=id=>document.getElementById(id);
 const originTag=new URLSearchParams(location.search).get('from');
-const priceTag=originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
+const viaCatalog=originTag==='patronim'||(!originTag&&/^https?:\/\/(?:www\.)?patronim\.ru\//i.test(document.referrer));
+const priceTag=viaCatalog?'patronim':originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
 byId('price').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via=branch#sverka';
 let serial=0;
 function reset(){
@@ -957,6 +963,7 @@ async function run(file){
      byId('todo').textContent=model.gaps.length?Register.task(model.gaps[0])+(model.gaps.length>1?' Все задания есть в файле Markdown.':''):
       model.rows.length===1?'Для этой карточки нет связей в выбранном направлении. Смените направление или выберите другого человека.':'Ссылки на источники есть. Откройте их и проверьте родство по тексту записи.';
      byId('open-order').hidden=model.rows.length===1;
+     byId('fan-example').hidden=!!file;
      FanView.show(model,people,named,!file,number=>{
        history.push(first.value);changeCenter(people[number-1].id);
      },history.length,()=>{if(history.length)changeCenter(history.pop())},depth,n=>{depth=n;render()});
@@ -996,12 +1003,13 @@ async function run(file){
    render();
    byId('results').hidden=byId('clear').hidden=false;
    byId('headline').focus({preventScroll:true});byId('results').scrollIntoView();
- }catch(e){if(seq===serial){reset();byId('err').textContent=e.message}}
+ }catch(e){if(seq===serial){reset();byId('err').textContent=e.message;byId('file').focus()}}
 }
+byId('fan-own').onclick=()=>byId('file').click();
 byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
-if(location.hash==='#example'||location.hash==='#fan')run(null).then(()=>{
- if(location.hash==='#fan'&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
+if(location.hash==='#example'||location.hash==='#fan'||(viaCatalog&&!location.hash))run(null).then(()=>{
+ if((location.hash==='#fan'||viaCatalog)&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
 });</script></body></html>

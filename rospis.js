@@ -1,7 +1,8 @@
 'use strict';
 const byId=id=>document.getElementById(id);
 const originTag=new URLSearchParams(location.search).get('from');
-const priceTag=originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
+const viaCatalog=originTag==='patronim'||(!originTag&&/^https?:\/\/(?:www\.)?patronim\.ru\//i.test(document.referrer));
+const priceTag=viaCatalog?'patronim':originTag==='github'?'ghlist':originTag==='vk'?'vklist':'rospis';
 byId('price').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via=branch#sverka';
 let serial=0;
 function reset(){
@@ -69,6 +70,7 @@ async function run(file){
      byId('todo').textContent=model.gaps.length?Register.task(model.gaps[0])+(model.gaps.length>1?' Все задания есть в файле Markdown.':''):
       model.rows.length===1?'Для этой карточки нет связей в выбранном направлении. Смените направление или выберите другого человека.':'Ссылки на источники есть. Откройте их и проверьте родство по тексту записи.';
      byId('open-order').hidden=model.rows.length===1;
+     byId('fan-example').hidden=!!file;
      FanView.show(model,people,named,!file,number=>{
        history.push(first.value);changeCenter(people[number-1].id);
      },history.length,()=>{if(history.length)changeCenter(history.pop())},depth,n=>{depth=n;render()});
@@ -108,12 +110,13 @@ async function run(file){
    render();
    byId('results').hidden=byId('clear').hidden=false;
    byId('headline').focus({preventScroll:true});byId('results').scrollIntoView();
- }catch(e){if(seq===serial){reset();byId('err').textContent=e.message}}
+ }catch(e){if(seq===serial){reset();byId('err').textContent=e.message;byId('file').focus()}}
 }
+byId('fan-own').onclick=()=>byId('file').click();
 byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
-if(location.hash==='#example'||location.hash==='#fan')run(null).then(()=>{
- if(location.hash==='#fan'&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
+if(location.hash==='#example'||location.hash==='#fan'||(viaCatalog&&!location.hash))run(null).then(()=>{
+ if((location.hash==='#fan'||viaCatalog)&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});
 });

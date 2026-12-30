@@ -1,10 +1,28 @@
 # Поиск предков с ИИ · GEDCOM, Familio, Famiry и MCP
 
-Выберите выгрузку дерева и получите план поиска по архивам, вопросы для ИИ и список связей для проверки. Всё работает в браузере на вашем устройстве. Для просмотра и составления плана не нужны регистрация, ключи API или подключение к модели.
+**[Начать с фамилии](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya)** · [Сравнить три упоминания бойца](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl) · [Проверить ответ ИИ на 12 записях](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github)
 
-**[Попробовать без своего файла](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey)** · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
+Если дерева пока нет, введите фамилию предка. Получите варианты запросов для архивов и сохраните план поиска в Markdown. Для поиска по военным документам можно указать регион и вставить текст открытой Книги Памяти. Сравнение имён работает в браузере без регистрации и ключа API.
 
-**[Проверить источники в дереве от ИИ](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#quay)** · [Что значит оценка QUAY](#quality)
+**Уже есть GEDCOM?** [Открыть пример](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey) · [Проверить своё дерево](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github) · [Скачать для работы без интернета](https://moya-rodoslovnaya.ru/assets/pereezd.zip)
+
+[Проверить источники в дереве от ИИ](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#quay) · [Что значит оценка QUAY](#quality)
+
+## По фамилии в Книге Памяти Ярославской области
+
+В [оглавлении](https://kluchnik-v.narod.ru/KP-01/spisok-01-000.htm) указаны первые фамилии разделов. Например, Елисеева ищите [между Елигиным и Елистратовым](https://kluchnik-v.narod.ru/KP-01/spisok-01-0294.htm). Введите фамилию в [поиске](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#yaroslavl), откройте предложенный раздел и скопируйте текст в форму. Для Елисеева Константина Александровича на этой странице три упоминания. Год, место и архивный шифр нужно сверить отдельно.
+
+[Модуль для Node.js](yaroslavl.js) работает без сетевых запросов и зависимостей. Сохраните текст открытого раздела в UTF-8 в `page.txt` и выполните в папке проекта
+
+```js
+const fs = require('node:fs');
+const book = require('./yaroslavl.js');
+const links = book.sections('Елисеев');
+const rows = book.matches(fs.readFileSync('page.txt', 'utf8'), ['Елисеев', 'Константин', '', 'Александрович']);
+console.log(book.notes(links), rows.map(row => '    ' + row).join('\n\n'));
+```
+
+Тесты запускаются командой `node test-yaroslavl.cjs`. В основе навигации 28 оглавлений и 873 раздела. Заголовки дают приблизительную границу. Проверьте и соседние страницы. При отборе учитываются фамилия, имя и отчество, третье поле места пропускается. Для инициалов используйте «К.» и «А.». Нестандартные заголовки и ошибки распознавания могут помешать отбору. Не объединяйте строки по одному совпадению ФИО.
 
 ## Поколенная роспись предков и потомков из GEDCOM
 

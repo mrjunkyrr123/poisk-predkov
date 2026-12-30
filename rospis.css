@@ -61,5 +61,10 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 .common-grid li+li:before{content:"↑ ";color:#815327}
 .common-grid li:last-child{border-top:1px solid #aebfae;font-weight:650;margin-top:6px}
 #common-result .buttons{align-items:center;gap:14px}
+.common-next{border-top:1px solid #d5c7ac;padding-top:18px;margin-top:22px}
+.common-next p{margin:6px 0 0;max-width:68ch;font-size:16px}
+.common-next .buttons{margin:14px 0}
+.common-next small{display:block;font:15px/1.45 system-ui;color:#465c52}
+@media(max-width:600px){.common-next .button{width:100%;text-align:center;padding:12px 9px}}
 #common-demo{font-size:16px;color:#185741;text-decoration:underline;text-underline-offset:4px;padding:8px 0;background:none;border:0;text-align:left}
 @media(max-width:600px){.common-grid{grid-template-columns:1fr}}

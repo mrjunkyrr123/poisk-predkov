@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IUGzyBcDdeeSbu8KbDWSScHh0r/GcF9pfJ68ednZCcU='; style-src 'sha256-PAX7KMzjT8oEXt8fCE0sX+uYTFEGSM3z2OaD20b6eKc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UC/mE399/fFvv49IoWSUJHSe88t+0qz+4KcBqYF1Ufw='; style-src 'sha256-i7bZu4rkZGV2ubEqk18LhhoXFQa5JogNV91rPdIpRto='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
 <meta name="description" content="Постройте веерное дерево из GEDCOM. Найдите общего предка двух человек. Скачайте схему в SVG или ветки в Markdown. Файл остаётся на устройстве.">
@@ -77,6 +77,11 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 .common-grid li+li:before{content:"↑ ";color:#815327}
 .common-grid li:last-child{border-top:1px solid #aebfae;font-weight:650;margin-top:6px}
 #common-result .buttons{align-items:center;gap:14px}
+.common-next{border-top:1px solid #d5c7ac;padding-top:18px;margin-top:22px}
+.common-next p{margin:6px 0 0;max-width:68ch;font-size:16px}
+.common-next .buttons{margin:14px 0}
+.common-next small{display:block;font:15px/1.45 system-ui;color:#465c52}
+@media(max-width:600px){.common-next .button{width:100%;text-align:center;padding:12px 9px}}
 #common-demo{font-size:16px;color:#185741;text-decoration:underline;text-underline-offset:4px;padding:8px 0;background:none;border:0;text-align:left}
 @media(max-width:600px){.common-grid{grid-template-columns:1fr}}</style></head>
 <body>
@@ -1202,7 +1207,16 @@ async function run(file,shared=false){
          a.href=URL.createObjectURL(new Blob([SharedRoots.markdown(pair,adopt.checked,record?'m148':!file)],{type:'text/markdown;charset=utf-8'}));
          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
        };
-       const price=add(bar,'a','Сколько стоит сверить одну запись?');price.href='#order';
+       const next=add(result,'div','');next.className='common-next';
+       add(next,'strong','Как проверить родство по документам');
+       add(next,'p','Пока нет записи? Подберите архив по месту и году. Если есть фото, ссылка или архивный шифр, можно запросить платную сверку одной записи. Укажем, кто назван родителем и что остаётся под вопросом.');
+       const links=add(next,'div','');links.className='buttons';
+       for(const [id,title,action] of [['free','Подобрать архив бесплатно','commonfree#route-guide'],['price','Узнать цену сверки','common#sverka']]){
+         const link=add(links,'a',title+' ↗');link.id='common-'+id;link.className=id==='free'?'button primary':'button';
+         link.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via='+action;
+         link.target='_blank';link.rel='noopener noreferrer';
+       }
+       add(next,'small','Цену и срок согласуем до работы. Проверка обеих веток целиком сюда не входит. Дерево остаётся в этой вкладке.');
      };
      pick.onchange=draw;draw();
    }

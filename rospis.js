@@ -107,7 +107,16 @@ async function run(file,shared=false){
          a.href=URL.createObjectURL(new Blob([SharedRoots.markdown(pair,adopt.checked,record?'m148':!file)],{type:'text/markdown;charset=utf-8'}));
          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
        };
-       const price=add(bar,'a','Сколько стоит сверить одну запись?');price.href='#order';
+       const next=add(result,'div','');next.className='common-next';
+       add(next,'strong','Как проверить родство по документам');
+       add(next,'p','Пока нет записи? Подберите архив по месту и году. Если есть фото, ссылка или архивный шифр, можно запросить платную сверку одной записи. Укажем, кто назван родителем и что остаётся под вопросом.');
+       const links=add(next,'div','');links.className='buttons';
+       for(const [id,title,action] of [['free','Подобрать архив бесплатно','commonfree#route-guide'],['price','Узнать цену сверки','common#sverka']]){
+         const link=add(links,'a',title+' ↗');link.id='common-'+id;link.className=id==='free'?'button primary':'button';
+         link.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via='+action;
+         link.target='_blank';link.rel='noopener noreferrer';
+       }
+       add(next,'small','Цену и срок согласуем до работы. Проверка обеих веток целиком сюда не входит. Дерево остаётся в этой вкладке.');
      };
      pick.onchange=draw;draw();
    }

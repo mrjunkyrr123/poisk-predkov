@@ -27,6 +27,7 @@
 <button id="alexey">Сравнить две записи</button>
 <p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
 <button id="branch">Проверить четыре поколения</button>
+<button id="quay">Оценки источников в дереве ИИ</button>
 <details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. Если скачан ZIP, распакуйте его и выберите .ged. Сохраните исходник отдельно.</p></details>
 <details><summary>Как скачать дерево из Famiry?</summary><p>На доске дерева откройте «Загрузить» → «Данные» → «Экспорт GEDCOM». Для выгрузки нужен расширенный тариф Famiry. <a href="https://famiry.ru/blog/p/346-backup" target="_blank" rel="noopener noreferrer">Инструкция Famiry ↗</a></p><p>Выберите полученный .ged. Если у вас только PDF или картинка, попробуйте учебный пример. Для проверки файла платить здесь не нужно.</p></details>
 <p id="error" role="alert"></p></section>
@@ -51,6 +52,18 @@
 <p id="difference" role="status"></p><div id="marriages" hidden></div>
 <div id="drevo-task" hidden><p>Учебная ветка из трёх человек. Если вы ожидали четверых, сравните состав выгрузки с исходным деревом. У Анны отдельно указана фамилия в браке. Откройте карточки ниже и сверьте обе фамилии.</p><button id="drevo-own" class="primary">Проверить свой .ged</button></div>
 </div>
+<section id="quality" hidden>
+<h2>Какие источники проверить первыми?</h2>
+<p id="source-summary"></p>
+<ul id="source-list"></ul>
+<p id="source-explain" class="muted"></p>
+<div class="row"><button id="save-sources">Скачать список без имён · MD</button><button id="source-own" class="primary" hidden>Проверить свой .ged</button></div>
+<a id="source-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки записи ↗</a>
+<details><summary>Как проверить ссылку в файле?</summary>
+<p>Откройте копию .ged с нумерацией строк. У строки SOUR ищите PAGE с указанием листа или страницы. Если вместо названия указан код между знаками @, найдите в файле запись источника с этим кодом. Сравните с оригиналом и вторым документом.</p>
+<p>В начале списка стоят ссылки с отметками 0 и 1, ошибками в оценке или отсутствующим источником. Пустая оценка не означает ноль. Список охватывает ссылки в карточках людей, семей и их полях первого уровня. Оценки остаются в исходном GEDCOM.</p>
+</details>
+</section>
 <section id="media" hidden>
 <h2>Что сохранить отдельно</h2>
 <p>Фото и документы в карточки не копируются. Найдите эти строки в файле .ged.</p>

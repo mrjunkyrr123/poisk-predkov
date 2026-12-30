@@ -24,6 +24,7 @@ const tagged=s=>s.replaceAll('https://moya-rodoslovnaya.ru/poisk-predkov.html?fr
 const offerLink=document.querySelector('.offer a');
 offerLink.href=tagged(offerLink.href);
 el('line-price').href=tagged(el('line-price').href).replace('#sverka','&via=branch#sverka');
+el('source-price').href=el('line-price').href;
 let ticket=0;
 function reset(){
  ++ticket;
@@ -35,6 +36,9 @@ function reset(){
  el('marriages').replaceChildren();el('difference').textContent='';
  el('marriages').hidden=el('drevo-task').hidden=true;
  el('media').hidden=true;el('media-list').replaceChildren();el('media-save').onclick=null;
+ el('quality').hidden=true;
+ for(const id of ['source-summary','source-explain','source-list'])el(id).replaceChildren();
+ el('save-sources').onclick=null;el('quality').querySelector('details').open=false;
  el('line').hidden=true;
  for(const id of ['start','end','advice','steps'])el(id).replaceChildren();
  el('start').onchange=el('end').onchange=el('save-line').onclick=null;
@@ -151,6 +155,18 @@ const branchExample=`0 HEAD
 0 @B@ SOUR
 1 TITL Учебная запись 2
 0 TRLR`;
+const qualityExample=branchExample.replace('2 SOUR @A@','2 SOUR @A@\n3 QUAY 3')
+ .replace('2 DATE 1888','2 DATE 1888\n2 SOUR Учебная выписка\n3 QUAY 1')
+ .replace('2 SOUR @B@','2 SOUR @B@\n3 QUAY 2');
+function showRatings(rows){
+ if(!rows.length)return;
+ el('quality').hidden=false;
+ el('source-summary').textContent=Lineage.overview(rows);
+ el('source-explain').textContent=Lineage.caveat;
+ for(const row of rows.slice(0,5))append('source-list','li',Lineage.reviewText(row));
+ if(rows.length>5)append('source-list','li','Ещё ссылок в отчёте — '+(rows.length-5)+'.');
+ el('save-sources').onclick=()=>download('Источники GEDCOM.md',Lineage.report(rows),'text/markdown;charset=utf-8');
+}
 function showBranch(index,people,names){
  if(!index.starts.length)return;
  const start=el('start'),end=el('end');
@@ -172,7 +188,7 @@ function showBranch(index,people,names){
        };
        const li=append('steps','li',name(e.child)+' → '+(e.adopted?'приёмный родитель · ':'')+name(e.parent));
        const note=document.createElement('span');
-       note.textContent=Lineage.label(e);if(!e.hit)note.className='gap';li.append(note);
+       note.textContent=Lineage.label(e);if(Lineage.attention(e))note.className='gap';li.append(note);
      }
      el('advice').textContent=Lineage.next(steps);
      el('save-line').onclick=()=>download('Проверка ветки.md',Lineage.markdown(steps),'text/markdown;charset=utf-8');
@@ -271,7 +287,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
  reset();const current=ticket;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch?branchExample:
+   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
    const {changes,warnings,counts,lineage,attachments,marriages}=await Transfer.convert(text,Lineage.index);
@@ -286,6 +302,8 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('own-line').hidden=!!file;
    showMedia(attachments,!file&&!demo);
    showBranch(lineage,people,names);
+   showRatings(lineage.citations);
+   el('source-own').hidden=!!file;
    el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
    if(warnings.length>12)append('warnings','p','Ещё замечаний — '+(warnings.length-12)+'.');
@@ -318,6 +336,9 @@ el('media-own').onclick=()=>el('file').click();
 el('alexey').onclick=()=>run(null,true);
 el('own-line').onclick=()=>el('file').click();
 el('branch').onclick=()=>run(null,false,true);
+el('source-own').onclick=()=>el('file').click();
+el('quay').onclick=()=>run(null,false,'quay');
+if(location.hash==='#quay')el('quay').click();
 el('sergey').onclick=()=>run(null,false,false,false,true);
 el('sergey-own').onclick=()=>el('file').click();
 el('sergey-save').onclick=()=>el('plan').click();

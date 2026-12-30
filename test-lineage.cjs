@@ -23,6 +23,38 @@ async function read(src){
  for(const change of ['1 SOUR @A@','1 DEAT\n2 SOUR @A@','2 FAMC @F2@\n2 SOUR @A@']){
    assert(!(await read(s.replace('2 SOUR @A@',change))).steps(1,4)[0].hit);
  }
+ const readQuality=src=>t.convert(src,l.index);
+ const sample=s.replace('2 DATE 1888','2 DATE 1888\n2 SOUR Secret\n3 QUAY 1')
+   .replace('2 SOUR @A@','2 SOUR @A@\n3 PAGE private\n3 QUAY 3')
+   .replace('2 SOUR @B@','2 SOUR @B@\n3 QUAY 2');
+ const graded=await readQuality('\n\n'+sample.replaceAll('\n','\r\n'));
+ const ratings=graded.lineage.citations;
+ assert.equal(ratings.length,graded.counts.sources);
+ assert.deepEqual(ratings.map(c=>c.grade),[1,3,2]);
+ assert.deepEqual(ratings.map(c=>c.line),[18,10,26]);
+ const branch=(await read(sample)).steps(1,4);
+ assert.match(l.next(branch),/шага 2/);
+ assert.match(l.label(branch[1]),/QUAY 1/);
+ assert(!/private|Луговая|Secret|@|Степан/.test(l.report(ratings)+l.markdown(branch)));
+ assert.equal(l.report([]),'');
+ for(const [text,grade] of [['0',0],['1',1],['2',2],['3',3],['4','invalid'],['1\n3 QUAY 2','invalid'],['','invalid'],['Secret','invalid']]){
+   const src=sample.replace('3 QUAY 1','3 QUAY '+text);
+   const one=(await read(src)).steps(1,4)[1];
+   assert.equal(one.hit.grade,grade);
+   assert.equal(l.attention(one),![2,3].includes(grade));
+   assert(!l.report((await readQuality(src)).lineage.citations).includes('Secret'));
+ }
+ const mixed=sample.replace('2 SOUR @A@','2 SOUR @A@\n3 QUAY 3\n2 SOUR @B@\n3 QUAY 0\n2 SOUR @missing@');
+ const first=(await read(mixed)).steps(1,4)[0];
+ assert(first.broken&&first.hit.grade===0&&l.attention(first));
+ assert.match(l.label(first),/ещё одна/);
+ const plain=sample.replace('3 QUAY 1','3 PAGE private\n4 QUAY 0');
+ assert.equal((await read(plain)).steps(1,4)[1].hit.grade,null);
+ const fam=sample.replace('0 @F1@ FAM','0 @F1@ FAM\n1 MARR\n2 SOUR @missing@\n3 QUAY 3\n1 SOUR @A@\n2 QUAY 0');
+ const listed=await readQuality(fam);
+ assert.equal(listed.lineage.citations.length,listed.counts.sources);
+ assert(listed.lineage.citations.some(x=>x.kind==='Семья'&&x.grade===0));
+ assert(listed.lineage.citations.some(x=>x.kind==='Брак'&&x.broken));
  const clean=(await read(s.replace('2 DATE 1888','2 DATE 1888\n2 SOUR Личный_скан'))).steps(1,4);
  assert.match(l.next(clean),/первый документ/);
  assert(!l.markdown(clean).includes('Личный'));

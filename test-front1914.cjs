@@ -1,0 +1,27 @@
+// Synthetic record excerpts shaped like the public loss register.
+const {parse,compare,markdown}=require('./front1914.js');
+const assert=require('node:assert/strict');
+const a='Орлов Иван Петрович\nПропал без вести. Именные списки потерь\n— Список потерь —\nДолжность/Звание рядовой Воинская часть 1-й полк Место рождения. Губерния Примерская губ. Место рождения. Уезд Верхний уезд Причина выбытия пропал без вести Дата события 01.09.1915 Место события д. Поле Тип документа Список Архив РГВИА Фонд №123, Списки Опись №7, Документы Дело №6, Заголовок Документ №51, Описание Перейти к просмотру дела';
+const b='Орлов Иван Петр.\nРанен/контужен. Картотека потерь\n— Картотека потерь —\nДолжность/Звание рядовой Воинская часть 2-й полк Место рождения Примерская губ. Причина выбытия ранен Дата выбытия 01.09.1915 Тип документа Карточка Архив РГВИА Шкаф без номера Ящик 100 Перейти к просмотру ящика';
+const left=parse(a),right=parse(b);
+assert.equal(left.name,'Орлов Иван Петрович');
+assert.equal(right.name,'Орлов Иван Петр.');
+assert.equal(left.birth,'Примерская губ., Верхний уезд');
+assert.equal(right.source,'Ящик 100');
+assert.equal(left.source,'Фонд №123 · Опись №7 · Дело №6 · Документ №51');
+assert.equal(parse(b.replace(' Петр.','')).name,'Орлов Иван');
+assert.equal(parse(a+' '+b),null);
+assert.equal(parse('Орлов Иван Петрович'),null);
+assert.equal(parse(''),null);
+assert.equal(parse(a.repeat(180)),null);
+const rows=compare(left,right),note=label=>rows.find(r=>r.label===label).note;
+assert.equal(note('ФИО'),'Возможно сокращение');
+assert.equal(note('Часть'),'Различается');
+assert.equal(note('Звание'),'Совпадает текст');
+assert.equal(note('Дата'),'Число то же, графы разные');
+assert.equal(note('Место события'),'Нужна вторая запись');
+assert.equal(compare(left,parse(b.replace('Петр.','Петров')))[0].note,'Различается');
+assert.equal(compare(left,parse(b.replace(' Петр.','')))[0].note,'Неполное ФИО');
+const md=markdown(rows,['https://example.net/info','https://gwar.mil.ru/heroes/chelovek_gospital1913226/']);
+assert(!md.includes('example.net')&&md.includes('1913226/')&&md.includes('Фонд №123')&&md.includes('Задание для ИИ'));
+console.log('PASS WWI list and index card, dates, source, short name, missing fields, multiple cards, Markdown');

@@ -31,6 +31,9 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ el('note-again').hidden=true;el('note-again').onclick=null;
+ el('note-fix').hidden=true;el('note-lines').textContent='';
+ el('note-check').onclick=el('note-save').onclick=null;
  clearMediaFiles();
  CompareView.clear();
  ++ticket;
@@ -386,36 +389,65 @@ function showCheck(people,links,counts,marriages,demo,training,reviews){
    download('Проверка переноса.md',md,'text/markdown;charset=utf-8');
  };
 }
-async function run(file,pair=false,branch=false,demo=false,trio=false){
+function noteFix(info,example){
+ const describe=a=>a.slice(0,8).join(', ')+(a.length>8?' и ещё '+(a.length-8):'');
+ const lines=[];
+ if(info.characters.length)lines.push('Восстановлены буквы на стыках перед строками CONC · '+describe(info.characters)+'.');
+ if(info.paragraphs.length)lines.push('Добавлена метка нового абзаца CONT в строках · '+describe(info.paragraphs)+'.');
+ lines.push('Карточек в копии — '+info.people+', семей — '+info.families+'. Исходник не менялся.');
+ el('note-title').textContent=example?'Учебный пример · два разрыва в примечании':'Можно проверить копию';
+ el('note-lines').textContent=lines.join(' ');
+ el('note-fix').hidden=el('clear').hidden=false;
+ el('note-save').onclick=()=>download('Проверка примечаний.ged',info.copy,'application/octet-stream');
+ el('note-check').onclick=()=>run(new File([info.copy],'copy.ged'),false,false,false,false,example?'sample':'copy');
+ el('note-title').focus({preventScroll:true});el('note-fix').scrollIntoView({block:'center'});
+}
+el('note-demo').onclick=()=>{
+ const base='0 HEAD\n1 SOUR TEST\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Вера /Луговая/\n1 FAMC @F1@\n2 NOTE <p>Домовая книга</p>\n<p>Вера в доме — падчерица';
+ const bin=new TextEncoder(),start=bin.encode(base);
+ const file=new File([start.slice(0,-1),bin.encode('\n3 CONC '),start.slice(-1),bin.encode('</p>\n0 @I2@ INDI\n1 NAME Павел /Луговой/\n1 FAMS @F1@\n0 @F1@ FAM\n1 HUSB @I2@\n1 CHIL @I1@\n0 TRLR\n')],'example.ged');
+ run(file,false,false,false,false,'broken');
+};
+if(location.hash==='#note-repair')el('note-repair').open=true;
+async function run(file,pair=false,branch=false,demo=false,trio=false,repair=''){
  const sheetMode=location.hash==='#sheet'||!el('sheet-panel').hidden;
  reset();const current=ticket;
+ let buffer;
  try {
    if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   const text=file?Transfer.decode(await file.arrayBuffer()):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='roles'?roleExample:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
+   if(file)buffer=await file.arrayBuffer();
+   if(ticket!==current)return;
+   const text=file?Transfer.decode(buffer):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='roles'?roleExample:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
    const {changes,warnings,counts,lineage,attachments,marriages,reviews}=await Transfer.convert(text,Lineage.index);
    if(ticket!==current)return;
    const {people,links}=changes;
-   el('status').textContent=file?'Проверьте перенос':trio?'Сергей в дереве, Сергий в книге':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
+   const sample=repair==='sample',own=!!file&&!sample;
+   if(sample||repair==='copy'){
+     el('note-again').hidden=false;
+     el('note-again').onclick=()=>download('Проверка примечаний.ged',buffer,'application/octet-stream');
+   }
+   el('status').textContent=repair==='sample'?'Учебная копия · проверьте роль Веры':repair==='copy'?'Копия после восстановления примечаний':file?'Проверьте перенос':trio?'Сергей в дереве, Сергий в книге':pair?'Два Алексея · учебная задача по подлинным записям':'Учебное дерево · данные вымышлены';
    el('counts').textContent='Людей — '+people.length+' · Семей — '+counts.families+' · Связей — '+links.length;
-   if(trio)el('crosscheck').hidden=true;else showCheck(people,links,counts,marriages,demo,!file,reviews);
-   showRoles(reviews,branch==='roles');
+   if(trio)el('crosscheck').hidden=true;else showCheck(people,links,counts,marriages,demo,!own,reviews);
+   showRoles(reviews,branch==='roles'||sample);
+   if(sample)el('role-story').hidden=true;
    const names=new Map(people.map(({profile:p,id},i)=>[id,(i+1)+'. '+p.name]));
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
    showMedia(attachments,!file&&!demo,text);
    showBranch(lineage,people,names);
-   if(file||branch==='sheet')showSheet(lineage,people,names,!file);
-   if(file&&!lineage.starts.length)append('warnings','p','Для схемы на А4 нужна хотя бы одна однозначная связь с родителем. Проверьте записи семьи и ребёнка в GEDCOM.');
+   if(own||branch==='sheet')showSheet(lineage,people,names,!own);
+   if(own&&!lineage.starts.length)append('warnings','p','Для схемы на А4 нужна хотя бы одна однозначная связь с родителем. Проверьте записи семьи и ребёнка в GEDCOM.');
    showRatings(lineage.citations);
    el('source-own').hidden=!!file;
    el('loss').textContent='Распознано адресов вложений — '+counts.media+', полей заметок — '+counts.notes+', ссылок на источники у людей, семей и их событий — '+counts.sources+'.';
    for(const msg of warnings.slice(0,12))append('warnings','p',msg);
    if(warnings.length>12)append('warnings','p','Ещё замечаний — '+(warnings.length-12)+'.');
-   el('export').hidden=el('personal').hidden=!file;
-   if(file)el('export').onclick=()=>download('Перенос дерева.json',JSON.stringify(changes,null,2),'application/json');
+   el('export').hidden=el('personal').hidden=!own;
+   if(own)el('export').onclick=()=>download('Перенос дерева.json',JSON.stringify(changes,null,2),'application/json');
    try{
      const plan=ArchiveLookup.outline(text);
      showRows(plan,pair,trio);
@@ -428,7 +460,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
      if(plan.unclear.size)append('lookup','p','Нужно уточнить место для поиска. Подробности в плане.');
      if(plan.priority.length)append('lookup','p','Сначала проверьте связь. '+ArchiveLookup.proofLabel(plan.priority[0]));
      if(!plan.plans.length&&!plan.unclear.size)append('lookup','p','Для подбора нужны дата и место события до 1918 года. Перенос карточек доступен и без них.');
-     const md=tagged(ArchiveLookup.markdown(plan,!file,pair||trio).replaceAll('?from=gedcom','?from=move'));
+     const md=tagged(ArchiveLookup.markdown(plan,!own,pair||trio).replaceAll('?from=gedcom','?from=move'));
      el('plan').hidden=false;
      el('plan').onclick=()=>download('План поиска.md',md,'text/markdown;charset=utf-8');
    }catch{el('matches').hidden=true;el('lookup').replaceChildren();append('lookup','p','Подбор источников для этого файла недоступен. Проверьте кодировку и количество событий. Карточки можно перенести отдельно.')}
@@ -441,7 +473,14 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
      el('status').focus();
      if(reviews.length)el('status').scrollIntoView({block:'start'});
    }
- }catch(e){if(ticket===current)el('error').textContent=e.message}
+ }catch(e){
+   if(ticket!==current)return;
+   if(buffer&&(!repair||repair==='broken')){
+     const info=GedNotes.inspect(buffer,Transfer);
+     if(info){noteFix(info,repair==='broken');return}
+   }
+   el('error').textContent=e.message;
+ }
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);

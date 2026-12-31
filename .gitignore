@@ -24,6 +24,8 @@
 !/example.ged
 !/example.js
 !/transfer.js
+!/ged-notes.js
+!/test-ged-notes.cjs
 !/lineage.js
 !/sheet.js
 !/register.js

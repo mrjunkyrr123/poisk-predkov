@@ -5,6 +5,9 @@
 !/.claude-plugin/marketplace.json
 !/.gitattributes
 !/README.md
+!/studio.py
+!/studio.md
+!/test-studio.py
 !/ivan-ioann.md
 !/00-START.html
 !/Для ИИ.md

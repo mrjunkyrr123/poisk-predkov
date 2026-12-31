@@ -49,6 +49,7 @@ class Search(unittest.TestCase):
             call('sergi_baptisms', child='Николай', father='Пётр', mother='Мария', surname='Богаткин'),
             call('archive_sources', region='Тверская область'),
             call('archive_places', query='Дальняя Липовица', year=1760),
+            call('photo_marks', mark='Орлов', second='Боруцкий'),
         ]
         lines = [json.dumps(dict(jsonrpc='2.0', id=i, method=method, params=params))
                  for i, (method, params) in enumerate(requests)]
@@ -57,16 +58,85 @@ class Search(unittest.TestCase):
         replies = [json.loads(line) for line in out.splitlines()]
         self.assertEqual([r['id'] for r in replies], list(range(len(requests))))
         results = [r['result'] for r in replies]
-        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory', 'archive_books'})
+        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory', 'archive_books', 'photo_marks'})
         for result in results[2:]:
             self.assertEqual(json.loads(result['content'][0]['text']), result['structuredContent'])
-        both, one, surname, region, sources = [r['structuredContent']['items'] for r in results[2:]]
+        both, one, surname, region, sources, photos = [r['structuredContent']['items'] for r in results[2:]]
         self.assertEqual([row['number'] for row in both], ['М15', 'М16'])
         self.assertEqual(one, [both[1]])
         self.assertEqual([(r['number'], r['father_surname']) for r in surname], [('М160', 'Богаткин')])
+        self.assertEqual([x['id'] for x in photos], [21994])
         self.assertTrue(region)
         self.assertEqual([x['url'].split('/')[-1] for x in sources], ['419379599', '419381048'])
         self.assertTrue(all(x['guide'] == URL + 'tambov' for x in sources))
+
+    def test_photo_marks(self):
+        mod = runpy.run_path(str(SCRIPTS / 'photos.py'))
+        search = mod['search']
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+
+        def ids(expected, **query):
+            rows = search(**query)
+            self.assertEqual({r['id'] for r in rows}, set(expected))
+            self.assertEqual(len(expected), len(rows))
+            self.assertEqual(rows, lookup('photo_marks', query)['items'])
+            for row in rows:
+                self.assertEqual(row['url'], 'https://www.hisdoc.ru/photos/%s/' % row['id'])
+                self.assertEqual(sum(m['matched'] for m in row['marks']), int('mark' in query)+int('second' in query))
+            return rows
+
+        data = json.loads((REF / 'photos.json').read_text('utf8'))
+        self.assertEqual((len(data), len({r[1] for r in data})), (16,9))
+        # Reference numbers checked independently of the bundled rows.
+        for mark, expected in {
+            'Орловъ': [21994,23188], 'фотограф Д. І. Орловъ': [23188], 'от М. Орлова': [21994],
+            'Боруцкаго': [21994], 'С. Кринскаго': [24626], 'Тачалова': [21894],
+            'Фишер': [24769], 'Дьяговченко': [24769,22485], 'фотография И. Дьяговченко': [22485],
+            'Шерер, Набгольц и Ко': [20307], 'К.К.Булла': [24544], 'Левицкий': [23349],
+            'Вейденбаум': [21016], 'Г.Ф. Локке': [25110], 'Лазовскаго': [22389], 'Марковъ': [22352],
+            'М. Дмитриева': [24679], 'G. Mahn': [25170], 'М. Овчинников': [19043],
+            'Лит. И. Покорнаго': [23188,21994,22389], 'Скамони': [24544,23349],
+            'Литография Скамони': [], 'Боруц': [], 'от Д. И. Орлова': [], 'фотограф Покорный': []
+        }.items():
+            ids(expected, mark=mark)
+        for a,b,expected in [
+            ('И. Боруцкий','от М. Орлова',[21994]), ('Орлов','Литография И. Покорного',[21994,23188]),
+            ('быв. И. Дьяговченко','К. А. Фишер',[24769]), ('К. Эргот','Дьяговченко',[22485]),
+            ('Скамони','Левицкий',[23349]), ('Дьяговченко','фотограф Фишер',[24769]),
+            ('Д. И. Орлов', 'Боруцкий',[]), ('Шерер','Набгольц',[]), ('Дьяговченко','И. Дьяговченко',[]),
+            ('фотограф Дьяговченко','К. А. Фишер',[]), ('Тачалов','Кринский',[])]:
+            ids(expected,mark=a,second=b)
+            ids(expected,mark=b,second=a)
+        ids([23188],mark='Орлов',second='Покорного',street='дом Губченко')
+        ids([21994],mark='Орлов',second='Покорного',street='Миллионной')
+        ids([24626,21894,23188],street='Трехсвятская')
+        ids([22352],street='Крещатик, 6')
+        ids([],street='Крещатик, 2')
+        ids([],mark='Покорный',street='Москва')
+        ids([24544],street='Невскій, 48')
+        ids([],mark='Боруцкий', street='Невскій')
+        for q in ({}, {'second':'Орлов'}, {'mark':'М.'}, {'street':'ул. 48'}, {'street':'...'},
+                  {'mark':'Орлов','second':'Орловъ'}, {'mark':'x'*101}, {'mark':'Орлов','file':'W'},
+                  {'mark':True}, {'street':'Губченко','offset':True}):
+            with self.assertRaises(ValueError):
+                lookup('photo_marks', q)
+        args = ['--mark','от М. Орлова','--second','Боруцкий']
+        result = execute('photos.py', *args)
+        self.assertIn('Дарственная надпись',result)
+        self.assertIn('Шуя · И. Боруцкий',result)
+        self.assertIn('21994/',result)
+        self.assertIn('?from=ghstudio&via=imprint#sverka',result)
+        self.assertNotIn('23188',result)
+        self.assertEqual(lookup('photo_marks', {'mark':'Секретное'}), {'total':0,'items':[]})
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/'пример.md'
+            self.assertEqual(execute('photos.py','--mark','Секретное','--save',str(target)), '')
+            self.assertFalse(target.exists())
+            self.assertEqual(execute('photos.py', *args, '--save',str(target)), '')
+            self.assertEqual(target.read_text('utf8'), result)
+            with self.assertRaises(subprocess.CalledProcessError):
+                execute('photos.py', '--mark','Орлов','--save',str(target))
+            self.assertEqual(target.read_text('utf8'), result)
 
     def test_books(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']

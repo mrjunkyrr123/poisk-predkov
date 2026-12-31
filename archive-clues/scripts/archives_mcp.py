@@ -6,6 +6,7 @@ import re
 import runpy
 import sys
 
+photos = runpy.run_path(str(Path(__file__).with_name("photos.py")))
 books = runpy.run_path(str(Path(__file__).with_name("books.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
 find = runpy.run_path(str(Path(__file__).with_name("find.py")))
@@ -16,7 +17,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.5.2"}
+info = {"name": "archive-clues", "version": "1.6.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -38,6 +39,11 @@ def tool(name, description, fields, required=()):
 
 
 tools = [
+    tool("photo_marks", "Проверить фамилию на паспарту. Локально по 16 описаниям снимков. "
+         "Нужна фамилия или часть адреса. Две надписи ищи на одном бланке. Не устанавливай личность по подписи.",
+         {"mark": text("Одна фамилия с возможными инициалами или ролью, например от М. Орлова."),
+          "second": text("Другая фамилия на том же снимке, например Боруцкого. Нужен также mark."),
+          "street": text("Улица или фрагмент адреса ателье, например Миллионная.")}),
     tool("cheboksary_memory", "Книга Памяти Чебоксарского района, 1995. "
          "Локальный неполный указатель. Нужен хотя бы один именной или географический признак. "
          "В ZIP с сайта данные уже есть, для версии из GitHub добавьте указатель по MCP.md.",
@@ -124,7 +130,11 @@ def lookup(name, args):
         raise ValueError("Инструмент не найден.")
     data = unpack(schema, args)
     start = data.pop("offset", 0)
-    if name == "cheboksary_memory":
+    if name == "photo_marks":
+        hits = photos["search"](**data)
+        note = photos["SCOPE"]
+        page = hits[start:start+size]
+    elif name == "cheboksary_memory":
         hits = memory["search"](**data)
         note = memory["SCOPE"]
         page = hits[start:start+size]

@@ -76,6 +76,8 @@
 !/sergi-list.md
 !/archive-clues/SKILL.md
 !/archive-clues/agents/openai.yaml
+!/archive-clues/scripts/photos.py
+!/archive-clues/references/photos.json
 !/archive-clues/scripts/books.py
 !/archive-clues/references/books.json
 !/archive-clues/scripts/find.py

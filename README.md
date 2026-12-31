@@ -106,13 +106,30 @@ node test-branch-impact.cjs
 
 P-06 остаётся доступен при исключении каждой отдельной пары. Если одновременно опровергнуть строки 4 и 7, результат будет другим. Каждый раз остальные версии считаются возможными, поэтому числа нельзя складывать или принимать за оценку доказательств.
 
-Для своего исследования замените путь и идентификатор. В `parent-of` родитель записан в `person_a_id`, ребёнок в `person_b_id`. Программа рассматривает все такие связи, включая юридические. Строки `contradicted` пропускаются. В списке по умолчанию только `hypothesis` и `unresolved`. С флагом `--single` добавляются `single-source`. Повтор одной пары с тем же статусом проверяется как одна связь. Разные действующие статусы одной пары требуют уточнения. При цикле в выбранной ветке расчёт остановится.
+Для своего исследования замените путь и идентификатор. В `parent-of` родитель записан в `person_a_id`, ребёнок в `person_b_id`. Программа рассматривает все такие связи, включая юридические. Строки `contradicted` пропускаются. В списке по умолчанию только `hypothesis` и `unresolved`. С флагом `--single` добавляются `single-source`. Каждую строку с отдельным номером связи проверяем самостоятельно. В предыдущей версии строки одной пары с одинаковым статусом считались вместе. Для проверки пары целиком теперь есть режим «все строки одной пары» и флаг `--pairs`. Он убирает из расчёта все строки пары, включая подтверждённые, если хотя бы одна попала в отбор. При цикле в выбранной ветке расчёт остановится.
 
 Отчёт Markdown по умолчанию содержит номера строк, статусы, количество людей и задание для проверки документа. Заголовок — первая строка, переносы внутри полей учитываются. Только при явном выборе `--line=N` программа печатает локально JSON с идентификаторами затронутых людей. Сохраняйте личные таблицы и вывод с идентификаторами вне репозитория.
 
+### Две записи об одном родителе
+
+В [примере с повтором](branch-parallel.csv) строка 4 содержит предположение о биологическом родстве, а строка 10 — открытую версию юридического родства той же пары. Это разные вопросы к документам. Номера людей и записи вымышлены.
+
+| Что исключаем для проверки | К кому исчезнет последний путь от P-01 |
+|---|---|
+| Только строку 4 | Ни к кому. Остаётся строка 10 |
+| Только строку 10 | Ни к кому. Остаётся строка 4 |
+| Обе строки | К P-04, P-07 и P-08. К P-06 остаётся путь через P-05 |
+
+```sh
+node branch-impact.js branch-parallel.csv P-01 --line=4
+node branch-impact.js branch-parallel.csv P-01 --line=4 --pairs
+```
+
+В JSON поле `count` соответствует выбранному режиму. В поле `pairCount` всегда показан результат проверки всей пары. Идентификаторы в `people` относятся к выбранному режиму. Без реестра людей опечатка в идентификаторе может выглядеть как ещё один предок. Проверьте карточки до выводов о родстве.
+
 ### Parent link impact for ex-USSR Kinship Research
 
-The read-only checker follows parent links from a subject towards ancestors. With pedigree collapse, the same person can be reached through several branches. A parent link can cut off anyone only if that parent has one reachable child in this graph. For such a link, the affected people are precisely the parent's subtree in the dominator tree. The program builds that tree in topological order, using lowest common ancestors of the already processed children. Each affected set is a slice of a single traversal. A 15,000-row register fits the input limit if it is UTF-8, at most 6 MiB and within the CSV field limit. The tests compare the counts and actual IDs against repeated removal and traversal.
+The read-only checker follows parent links from a subject towards ancestors. Parallel relationships remain distinct. Removing a single row preserves reachability if any other active row connects the same parent and child. Use `--pairs` to remove the entire pair for comparison. With pedigree collapse, the same person can be reached through several branches. Removing a whole pair can cut off anyone only if that parent has one reachable child in this graph. For such a link, the affected people are precisely the parent's subtree in the dominator tree. The program builds that tree in topological order, using lowest common ancestors of the already processed children. Each affected set is a slice of a single traversal. A 15,000-row register fits the input limit if it is UTF-8, at most 6 MiB and within the CSV field limit. The tests compare the counts and actual IDs against repeated removal and traversal.
 
 ## Проверка родства после поиска в Claude Code или Codex
 

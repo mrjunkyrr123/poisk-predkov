@@ -34,6 +34,7 @@
 !/kin-check.js
 !/branch-impact.js
 !/branch-example.csv
+!/branch-parallel.csv
 !/test-branch-impact.cjs
 !/test-kin-check.cjs
 !/test-front1914.cjs

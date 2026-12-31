@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const k=require('./branch-impact.js');
-const demo=fs.readFileSync(path.join(__dirname,'branch-example.csv'),'utf8');
+const demo=fs.readFileSync(path.join(__dirname,'branch-example.csv'),'utf8').replace(/\r\n/g,'\n');
 const run=(s=demo,p='P-01',single=false)=>k.run(k.read(s),p,single);
 const x=run();
 assert.equal(x.ancestors,7);
@@ -12,8 +12,31 @@ assert.deepEqual(run(demo,'P-01',true).links.map(e=>e.count),[3,2,1,0]);
 assert.deepEqual(run(demo,'P-02').links.map(e=>e.count),[4]);
 assert.equal(run(demo.replace('P-05,biological,hypothesis','P-05,biological,contradicted')).links[0].count,4);
 assert(!/P-0|R-0/.test(k.markdown(x)));
-assert.deepEqual(run(demo+'R-09,P-04,parent-of,P-02,biological,hypothesis\n').links[0].lines,[4,10]);
-assert.throws(()=>run(demo+'R-09,P-04,parent-of,P-02,biological,unresolved\n'),/разными/);
+const twice=demo.trimEnd()+'\nR-09,P-04,parent-of,P-02,legal,unresolved\n';
+assert.equal(twice,fs.readFileSync(path.join(__dirname,'branch-parallel.csv'),'utf8').replace(/\r\n/g,'\n'));
+for(const status of ['hypothesis','unresolved','corroborated','single-source','strongly-corroborated']){
+ const g=k.read(twice.replace('legal,unresolved','legal,'+status));
+ const byRow=k.run(g,'P-01');
+ const edges=byRow.links.filter(e=>e.parent==='P-04');
+ assert.deepEqual(edges.map(e=>e.lines),['hypothesis','unresolved'].includes(status)?[[4],[10]]:[[4]]);
+ assert(edges.every(e=>!e.count&&e.people().length===0&&e.pairCount===3&&e.parallel===1));
+ assert.equal(edges[0].supportedAlternative,status.endsWith('corroborated'));
+ const byPair=k.run(g,'P-01',false,true);
+ assert.deepEqual(byPair.links[0].lines,[4,10]);
+ assert.deepEqual(byPair.links[0].people().sort(),['P-04','P-07','P-08']);
+ assert(!/P-0|R-0/.test(k.markdown(byPair)+k.markdown(byRow)));
+}
+assert.equal(run(twice.replace('legal,unresolved','legal,contradicted')).links[0].count,3);
+assert.throws(()=>run(demo.replace('P-04,parent-of',',parent-of')),/идентификаторы/);
+const fsTmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'branch-read-'));
+try{
+ const file=path.join(fsTmp,'branches.csv');fs.writeFileSync(file,twice);
+ const cli=(...opts)=>JSON.parse(require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'branch-impact.js'),file,'P-01',...opts],{encoding:'utf8'}));
+ assert.deepEqual(cli('--line=4').people,[]);
+ assert.equal(cli('--line=10').pairCount,3);
+ assert.deepEqual(cli('--line=10','--pairs').people.sort(),['P-04','P-07','P-08']);
+ assert.equal(fs.readFileSync(file,'utf8'),twice);
+}finally{fs.unlinkSync(path.join(fsTmp,'branches.csv'));fs.rmdirSync(fsTmp)}
 assert.throws(()=>run(demo+'R-09,P-01,parent-of,P-04,,hypothesis\n'),/цикл/);
 assert.throws(()=>run(demo+'R-09,P-05,parent-of,P-05,,hypothesis\n'),/собственным/);
 assert.throws(()=>run(demo,'P-09'),/точный/);
@@ -48,6 +71,37 @@ for(let mask=1;mask<1024;mask++){
  for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)if(mask&(1<<k++))edges.push(['p'+a,'p'+b]);
  for(let a=0;a<4;a++)compare(edges,'p'+a);
 }
+// Two distinct rows may lead from the same child to the same parent.
+// Compare exact reachable ID sets for both units of removal.
+let multigraphs=0,removals=0;
+for(let mask=1;mask<729;mask++){
+ const edges=[];let code=mask;
+ for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
+  for(let n=code%3;n>0;n--)edges.push(['p'+a,'p'+b]);
+  code=Math.floor(code/3);
+ }
+ const g=k.read(format(edges));
+ for(const start of ['p0','p1','p2']){
+  const all=slow(edges,start);
+  if(all.size===1)continue;
+  for(const grouped of [false,true]){
+   const check=k.run(g,start,false,grouped);
+   const reachable=edges.filter(([c])=>all.has(c));
+   assert.equal(check.links.length,grouped?new Set(reachable.map(e=>e.join('/'))).size:reachable.length);
+   for(const link of check.links){
+    const cuts=new Set(link.lines.map(i=>edges[i-2]));
+    const hits=edges.filter(([c,p])=>c===link.child&&p===link.parent);
+    assert.equal(cuts.size,grouped?hits.length:1);
+    const lost=set=>{const left=slow(edges.filter(e=>!set.has(e)),start);return [...all].filter(n=>!left.has(n)).sort()};
+    assert.deepEqual(link.people().sort(),lost(cuts));
+    assert.equal(link.pairCount,lost(new Set(hits)).length);
+    removals++;
+   }
+   multigraphs++;
+  }
+ }
+}
+console.log('PASS',multigraphs,'multigraph cases and',removals,'row or pair removals');
 let state=90210;
 function random(n){state=(Math.imul(1664525,state)+1013904223)>>>0;return state%n}
 for(const n of [51,72,230]){

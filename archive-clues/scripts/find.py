@@ -217,6 +217,31 @@ def surname_key(s):
     return re.sub(r"(ов|ев|ин)(?:а|ы|ых)$", r"\1", key(s.strip()))
 
 
+# Additional readings are tied to the scan and transcription. Re-review if either date changes.
+# ГАСО, ф. 6, оп. 11, д. 403, л. 4 об. — 5. Two readings give 14, the index gives 16.
+OTHER_BIRTHS = {
+    ("https://metriki.gaso-ural.ru/show/images/1344066/", "Ж13", "1916-01-16", "1916-01-17"): (date(1916, 1, 14),),
+}
+DATE_NOTE = "Дата рождения спорная. Сохраните оба чтения до сверки с независимым источником."
+
+
+def readings(row, field):
+    primary = date.fromisoformat(row[field])
+    if field != "birth":
+        return (primary,)
+    key = (row["url"], row["number"], row["birth"], row["baptism"])
+    return (primary,) + OTHER_BIRTHS.get(key, ())
+
+
+def date_lines(row):
+    for field, label in (("birth", "Рождение"), ("baptism", "Крещение")):
+        dates = readings(row, field)
+        if len(dates) > 1:
+            yield "- " + DATE_NOTE
+        values = (f"{day:%d.%m.%Y} ст. ст. / {day+SHIFT:%d.%m.%Y} н. ст." for day in sorted(dates))
+        yield f"- {label} — " + " или ".join(values)
+
+
 def find_records(book, *, number="", child="", father="", mother="", surname="", day=None,
                  event="either", style="either"):
     number = number.strip().upper()
@@ -240,11 +265,12 @@ def find_records(book, *, number="", child="", father="", mother="", surname="",
             for field, label in (("birth", "рождение"), ("baptism", "крещение")):
                 if event not in ("either", field):
                     continue
-                old = date.fromisoformat(row[field])
-                if style in ("either", "old") and old == day:
-                    reasons.append(label + " по старому стилю")
-                if style in ("either", "new") and old + SHIFT == day:
-                    reasons.append(label + " по новому стилю")
+                dates = readings(row, field)
+                caveat = " (одно из чтений)" if len(dates) > 1 else ""
+                if style in ("either", "old") and day in dates:
+                    reasons.append(label + " по старому стилю" + caveat)
+                if style in ("either", "new") and any(old + SHIFT == day for old in dates):
+                    reasons.append(label + " по новому стилю" + caveat)
             if not reasons:
                 continue
         hits.append((row, reasons))
@@ -296,9 +322,7 @@ def render(hits, gaps=()):
         yield f"## {row['number']} · {row['child']}"
         if reasons:
             yield "Совпадение по дате — " + " или ".join(reasons) + "."
-        for col, label in (("birth", "Рождение"), ("baptism", "Крещение")):
-            old = date.fromisoformat(row[col])
-            yield f"- {label} — {old:%d.%m.%Y} ст. ст. / {old+SHIFT:%d.%m.%Y} н. ст."
+        yield from date_lines(row)
         for col, label in (("father", "Имя отца"), ("mother", "Имя матери")):
             yield f"- {label} — " + (row[col] or "нет в указателе") + "."
         yield f"- [Карточка и сверка записи]({card_url(row['number'])})"
@@ -407,9 +431,7 @@ def batch(path, *, include_unread=False):
                 for n, reasons in matches:
                     why = " — " + " или ".join(reasons) if reasons else ""
                     out.append(f"- Запрос {n}{why}.")
-                for col, label in (("birth", "Рождение"), ("baptism", "Крещение")):
-                    old = date.fromisoformat(row[col])
-                    out.append(f"- {label} — {old:%d.%m.%Y} ст. ст. / {old+SHIFT:%d.%m.%Y} н. ст.")
+                out.extend(date_lines(row))
                 for col, role in (("father", "Отец"), ("mother", "Мать")):
                     if row[col]:
                         out.append(f"- {role} — {row[col]}.")

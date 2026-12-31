@@ -16,7 +16,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.5.0"}
+info = {"name": "archive-clues", "version": "1.5.1"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -59,7 +59,8 @@ tools = [
     tool("archive_sources", "Найти ресурсы по названию или региону в локальном каталоге. Без сетевых запросов.",
          {"region": text("Регион или название учреждения, например Тверская область.")}, ("region",)),
     tool("sergi_baptisms", "Только Верхние Серги, Введенская церковь, книга 1916 года. "
-         "Нужно имя, фамилия отца, номер или дата. В 127 строках прочитаны 57 фамилий.",
+         "Нужно имя, фамилия отца, номер или дата. В 127 строках прочитаны 57 фамилий. "
+         "При birth.disputed покажите все birth.readings и предупреждение, без выбора одной даты.",
          {"number": text("Номер, например М27 или Ж48. Без буквы проверяются оба ряда."),
           "child": text("Личное имя ребёнка, именительный падеж."),
           "surname": text("Только фамилия отца, например Округин. Пустые фамилии не засчитываются."),
@@ -106,8 +107,11 @@ def record(row, reasons):
               "reference": f"ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}",
               "scan": row["url"], "card": find["card_url"](n)}
     for key in ("birth", "baptism"):
-        old = date.fromisoformat(row[key])
-        result[key] = {"old": old.isoformat(), "new": (old + find["SHIFT"]).isoformat()}
+        pairs = [{"old": old.isoformat(), "new": (old + find["SHIFT"]).isoformat()}
+                 for old in find["readings"](row, key)]
+        result[key] = pairs[0].copy()
+        if len(pairs) > 1:
+            result[key].update(disputed=True, readings=pairs, warning=find["DATE_NOTE"])
     return result
 
 

@@ -421,6 +421,46 @@ class Search(unittest.TestCase):
             self.assertEqual(execute('find.py', *args,'--number','Ж33','--include-unread','--save',str(empty)), '')
             self.assertFalse(empty.exists())
 
+    def test_disputed_birth(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        search = runpy.run_path(str(SCRIPTS / 'find.py'))
+        pairs = [{'old': '1916-01-16', 'new': '1916-01-29'}, {'old': '1916-01-14', 'new': '1916-01-27'}]
+        family = dict(child='Мария', father='Иоанн', mother='Анастасия', surname='Косолапов')
+        def hits(day, style, event):
+            return lookup('sergi_baptisms', dict(family, day='1916-01-' + day, style=style, event=event))['items']
+        def check_dates(text):
+            self.assertEqual(text.count('Дата рождения спорная'), 1)
+            for day in ('14', '16', '27', '29', '17', '30'):
+                self.assertIn(day + '.01.1916', text)
+        table = ['Ресурс;Ребёнок;Отец;Мать;Дата;Событие;Стиль;Номер']
+        for style, label, birth, baptism, miss in [('old', 'старый', ['14','16'], '17', '15'),
+                                                  ('new', 'новый', ['27','29'], '30', '28')]:
+            for day in birth:
+                row, = hits(day, style, 'birth')
+                self.assertEqual(row['number'], 'Ж13')
+                self.assertTrue(row['birth']['disputed'])
+                self.assertEqual(row['birth']['readings'], pairs)
+                self.assertIn('спорная', row['birth']['warning'])
+                self.assertIn('одно из чтений', row['date_matches'][0])
+                self.assertEqual(hits(day, 'either', 'either'), [row])
+                self.assertEqual(hits(day, 'new' if style == 'old' else 'old', 'birth'), [])
+                self.assertEqual(hits(day, style, 'baptism'), [])
+                check_dates(execute('find.py', 'sergi', '--child', 'Мария', '--date', '1916-01-' + day,
+                                    '--event', 'birth', '--style', style))
+                table.append(f';Мария;Иоанн;Анастасия;{day}.01.1916;рождение;{label};')
+            self.assertEqual(hits(miss, style, 'either'), [])
+            self.assertEqual(hits(baptism, style, 'birth'), [])
+            item, = hits(baptism, style, 'baptism')
+            self.assertEqual(item['baptism'], {'old':'1916-01-17', 'new':'1916-01-30'})
+            self.assertNotIn('чтений', item['date_matches'][0])
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'dates.csv'
+            src.write_text('\n'.join(table), encoding='utf8')
+            text = search['batch'](src)
+            self.assertEqual(text.count('#### [Ж13'), 1)
+            self.assertEqual(text.count('одно из чтений'), 4)
+            check_dates(text)
+
     def test_cards(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
         with (REF / 'sergi.tsv').open(encoding='utf-8-sig') as f:
@@ -437,6 +477,7 @@ class Search(unittest.TestCase):
             self.assertEqual(item['number'], number)
             for name in ('child', 'father', 'mother', 'father_surname'):
                 self.assertEqual(item[name], row[name] or None)
+            self.assertEqual(bool(item['birth'].get('disputed')), number == 'Ж13')
             for event in ('birth', 'baptism'):
                 self.assertEqual(item[event]['old'], row[event])
                 self.assertEqual(date.fromisoformat(item[event]['new']),
@@ -452,6 +493,11 @@ class Search(unittest.TestCase):
                 self.assertIn("error:", p.stderr)
             return p.stdout
 
+        maria = run('--child', 'Мария', '--father', 'Иоанн', '--mother', 'Анастасия', '--date', '1916-01-14')
+        self.assertIn('[Ж1](', maria)
+        self.assertIn('[Ж13](', maria)
+        self.assertEqual(maria.count('· имена совпали'), 1)
+        self.assertIn('Дата рождения спорная', maria)
         query = ('--child', 'Василий', '--date', '1916-04-14', '--father', 'Андрей', '--mother', 'Матрона')
         result = run(*query)
         self.assertIn('Рождение — 31.03.1916 ст. ст. / 13.04.1916 н. ст.', result)
@@ -475,6 +521,7 @@ class Search(unittest.TestCase):
         report = run('--audit')
         self.assertEqual(report, (ROOT / 'date-audit.md').read_text('utf-8'))
         self.assertIn('| 354 | 102 | 17 | 18 | 1 | 216 |', report)
+        self.assertIn('| 354 | 254 | 100 | 0 | 0 | 0 |', report)
         self.assertIn('| 348 | 117 | 1 | 4 | 0 | 226 |', report)
 
     def test_date_ambiguity_in_chat(self):

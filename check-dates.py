@@ -46,9 +46,7 @@ def compare(child, day, father="", mother=""):
         yield ""
         yield f"- {day:%d.%m.%Y} — " + " или ".join(reasons) + "."
         yield f"- Отец — {row['father'] or 'нет имени в указателе'}. Мать — {row['mother'] or 'нет имени в указателе'}."
-        for field, event in (("birth", "Рождение"), ("baptism", "Крещение")):
-            old = date.fromisoformat(row[field])
-            yield f"- {event} — {old:%d.%m.%Y} ст. ст. / {old + search['SHIFT']:%d.%m.%Y} н. ст."
+        yield from search["date_lines"](row)
         leaf = int(row["leaf"])
         yield f"- [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']})"
         yield ""
@@ -103,6 +101,8 @@ def summary():
         yield "| " + label + " | " + " | ".join(map(str, values)) + " |"
     yield ""
     yield "В строках с родителями учитываем только заполненные имена. Сравнение использует варианты написания из [поиска](archive-clues/scripts/find.py). Один запрос приходится на одну запись, даже если вопрос повторяется."
+    yield ""
+    yield "Почему у Марии два совпадения на 14 января? В [Ж1](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh1) это крещение по новому стилю. В [Ж13](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh13) это одно из чтений дня рождения по старому стилю. У первой Марии родители Василий и Таисия, у второй Иоанн и Анастасия."
     yield ""
     yield "## Где единственное совпадение ведёт к другой записи"
     yield ""

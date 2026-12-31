@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AitSGtzYI4LCThHLdbTwqQMH5W6EwvOFrPnJ44rXa5Y='; style-src 'sha256-joQ6mqKbKQSrrf5+jtwnj3c6slroAJ4ICyhABXutflQ='; base-uri 'none'; form-action 'none'">
+<title>Как узнать год рождения по возрасту в записи о смерти или рождении | Моя родословная</title>
+<style>
+:root{--ink:#123f35;--pine:#245343;--bronze:#805d32;--paper:#fbf8ef;--line:#d5cebb}
+*{box-sizing:border-box}
+body{margin:0;color:#293d35;background:var(--paper);font:17px/1.53 Arial,sans-serif}
+a{color:var(--pine);text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover{color:var(--bronze)}
+:focus-visible{outline:3px solid #b77c28;outline-offset:3px}
+header{background:var(--ink);color:var(--paper)}
+header div,main,footer{margin:auto;width:min(1040px,91%)}
+header div,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header div{min-height:72px}
+header a{color:inherit;font-size:15px}
+header a:hover{color:#f7d8a4}
+.brand{font:24px Archive,Georgia,serif;text-decoration:none}
+.crest{width:37px;height:40px;color:#dfbc7d}
+
+main,footer{max-width:980px}
+main{padding-top:clamp(24px,4vw,48px)}
+.meta{font-size:13px;font-weight:bold;letter-spacing:.1em;color:var(--bronze);text-transform:uppercase}
+h1,h2{font:normal clamp(38px,4.6vw,61px)/1.07 Archive,Georgia,serif;color:var(--ink);margin:14px 0}
+h1 span{color:var(--bronze)}
+h2{font-size:clamp(28px,3vw,37px)}
+p{margin:.65em 0;max-width:76ch}
+.box{margin:22px 0;padding:24px 28px;background:#e6ecdf;border-radius:12px}
+label{display:block;color:var(--ink);font-weight:bold;margin-bottom:8px}
+input,button,.price{font:inherit;border:1px solid var(--pine);border-radius:7px;min-height:48px}
+button,.price{cursor:pointer;background:var(--pine);color:white;padding:10px 18px;font-size:16px;text-decoration:none}
+button:hover,.price:hover{background:var(--ink);color:white}
+[hidden]{display:none!important}
+
+main,footer{max-width:880px}
+h1{text-wrap:balance;font-size:clamp(34px,4.35vw,55px)}h2{font-size:clamp(28px,3vw,36px)}
+.actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:14px 0}
+.grid,.pair{display:grid;grid-template-columns:1.15fr 1.1fr .8fr;gap:16px}
+.pair{grid-template-columns:.73fr 1.2fr;gap:10px}
+label{font-size:15px;min-width:0}
+input,select{margin-top:5px;width:100%;min-width:0;padding:9px 10px;background:#fffef9;color:var(--ink);font:16px Arial,sans-serif;border:1px solid #889e8d;border-radius:7px;min-height:48px}
+.ghost{color:var(--pine);background:transparent}
+.ghost:hover{color:white}
+#result{border-top:1px solid #b5c5b5;margin-top:16px;padding-top:20px;scroll-margin:12px}
+#result h2{margin:8px 0;font-variant-numeric:tabular-nums}
+#result .actions{margin-bottom:0}
+#error:not(:empty){color:#882c1b;margin-top:12px}
+small,.caption,footer{display:block;color:#546256;font-size:15px}
+footer{padding:22px 0}
+#book,#vera,#offer{margin:32px 0 22px}
+#vera,#offer,footer{border-top:1px solid var(--line);padding-top:16px}
+.span{display:flex;align-items:center;gap:14px;background:#f2ead8;padding:22px 24px;border-radius:10px;margin:18px 0}
+.span div:last-child{text-align:right}
+.span b{color:var(--ink);font:clamp(21px,3vw,32px) Archive,Georgia,serif}
+.span i{height:2px;flex:1;background:var(--bronze);position:relative}
+.span i:after,.span i:before{content:"";position:absolute;top:-4px;width:10px;height:10px;background:var(--bronze);border-radius:100%}
+.span i:after{right:0}
+.paper{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fffcf4;margin-top:18px}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:10px 12px}
+td,tbody th{border-top:1px solid var(--line)}
+thead th{font-weight:400;background:#efe8d8;color:#654826}
+summary{cursor:pointer;color:var(--pine);font-weight:bold;padding:12px 0}
+#reveal{background:#e6ecdf;padding:3px 16px;border-radius:8px}
+.price{display:inline-flex;align-items:center;margin:6px 0}
+@media(max-width:720px){
+header div{min-height:56px}.brand{font-size:18px;gap:5px}.crest{height:28px;width:26px}header a{font-size:13px}
+h1{font-size:clamp(31px,7vw,41px);margin:10px 0}body{font-size:16px}.meta{font-size:11px}
+.grid{grid-template-columns:1fr 1fr;gap:7px 14px}.pair{grid-row:2;grid-column:1/-1}
+.box{padding:16px}.span{padding:14px 10px;gap:8px}.span small{font-size:12px}
+th,td{padding:10px 5px}table{font-size:14px}
+}
+@media(max-width:500px){
+.grid{display:flex;flex-direction:column;gap:2px}
+.actions>*{width:100%}.actions{gap:9px;text-align:center;margin-top:9px}
+.span b{font-size:17px}small,.caption{font-size:14px}footer{display:block}footer a{display:block;margin-top:6px}
+}
+@media(max-width:375px){.crest{display:none}table{font-size:12px}.span b{font-size:16px}.span small{font-size:11px}.span{gap:6px}.box{padding:13px}#result h2{font-size:24px}}
+#forward{margin-top:-7px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:8px}
+.tools a{font-weight:bold;font-size:16px;margin-right:auto;padding:10px 0}
+.tools button{min-height:44px;padding:8px 14px}
+#share-status:not(:empty){font-weight:bold;color:var(--pine);margin-top:8px}
+#manual{font-size:16px}
+@media(max-width:545px){.tools a{width:100%}.tools button{flex:auto;font-size:15px;padding:8px 9px}}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+.modes a{padding:10px 15px;border-radius:8px;text-decoration:none;border:1px solid var(--pine);display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
+.modes [aria-current]{background:var(--ink);color:var(--paper)}
+#roditeli{scroll-margin:12px}
+#parents h2{margin-top:0}#parents p{max-width:71ch}
+.dates,.years,#ranges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.years,#ranges{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ranges:has(>article:only-child){grid-template-columns:1fr}
+#parents-error:not(:empty){margin-top:10px;color:#882c1b}
+#parent-answer{margin-top:18px;border-top:1px solid #aec1ad;scroll-margin:14px}
+#parent-answer .meta{margin:18px 0 12px}
+#ranges article{padding:16px;background:#fffdf6;border-radius:10px;border:1px solid #c5ccb6}
+#ranges .books{display:block;color:var(--pine);font-weight:bold;font-size:16px;margin-top:8px}
+#ranges h3{margin:0;color:var(--ink);font:normal 28px Archive,Georgia,serif}
+#ranges section{padding-top:10px;margin-top:10px;border-top:1px solid var(--line);font-size:15px}
+#ranges b,#ranges span{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+#ranges b{font-size:17px;margin:6px 0 3px}
+#ranges span{font-size:15px;margin-top:4px}#ranges small{font-size:14px}
+@media(max-width:770px){.dates{grid-template-columns:1fr 1fr}.dates label:last-child{grid-column:1/-1}#ranges{grid-template-columns:1fr}}
+@media(max-width:530px){.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.modes a{font-size:15px;padding:8px 6px}.dates{display:block}.years{gap:9px}.years label{font-size:14px}#ranges article{padding:12px}#ranges b{font-size:16px}}
+@media(max-width:355px){.years{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<header><div><a class="brand" href="https://moya-rodoslovnaya.ru/?from=github" target="_blank" rel="noopener noreferrer"><svg class="crest" viewBox="0 0 54 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 11Q18 14 27 8Q36 14 44 11V28Q44 43 27 50Q10 43 10 28ZM27 41V19m0 14L17 23m10 6 9-9m-9 16 10-9M22 40l5-4 5 4"/>
+        <path fill="currentColor" d="M27 21q-5-4 0-7 5 3 0 7Zm-5 7q-8 0-6-7 5 0 6 7Zm10-4q0-6 6-6 0 6-6 6Zm1 7q1-6 6-6 0 6-6 6ZM17 30q5 0 6 5-6 0-6-5Z"/>
+        <path d="M19 7l-2-5 6 3 4-4 4 4 6-3-2 5M6 17Q0 41 21 49M6 30l-4-6m6 13-6-4m10 10-7-2m43-24q6 24-15 32m15-19 4-6m-6 13 6-4m-10 10 7-2"/>
+      </svg>Моя родословная</a><a href="#vera">Две Веры ↓</a></div></header>
+<main>
+<div class="meta">Без интернета · Метрические книги и ЗАГС</div>
+<h1>Как узнать <span>год рождения</span><br>по возрасту в документе</h1>
+<p>Расчёт и выгрузка работают без сети. Ссылки на сканы, памятку и услуги открываются в интернете. Даты останутся в вашем файле Markdown.</p>
+<div id="smert"></div><nav id="roditeli" class="modes" aria-label="Вид записи"><a id="death-mode" href="#smert" aria-current="true">Запись о смерти</a><a id="parents-mode" href="#roditeli">Возраст родителей</a></nav>
+<p id="death-note">Если в январе 1917 года человеку было 55 лет, он мог родиться и в 1861-м, и в 1862-м. Укажите дату из книги, чтобы сузить поиск до нужных месяцев.</p>
+<form id="calc" class="box" hidden novalidate autocomplete="off">
+<div class="grid">
+<label>Дата смерти или год<input id="date" type="text" maxlength="10" inputmode="text" placeholder="03.01.1917 или 1917" required></label>
+<div class="pair"><label>Возраст<input id="age" type="text" inputmode="numeric" maxlength="5" placeholder="55" required></label>
+<label>Полных<select id="unit"><option value="years">лет</option><option value="months">месяцев</option><option value="days">дней</option></select></label></div>
+<label>Стиль даты<select id="style"><option value="old">Старый</option><option value="new">Новый</option></select></label>
+</div>
+<div class="actions"><button type="submit">Рассчитать период</button><button type="button" class="ghost" id="sample">Пример из книги 1917 года</button></div>
+<small>Берите дату смерти, а не погребения. Расчёт выполняется на вашем устройстве. Стиль даты сохраняется.</small>
+<div id="error" role="alert"></div>
+<div id="result" hidden><div aria-live="polite" aria-atomic="true"><div class="meta" id="basis"></div>
+<h2 id="interval"></h2><p id="guide"></p></div>
+<p>Это ориентир при точном возрасте. Если в книге возраст округлили или записали со слов близких, проверьте также соседние годы.</p>
+<div class="actions"><button id="save" type="button">Скачать расчёт для ИИ · MD</button><a id="price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile&amp;via=years#sverka">Узнать цену сверки фото →</a></div>
+</div></form>
+<form id="parents" class="box" hidden novalidate autocomplete="off">
+<h2>Когда родились отец и мать?</h2>
+<p>Перепишите возраст из акта о рождении ребёнка. Если непонятно, на какой день его указали, введите обе даты. Достаточно одного родителя и одной даты или года.</p>
+<div class="dates">
+<label>Рождение ребёнка<input id="child-born" placeholder="28.12.1919 или 1919" maxlength="10"></label>
+<label>Запись в ЗАГСе<input id="registered" placeholder="02.01.1920 или 1920" maxlength="10"></label>
+<label>Стиль дат<select id="calendar"><option value="new">Новый стиль</option><option value="old">Старый стиль</option></select></label>
+</div>
+<div class="years">
+<label>Отцу полных лет<input id="dad-age" placeholder="25" inputmode="numeric" maxlength="3"></label>
+<label>Матери полных лет<input id="mom-age" placeholder="30" inputmode="numeric" maxlength="3"></label>
+</div>
+<div class="actions"><button id="find-parents">Рассчитать годы</button><button type="button" class="ghost" id="family-example">Пример на стыке двух лет</button><button type="reset" class="ghost" id="parents-clear">Очистить</button></div>
+<small>Оставьте неразборчивую графу пустой. Вводите даты в одном стиле. Поля остаются на вашем устройстве.</small>
+<div id="parents-error" role="alert"></div>
+<div id="parent-answer" hidden>
+<div aria-live="polite" aria-atomic="true"><p class="meta" id="variants"></p><div id="ranges"></div></div>
+<p id="interpretation"></p>
+<p><a id="parents-lookup" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile#route">Подобрать архив по месту и годам →</a></p>
+<small>Откройте раздел о родившихся. Сверьте имена, место и родителей в каждой записи. В конце декабря проверьте и январские крещения. Если возраст округлили, посмотрите соседние годы.</small>
+<div class="actions"><button type="button" id="parents-save">Скачать расчёт для ИИ · MD</button><a id="parents-price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile&amp;via=years#sverka">Узнать цену сверки записи →</a></div>
+</div>
+</form>
+<noscript><p>Для интерактивного расчёта включите JavaScript. Пример и ссылки на сканы доступны ниже.</p></noscript>
+<aside id="forward" aria-label="Передать родственникам">
+<div class="tools">
+<a id="pdf" href="https://moya-rodoslovnaya.ru/assets/god-rozhdeniya.pdf" target="_blank" rel="noopener noreferrer">Памятка для печати · PDF</a>
+<button id="copy" type="button" class="ghost" hidden>Скопировать ссылку</button>
+<button id="share" type="button" class="ghost" hidden>Поделиться</button>
+</div>
+<small>Ссылка ведёт на пустой калькулятор. В скачанном файле MD даты видны.</small>
+<input id="manual" type="text" aria-label="Ссылка на пустой калькулятор" readonly hidden>
+<small id="share-status" role="status"></small>
+</aside>
+<section id="book">
+<div class="meta">Верхние Серги · Введенская церковь</div>
+<h2>Почему вычитание даёт только один из двух годов?</h2>
+<p>На <a id="death" target="_blank" rel="noopener noreferrer" href="https://metriki.gaso-ural.ru/show/images/2745433/">листе об умерших за январь 1917 года ↗</a> найдите № 3 в женской графе. Дата смерти — 3 января, погребения — 5 января. Возраст читается как 55 лет.</p>
+<div class="span"><div><b>4 января 1861</b><small>Первый день поиска</small></div><i aria-hidden="true"></i><div><b>3 января 1862</b><small>Последний день</small></div></div>
+<p>Родившейся 3 января 1861 года уже исполнилось бы 56 лет. Родившейся 4 января 1862 года было бы ещё 54. Поэтому берём обе границы на схеме включительно. Все даты здесь по старому стилю.</p>
+<small>ГАСО, ф. 6, оп. 17, д. 207, л. 111 об. — 112, часть III.</small>
+</section>
+<section id="vera">
+<h2>Две Веры с разницей в день</h2>
+<p>Строкой ниже, под № 4, записана Вера, дочь Василия. Цифра возраста неясна. Вместо того чтобы угадывать её, найдите двух Вер в <a id="baptism" target="_blank" rel="noopener noreferrer" href="https://metriki.gaso-ural.ru/show/images/1344001/">книге о родившихся за 1916 год ↗</a>. Какая деталь поможет их различить?</p>
+<div class="paper"><table aria-label="Две Веры в книге за сентябрь 1916 года">
+<thead><tr><th>Запись</th><th>Родилась</th><th>Отец</th><th>Мать</th></tr></thead>
+<tbody><tr><th scope="row">Ж138</th><td>12 сентября</td><td>Василий</td><td>Феодосия</td></tr>
+<tr><th scope="row">Ж139</th><td>13 сентября</td><td>Василий</td><td>Клавдия</td></tr></tbody></table></div>
+<p class="caption">ГАСО, ф. 6, оп. 11, д. 403, л. 54 об. — 55, часть I. Между девочками записан мальчик.</p>
+<details id="reveal"><summary>Сверить отцов по двум сканам</summary>
+<p>В записи о смерти читается «Василия Николаева». В Ж138 отец записан как «Василий Николаев», а в Ж139 — «Василий Сергиев». Это старые формы отчеств. Сравните также следующую за отчеством фамилию.</p>
+<p>Из этой пары лучше подходит <b>Ж138</b>. Это рабочая версия. По двум записям нельзя исключить другую семью или подтвердить родство с вашей.</p></details>
+</section>
+<details id="method"><summary>Как учитывать неполные даты и возраст</summary>
+<p>При известном годе расчёт охватывает все возможные дни смерти в этом году. При известной дате программа ищет дни рождения, для которых указанное число полных лет или месяцев уже исполнилось, а следующее ещё нет. Для конца месяца годовщина приходится на последний день, если такого числа нет. В днях считаются прошедшие календарные сутки без учёта времени.</p>
+<p>Возраст рассчитываем в календаре исходного документа. Для старого стиля используется юлианский календарь, для нового — григорианский. В расчёте для родителей границы переводятся и во второй календарь. Для дат конца XIX века и начала XX века разница может быть разной. <a href="https://www.prlib.ru/node/619010" rel="noopener noreferrer" target="_blank">О смене календаря в 1918 году ↗</a>. Если дата известна только до года, рождение ребёнка не может оказаться позже регистрации. Если возраст записан как «на 56-м году», для первого поиска возьмите 55 полных лет.</p>
+</details>
+<section id="offer"><h2>В вашей записи не разобрать возраст?</h2>
+<p>По фотографии одной записи сверим цифры и подскажем, за какие годы искать рождение. В акте о ребёнке проверим возраст каждого родителя. В метрической книге разделим даты смерти и погребения. Спорные места отметим в отчёте.</p>
+<a class="price" id="offer-link" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile&amp;via=years#sverka">Узнать цену сверки по фото →</a>
+<p class="caption">Цена и срок согласуются до работы. Отправка письма вручную. Сведения о живых людях закройте.</p></section>
+</main><footer><span>Моя родословная</span><a target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile#skan-smert">Как прочитать запись с ИИ →</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const publicPage='https://moya-rodoslovnaya.ru/god-rozhdeniya-po-vozrastu.html';
+let shareURL=publicPage+'?from=ageshare';
+const shareStatus=el('share-status'),manual=el('manual');
+const safePayload={title:'Как узнать год рождения по возрасту на день смерти',url:shareURL};
+function manualCopy(){
+ manual.value=shareURL;manual.hidden=false;manual.focus();manual.select();
+ shareStatus.textContent='Выделенная ссылка ведёт на пустой калькулятор. Скопируйте её вручную.';
+}
+el('copy').hidden=false;
+el('copy').onclick=async()=>{
+ manual.hidden=true;
+ try{
+  await navigator.clipboard.writeText(shareURL);
+  shareStatus.textContent='Ссылка скопирована. В ней нет ваших данных.';
+
+ }catch{manualCopy()}
+};
+try{
+ if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(safePayload))){
+  el('share').hidden=false;
+  el('share').onclick=async()=>{
+   manual.hidden=true;
+   shareStatus.textContent='';
+   try{
+    await navigator.share(safePayload);
+
+   }catch(error){
+    if(error.name!=='AbortError')manualCopy();
+   }
+  };
+ }
+}catch{}
+function lengthOf(y,m,old){
+ if(m===2)return (y%4===0&&(old||y%100!==0||y%400===0))?29:28;
+ return [4,6,9,11].includes(m)?30:31;
+}
+function shiftDays(date,n,old){
+ let [y,m,d]=date;
+ d+=n;
+ while(d<1){if(--m<1){y--;m=12}d+=lengthOf(y,m,old)}
+ while(d>lengthOf(y,m,old)){d-=lengthOf(y,m,old);if(++m>12){m=1;y++}}
+ return [y,m,d];
+}
+// Latest birth for which the nth anniversary has already occurred.
+// Missing anniversaries (e.g. 29 February) fall on the last day of the month.
+function latest(date,n,unit,old){
+ if(unit==='days')return shiftDays(date,-n,old);
+ const [y,m,d]=date,idx=y*12+m-1-n*(unit==='years'?12:1);
+ const by=Math.floor(idx/12),bm=idx%12+1,last=lengthOf(by,bm,old);
+ return [by,bm,d===lengthOf(y,m,old)?last:Math.min(d,last)];
+}
+function solve(value,age,unit,old){
+ const parts=/^(?:(\d{1,2})\.(\d{1,2})\.)?(\d{4})$/.exec(value);
+ if(!parts)throw Error('Введите дату в формате ДД.ММ.ГГГГ или только год.');
+ const [d,m,y]=[+(parts[1]??1),+(parts[2]??1),+parts[3]];
+ if(y<1000||y>new Date().getFullYear())throw Error('Укажите год от 1000 до текущего.');
+ if(m<1||m>12||d<1||d>lengthOf(y,m,old))throw Error('Такой даты в выбранном календаре нет. Проверьте день, месяц и стиль.');
+ const n=Number(age);
+ if(!/^\d+$/.test(age)||n>{years:130,months:1571,days:47848}[unit])throw Error('Укажите целое число полных лет, месяцев или дней до 130 лет включительно.');
+ const start=[y,m,d],end=parts[1]?start:[y,12,31];
+ const lo=shiftDays(latest(start,n+1,unit,old),1,old),hi=latest(end,n,unit,old);
+ const style=old?'старый стиль':'новый стиль',units={years:'лет',months:'мес.',days:'дн.'};
+ const basis=value+' · '+n+' '+units[unit]+' · '+style;
+ const fmt=([y,m,d])=>[d,m,y].map((x,i)=>String(x).padStart(i===2?4:2,'0')).join('.');
+ const interval=fmt(lo)===fmt(hi)?fmt(lo):fmt(lo)+' — '+fmt(hi);
+ const guide=(parts[1]?'':'День смерти неизвестен, поэтому учитываем весь год. ')+(lo[0]===hi[0]?'Проверьте книгу за '+lo[0]+' год.':'Проверьте книги за '+lo[0]+' и '+hi[0]+' годы.')+' Учитывайте, что крещение могло попасть в следующую книгу.';
+ return {lo,hi,basis,interval,guide};
+}
+let fromSample=false;
+function resetResult(){
+ el('result').hidden=true;el('error').textContent='';
+}
+el('calc').addEventListener('input',()=>{fromSample=false;resetResult()});
+el('calc').addEventListener('change',resetResult);
+el('calc').onsubmit=e=>{
+ e.preventDefault();resetResult();
+ const value=el('date').value.trim(),age=el('age').value.trim(),unit=el('unit').value,old=el('style').value==='old';
+ try{
+  const result=solve(value,age,unit,old);
+  for(const key of ['basis','interval','guide'])el(key).textContent=result[key];
+  el('result').hidden=false;
+
+  el('result').scrollIntoView({block:'nearest'});
+ }catch(error){el('error').textContent=error.message}
+};
+el('sample').onclick=()=>{
+ el('date').value='03.01.1917';el('age').value='55';el('style').value='old';el('unit').value='years';
+ fromSample=true;el('calc').requestSubmit();
+};
+el('save').onclick=()=>{
+ if(el('result').hidden)return;
+ const md=['# Когда искать запись о рождении','',el('basis').textContent,'','**'+el('interval').textContent+'**','',el('guide').textContent,
+ '','Возраст считаем точным и полным. Если он округлён, расширьте поиск. Даты в одном календаре. В конце месяца отсутствующий день годовщины заменён последним числом.',
+ '','## Задание для ИИ','','Сначала прочитай скан независимо от расчёта. Назови книгу, год, раздел, лист, номер и графу. Раздели смерть и погребение. Выпиши возраст вместе с единицей, имя и родственников дословно. Неразборчивые буквы отметь. Затем сравни с расчётом. Если есть несколько записей о рождении, покажи каждую, сопоставь полные имена родителей и место. Не утверждай родство по возрасту. Если скан недоступен, сообщи об этом.',
+ '','## Учебный пример из Верхних Серёг','','[Смерть, 1917, № 4]('+el('death').href+') · [Рождение, 1916, Ж138 и Ж139]('+el('baptism').href+')',
+ '','[Повторить расчёт](https://moya-rodoslovnaya.ru/god-rozhdeniya-po-vozrastu.html?from=agefile)'].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.download='Поиск рождения по возрасту.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+// Compare complete ages in the source calendar before converting either endpoint.
+function ordinal([y,m,d],old){
+ const n=y-1;
+ let total=n*365+Math.floor(n/4)+(old?-2:Math.floor(n/400)-Math.floor(n/100))+d;
+ for(let i=1;i<m;i++)total+=lengthOf(y,i,old);
+ return total;
+}
+function otherCalendar(date,old){
+ const delta=ordinal(date,old)-ordinal([date[0],1,1],!old);
+ return shiftDays([date[0],1,1],delta,!old);
+}
+const showDate=tuple=>tuple.slice().reverse().map((n,i)=>String(n).padStart(i===2?4:2,'0')).join('.');
+function parentRanges(birth,reg,dad,mom,old){
+ if(!birth&&!reg)throw Error('Введите дату рождения ребёнка или дату записи. Можно указать только год.');
+ const people=[['Отец',dad],['Мать',mom]].filter(([,n])=>n!=='');
+ if(!people.length)throw Error('Введите возраст хотя бы одного родителя.');
+ for(const [role,n] of people)if(!/^\d{1,3}$/.test(n)||+n<1||+n>130)
+   throw Error(role+' — укажите полные годы от 1 до 130. Если возраст неизвестен, оставьте поле пустым.');
+ const dates=[['Рождение ребёнка',birth],['Регистрация',reg]].filter(([,v])=>v).map(([label,v])=>{
+  let r;
+  try{r=solve(v,'0','days',old)}catch(e){throw Error(label+'. '+e.message)}
+  return {label,v,lo:r.lo,hi:r.hi};
+ });
+ if(dates.length===2){
+  const [a,b]=dates;
+  if(ordinal(b.hi,old)<ordinal(a.lo,old))throw Error('Дата регистрации раньше рождения. Проверьте числа и календарь.');
+  // A year-only date cannot extend across the known date of the other event.
+  if(ordinal(a.hi,old)>ordinal(b.hi,old))a.hi=b.hi;
+  if(ordinal(b.lo,old)<ordinal(a.lo,old))b.lo=a.lo;
+ }
+ const source=old?'старый стиль':'новый стиль',target=old?'новый стиль':'старый стиль';
+ return people.map(([role,n])=>{
+  const intervals=dates.map(({label,v,lo,hi})=>{
+   const left=shiftDays(latest(lo,+n+1,'years',old),1,old),right=latest(hi,+n,'years',old);
+   const from=otherCalendar(left,old),to=otherCalendar(right,old);
+   return {startYear:(old?left:from)[0],endYear:(old?right:to)[0],label:label+' · '+v,source,target,primary:showDate(left)+' — '+showDate(right),
+     secondary:showDate(from)+' — '+showDate(to)};
+  });
+  const years=new Set();
+  for(const period of intervals)for(let y=period.startYear;y<=period.endYear;y++)years.add(y);
+  const books='Книги по старому стилю · '+[...years].join(', ');
+  return {role,age:+n,intervals,books};
+ });
+}
+let parentDemo=false,markdown='';
+function clearParents(){
+ el('parent-answer').hidden=true;el('parents-error').textContent='';
+ el('ranges').replaceChildren();markdown='';
+}
+for(const type of ['input','change','reset'])el('parents').addEventListener(type,()=>{parentDemo=false;clearParents()});
+el('parents').onsubmit=e=>{
+ e.preventDefault();clearParents();
+ const values=['child-born','registered','dad-age','mom-age'].map(id=>el(id).value.trim());
+ const old=el('calendar').value==='old';
+ let people;
+ try{people=parentRanges(...values,old)}catch(error){el('parents-error').textContent=error.message;return}
+ const two=people[0].intervals.length===2;
+ const note=(two?'Каждый расчёт предполагает, что возраст указан на соответствующую дату. Сохраните обе версии до проверки графы.':'Проверьте, на какой день в документе указан возраст.')+
+  ' Обе границы входят в период. Сначала считаем в календаре акта, затем переводим границы в другой стиль.';
+ el('interpretation').textContent=note;
+ el('variants').textContent=(parentDemo?'Учебный пример · ':'')+(two?'Две даты для проверки':'Где искать рождение');
+ const md=['# Поиск родителей по записи о рождении ребёнка','',el('variants').textContent,''];
+ const node=(parent,tag,text)=>{const a=document.createElement(tag);a.textContent=text;parent.append(a);return a};
+ for(const {role,age,intervals,books} of people){
+  const card=document.createElement('article');
+  node(card,'h3',role+' · '+age+' '+(age%10===1&&age%100!==11?'год':age%10>=2&&age%10<=4&&!(age%100>=12&&age%100<=14)?'года':'лет'));
+  md.push('## '+card.firstChild.textContent,'',books,'');
+  node(card,'span',books).className='books';
+  for(const row of intervals){
+   const part=document.createElement('section');
+   node(part,'small',row.label);
+   node(part,'b',row.primary);node(part,'small',row.source);
+   node(part,'span',row.secondary);node(part,'small',row.target);
+   card.append(part);
+   md.push('### '+row.label,'','- '+row.primary+' · '+row.source,'- '+row.secondary+' · '+row.target,'');
+  }
+  el('ranges').append(card);
+ }
+ md.push(note,'','Возраст принят за точное число полных лет. Если день не указан, рассматриваем возможные даты в году с учётом порядка событий. Если 29 февраля нет, годовщину считаем 28 февраля. При округлении возраста проверьте соседние годы.','',
+ '## Задание для ИИ','','Сначала прочитай акт независимо от расчёта. Назови архив, фонд, опись, дело, лист и номер, только если они видны. Выпиши дату рождения ребёнка и дату составления акта отдельно. Для каждого родителя приведи заголовок графы, возраст, место и имя с отчеством. Отметь, к какой дате относится возраст и на чём это основано. Если это неясно, сохрани варианты. Не заменяй неразборчивое догадкой. Для каждой кандидатуры проверь имена родителей, приход и дату рождения отдельно от крещения. Учитывай январские крещения после декабрьских рождений. Совпадение возраста само по себе не доказывает родство.',
+ '','[Подобрать архив по месту и годам](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile#route)','','[Календарная реформа](https://www.prlib.ru/node/619010) · [Повторить расчёт]('+publicPage+'?from=agefile#roditeli)','');
+ markdown=md.join('\n');
+ el('parent-answer').hidden=false;
+
+ el('parent-answer').scrollIntoView({block:'nearest'});
+};
+el('family-example').onclick=()=>{
+ el('child-born').value='28.12.1919';el('registered').value='02.01.1920';
+ el('dad-age').value='25';el('mom-age').value='30';el('calendar').value='new';
+ parentDemo=true;el('parents').requestSubmit();
+};
+el('parents-save').onclick=()=>{
+ if(!markdown||el('parent-answer').hidden)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([markdown],{type:'text/markdown;charset=utf-8'}));
+ a.download='Годы рождения родителей.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+
+};
+function setAgeMode(parents){
+ el('parents').hidden=!parents;el('calc').hidden=parents;el('death-note').hidden=parents;
+ el('pdf').hidden=parents;
+ el('manual').hidden=true;shareStatus.textContent='';
+ for(const key of ['parents-mode','death-mode'])el(key).removeAttribute('aria-current');
+ el(parents?'parents-mode':'death-mode').setAttribute('aria-current','true');
+ shareURL=publicPage+'?from=ageshare'+(parents?'#roditeli':'');
+ safePayload.url=shareURL;
+ safePayload.title=parents?'Когда родились отец и мать по возрасту в акте о рождении ребёнка':'Как узнать год рождения по возрасту на день смерти';
+}
+addEventListener('hashchange',()=>{
+ if(location.hash==='#roditeli'||location.hash==='#smert'||!location.hash)setAgeMode(location.hash!=='#smert');
+});
+setAgeMode(location.hash!=='#smert');
+</script></body></html>

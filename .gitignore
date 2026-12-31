@@ -10,6 +10,9 @@
 !/style.css
 !/index.html
 !/cli.cjs
+!/birth-years.cjs
+!/test-birth-years.cjs
+!/dist/birth-years.html
 !/test.cjs
 !/build.cjs
 !/example.ged

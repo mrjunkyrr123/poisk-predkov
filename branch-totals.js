@@ -67,7 +67,7 @@ const BranchTotals=(()=>{
      'Работай только с переданными фрагментами документов. Для каждой связи найди дословное указание родства, назови источник, лист и графу. Сравни место, возраст и членов семьи у тёзок. Не объединяй людей по имени. Если данных мало, перечисли недостающие записи.','');
    return text.join('\n');
  }
- function show(t,box,named,demo){
+ function show(t,box,named,demo,openFile){
    const el=(parent,tag,text,cls)=>{
      const node=document.createElement(tag);node.textContent=text;
      if(cls)node.className=cls;parent.append(node);return node;
@@ -79,7 +79,18 @@ const BranchTotals=(()=>{
    for(const [caption,n] of [['Ветка А',t.left],['Ветка Б',t.right],['Общих',t.shared]]){
      const part=el(nums,'div','');el(part,'b',n);el(part,'span',caption);
    }
-   el(box,'p','В каждой ветке считаем выбранного человека и его предков. В общем итоге каждая карточка учтена один раз.','fine');
+    el(box,'p',t.left+' + '+t.right+' − '+t.shared+' = '+t.total+'. Считаем каждого человека и его предков. Общие карточки учитываем один раз.','fine');
+    if(demo&&openFile){
+      const own=el(el(box,'div','','buttons'),'button','Сравнить свои ветки','primary');
+      own.id='totals-own';own.type='button';
+      own.onclick=()=>{
+        const input=document.createElement('input');
+        input.type='file';input.accept='.ged,.gedcom';
+        input.onchange=()=>{if(input.files.length)openFile(input.files[0])};
+        input.click();
+      };
+      el(box,'p','GEDCOM до 6 МБ и 2 000 человек. Файл остаётся на устройстве.','fine');
+    }
    if(t.repeats.length){
      const table=el(box,'table','');
      el(table,'caption','Какие имена повторяются');
@@ -132,7 +143,7 @@ const BranchTotals=(()=>{
    if(t.repeats.length){
      const toggle=el(actions,'button',named?'Скрыть имена':'Показать имена');toggle.type='button';
      toggle.id='totals-names';toggle.setAttribute('aria-pressed',String(named));
-     toggle.onclick=()=>{box.replaceChildren();show(t,box,!named,demo);box.querySelector('#totals-names').focus({preventScroll:true})};
+     toggle.onclick=()=>{box.replaceChildren();show(t,box,!named,demo,openFile);box.querySelector('#totals-names').focus({preventScroll:true})};
    }
  }
  return {given,count,markdown,show};

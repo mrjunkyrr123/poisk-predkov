@@ -90,7 +90,7 @@ async function run(file,shared=false){
      if(!choice)return;
      const pairs=SharedRoots.compare(allEdges,Number(start.number),Number(choice.number),adopt.checked);
      const t=BranchTotals.count(allEdges,Number(start.number),Number(choice.number),names,adopt.checked);
-     BranchTotals.show(t,totals,named,!file);
+     BranchTotals.show(t,totals,named,!file,f=>{if(seq===serial)run(f,'own')});
      if(!pairs.length){
        if(t.gaps.length){
          add(result,'strong','Где проверить родство');
@@ -211,7 +211,11 @@ async function run(file,shared=false){
    render();
    byId('results').hidden=byId('clear').hidden=false;
    byId('common-demo').hidden=!!file;byId('example-totals').hidden=!!file;
-   if(shared){
+   if(file&&shared==='own'){
+     compare.open=true;refreshPair();
+     byId('kind').textContent='Выберите двух человек · файл на устройстве';
+     first.focus({preventScroll:true});byId('results').scrollIntoView();
+   }else if(shared){
      byId('common-source').hidden=!record;
      compare.open=true;refreshPair();second.value=options[record?3:1].id;renderPair();
      const view=shared==='branches'?byId('branch-totals'):compare;

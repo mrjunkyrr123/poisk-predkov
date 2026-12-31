@@ -13,7 +13,7 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 Ж8	1916-01-12	1916-01-12	Нина	Петр	Анастасия	3	https://metriki.gaso-ural.ru/show/images/1344111/	Волков
 Ж9	1916-01-12	1916-01-12	Татиана	Михаил	Клавдия	3	https://metriki.gaso-ural.ru/show/images/1344111/	
 М5	1916-01-13	1916-01-13	Николай	Иоанн	Евдокия	3	https://metriki.gaso-ural.ru/show/images/1344111/	Локтев
-М6	1916-01-12	1916-01-13	Николай	Димитрий	Анна	3	https://metriki.gaso-ural.ru/show/images/1344111/	
+М6	1916-01-12	1916-01-13	Николай	Димитрий	Анна	3	https://metriki.gaso-ural.ru/show/images/1344111/	Щербаков
 Ж10	1916-01-13	1916-01-13	Анастасия	Александр	Анастасия	4	https://metriki.gaso-ural.ru/show/images/1344066/	
 Ж11	1916-01-13	1916-01-14	Нина	Стефан	Александра	4	https://metriki.gaso-ural.ru/show/images/1344066/	Трифонов
 Ж12	1916-01-14	1916-01-15	Нина	Петр	Параскева	4	https://metriki.gaso-ural.ru/show/images/1344066/	
@@ -86,7 +86,7 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 М34	1916-03-20	1916-03-21	Василий	Алексей	Александра	18	https://metriki.gaso-ural.ru/show/images/1344059/	Рукавишников
 Ж53	1916-03-15	1916-03-22	Виктория	Василий	Серафима	19	https://metriki.gaso-ural.ru/show/images/1343929/	
 Ж54	1916-03-22	1916-03-23	Лидия	Василий	Елисавета	19	https://metriki.gaso-ural.ru/show/images/1343929/	Степанов
-Ж55	1916-03-22	1916-03-23	Лидия	Димитрий	Анна	19	https://metriki.gaso-ural.ru/show/images/1343929/	
+Ж55	1916-03-22	1916-03-23	Лидия	Димитрий	Анна	19	https://metriki.gaso-ural.ru/show/images/1343929/	Гаврилов
 М35	1916-03-25	1916-03-25	Гавриил	Василий	Анна	19	https://metriki.gaso-ural.ru/show/images/1343929/	
 М36	1916-03-26	1916-03-26	Василий	Андрей	Мария	19	https://metriki.gaso-ural.ru/show/images/1343929/	
 Ж56	1916-03-25	1916-03-26	Ирина	Андрей	Мария	20	https://metriki.gaso-ural.ru/show/images/1344050/	
@@ -106,9 +106,9 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 Ж63	1916-04-03	1916-04-04	Анастасия	Григорий	Наталия	23	https://metriki.gaso-ural.ru/show/images/1343996/	
 М44	1916-04-03	1916-04-04	Александр	Василий	Анна	23	https://metriki.gaso-ural.ru/show/images/1343996/	
 М45	1916-04-03	1916-04-04	Василий	Димитрий	Анастасия	23	https://metriki.gaso-ural.ru/show/images/1343996/	
-Ж64	1916-04-03	1916-04-04	Елисавета	Алексей	Текла	23	https://metriki.gaso-ural.ru/show/images/1343996/	
+Ж64	1916-04-03	1916-04-04	Елисавета	Алексей	Текла	23	https://metriki.gaso-ural.ru/show/images/1343996/	Щербаков
 Ж65	1916-04-03	1916-04-04	Ирина	Александр	Мария	23	https://metriki.gaso-ural.ru/show/images/1343996/	
-М46	1916-04-04	1916-04-04	Петр	Петр	Татиана	24	https://metriki.gaso-ural.ru/show/images/1344085/	
+М46	1916-04-04	1916-04-04	Петр	Петр	Татиана	24	https://metriki.gaso-ural.ru/show/images/1344085/	Бычков
 М47	1916-04-04	1916-04-05	Василий	Василий	Екатерина	24	https://metriki.gaso-ural.ru/show/images/1344085/	
 М48	1916-04-05	1916-04-06	Александр	Николай	Анастасия	24	https://metriki.gaso-ural.ru/show/images/1344085/	
 Ж66	1916-04-08	1916-04-09	Галина	Павел	Павла	24	https://metriki.gaso-ural.ru/show/images/1344085/	
@@ -133,7 +133,7 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 Ж74	1916-05-01	1916-05-01	Таисия	Александр	Параскева	29	https://metriki.gaso-ural.ru/show/images/1344133/	
 Ж75	1916-05-01	1916-05-02	Зоя	Андрей	Анастасия	29	https://metriki.gaso-ural.ru/show/images/1344133/	
 Ж76	1916-05-02	1916-05-03	Пелагия	Василий	Наталия	29	https://metriki.gaso-ural.ru/show/images/1344133/	
-М60	1916-05-03	1916-05-04	Виктор	Гавриил	Анна	29	https://metriki.gaso-ural.ru/show/images/1344133/	
+М60	1916-05-03	1916-05-04	Виктор	Гавриил	Анна	29	https://metriki.gaso-ural.ru/show/images/1344133/	Рукавишников
 Ж77	1916-05-05	1916-05-06	Мария	Георгий	Пелагия	29	https://metriki.gaso-ural.ru/show/images/1344133/	
 М61	1916-05-08	1916-05-09	Николай	Александр	Анисия	30	https://metriki.gaso-ural.ru/show/images/1343916/	
 М62	1916-05-08	1916-05-09	Николай	Иоанн	Анна	30	https://metriki.gaso-ural.ru/show/images/1343916/	
@@ -262,8 +262,8 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 Ж144	1916-09-25	1916-09-25	Таисия	Василий	Мария	56	https://metriki.gaso-ural.ru/show/images/1344135/	
 М119	1916-09-25	1916-09-26	Иоанн	Иаков	Татиана	57	https://metriki.gaso-ural.ru/show/images/1343925/	Портнов
 М120	1916-09-20	1916-09-20	Иоанн	Василий	Анна	57	https://metriki.gaso-ural.ru/show/images/1343925/	
-М121	1916-10-01	1916-10-01	Михаил	Герасим	Екатерина	57	https://metriki.gaso-ural.ru/show/images/1343925/	
-Ж145	1916-10-01	1916-10-01	Елисавета	Иоанн	Анна	57	https://metriki.gaso-ural.ru/show/images/1343925/	
+М121	1916-10-01	1916-10-01	Михаил	Герасим	Екатерина	57	https://metriki.gaso-ural.ru/show/images/1343925/	Гаврилов
+Ж145	1916-10-01	1916-10-01	Елисавета	Иоанн	Анна	57	https://metriki.gaso-ural.ru/show/images/1343925/	Назаров
 Ж146	1916-10-01	1916-10-02	Пелагия	Иоанн	Анна	58	https://metriki.gaso-ural.ru/show/images/1344112/	
 М122	1916-10-03	1916-10-03	Иоанн	Тимофей	Анастасия	58	https://metriki.gaso-ural.ru/show/images/1344112/	
 М123	1916-10-03	1916-10-04	Алексей	Алексей	Любовь	58	https://metriki.gaso-ural.ru/show/images/1344112/	Миронов
@@ -310,7 +310,7 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 Ж166	1916-10-29	1916-10-29	Пелагия	Василий	Наталия	66	https://metriki.gaso-ural.ru/show/images/1343968/	
 Ж167	1916-10-29	1916-10-29	Пелагия	Николай	Валентина	66	https://metriki.gaso-ural.ru/show/images/1343968/	
 М145	1916-10-30	1916-10-30	Георгий	Леонид	Антонида	66	https://metriki.gaso-ural.ru/show/images/1343968/	Щербаков
-Ж168	1916-10-29	1916-10-30	Пелагия	Василий	Елисавета	67	https://metriki.gaso-ural.ru/show/images/1344000/	
+Ж168	1916-10-29	1916-10-30	Клавдия	Василий	Елисавета	67	https://metriki.gaso-ural.ru/show/images/1344000/	Гаврилов
 Ж169	1916-10-30	1916-10-31	Александра	Иоанн	Анна	67	https://metriki.gaso-ural.ru/show/images/1344000/	
 М146	1916-10-31	1916-11-01	Михаил	Михаил	Анна	68	https://metriki.gaso-ural.ru/show/images/1344012/	Аникин
 М147	1916-11-02	1916-11-02	Михаил	Петр	Вера	68	https://metriki.gaso-ural.ru/show/images/1344012/	
@@ -333,7 +333,7 @@ number	birth	baptism	child	father	mother	leaf	url	father_surname
 Ж174	1916-12-04	1916-12-04	Лидия	Андрей	Агриппина	72	https://metriki.gaso-ural.ru/show/images/1344046/	
 Ж175	1916-12-02	1916-12-04	Анна	Павел	Агриппина	72	https://metriki.gaso-ural.ru/show/images/1344046/	Щербаков
 М160	1916-12-03	1916-12-04	Николай	Петр	Мария	72	https://metriki.gaso-ural.ru/show/images/1344046/	Богаткин
-М161	1916-12-05	1916-12-06	Николай	Стефан	Агриппина	72	https://metriki.gaso-ural.ru/show/images/1344046/	
+М161	1916-12-05	1916-12-06	Николай	Стефан	Агриппина	72	https://metriki.gaso-ural.ru/show/images/1344046/	Гаврилов
 М162	1916-12-06	1916-12-07	Иоанн	Александр	Анна	72	https://metriki.gaso-ural.ru/show/images/1344046/	
 М163	1916-12-08	1916-12-08	Александр	Алексей	Анна	73	https://metriki.gaso-ural.ru/show/images/1343974/	Назаров
 М164	1916-12-08	1916-12-08	Стефан	Иоанн	Анастасия	73	https://metriki.gaso-ural.ru/show/images/1343974/	

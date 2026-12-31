@@ -239,13 +239,27 @@ class Search(unittest.TestCase):
                 execute('find.py', 'places', 'Балыклей', '--save', str(out))
             self.assertEqual(out.read_text('utf-8'), text)
 
+    def test_additions(self):
+        mod=runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
+        reviewed = {r['number'] for r in mod['book'] if mod['find']['review_note'](r)}
+        self.assertEqual(reviewed,set('М6 Ж55 Ж64 М46 М60 М121 Ж145 Ж168 М161'.split()))
+        for child in ('Пелагия','Клавдия'):
+            hits=mod['lookup']('sergi_baptisms',dict(child=child,surname='Гаврилова'))
+            self.assertEqual(hits['total'],1)
+            item=hits['items'][0]
+            self.assertEqual((item['number'],item['child']),('Ж168','Клавдия'))
+            self.assertIn('Пелагия',item['review_note'])
+            self.assertIn('31%',item['review_note'])
+        for n in ('М6','Ж64'):
+            self.assertIn('Имя матери',mod['lookup']('sergi_baptisms',dict(number=n))['items'][0]['review_note'])
+
     def test_surnames(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
         with (REF / 'sergi.tsv').open(encoding='utf-8') as src:
             rows = list(csv.DictReader(src, delimiter='\t'))
         names = {r['father_surname'] for r in rows if r['father_surname']}
         self.assertEqual(len(names), 57)
-        self.assertEqual(sum(bool(r['father_surname']) for r in rows), 127)
+        self.assertEqual(sum(bool(r['father_surname']) for r in rows), 136)
         for name in names:
             numbers = [r['number'] for r in rows if r['father_surname'] == name]
             for ending in (('', 'а', 'ы', 'ых') if name.endswith(('ов', 'ев', 'ин')) else ('',)):
@@ -269,7 +283,7 @@ class Search(unittest.TestCase):
             rows = list(csv.DictReader(src, delimiter='\t'))
         keys = {(r['father'], r['mother'], r['father_surname']) for r in rows
                 if r['father'] and r['mother'] and r['father_surname']}
-        self.assertEqual(len(keys), 124)
+        self.assertEqual(len(keys), 133)
         with_gaps = 0
         for father, mother, surname in sorted(keys):
             family = [r for r in rows if r['father'] == father and r['mother'] == mother]
@@ -280,7 +294,7 @@ class Search(unittest.TestCase):
             self.assertEqual(result['total'], len(matches))
             self.assertEqual([x['number'] for x in result['items']], matches)
             self.assertEqual([x['number'] for x in result.get('unread_surnames', [])], gaps)
-        self.assertEqual(with_gaps, 71)
+        self.assertEqual(with_gaps, 73)
         q = dict(father='Иван', mother='Мария', surname='Округин')
         first = lookup('sergi_baptisms', q)
         self.assertEqual(first['total'], 2)
@@ -393,7 +407,7 @@ class Search(unittest.TestCase):
                 recovered.update(entry['number'] for entry in leads)
                 checks += 1
         self.assertEqual((checks, len(queries)), (1395, 1032))
-        self.assertEqual(len(recovered), 221)
+        self.assertEqual(len(recovered), 212)
         self.assertEqual(recovered, {r['number'] for r in book if r['father'] and not r['father_surname']})
 
     def test_unread_files(self):

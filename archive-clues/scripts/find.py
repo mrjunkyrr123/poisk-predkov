@@ -208,8 +208,8 @@ def render_places(hits):
     yield f"[Продолжить поиск самостоятельно]({PICKER}{anchor}) · [Узнать цену сверки скана]({PICKER}sverka)"
 
 
-SURNAME_SCOPE = ("Фамилия отца предварительно прочитана в 127 из 354 записей. "
-                 "В остальных 227 строках эта графа указателя не заполнена.")
+SURNAME_SCOPE = ("Фамилия отца предварительно прочитана в 136 из 354 записей. "
+                 "В остальных 218 строках эта графа указателя не заполнена.")
 
 
 def surname_key(s):
@@ -233,7 +233,24 @@ def readings(row, field):
     return (primary,) + OTHER_BIRTHS.get(key, ())
 
 
+# Separate the follow-up reading from the frozen DeepHoard control sample.
+REVIEWED = {'М6':82,'Ж55':57,'Ж64':70,'М46':30,'М60':72,'М121':80,'Ж145':91,'Ж168':31,'М161':72}
+
+def review_note(row):
+    n = row['number']
+    if n not in REVIEWED:
+        return ''
+    text = f'Фамилия отца по повторному чтению. Слева в {REVIEWED[n]}% от верха скана.'
+    if n == 'Ж168':
+        text += ' На скане Клавдия. В первом указателе Пелагия.'
+    if n in ('М6','Ж64'):
+        text += ' Имя матери требует сверки.'
+    return text
+
+
 def date_lines(row):
+    if review_note(row):
+        yield '- ' + review_note(row)
     for field, label in (("birth", "Рождение"), ("baptism", "Крещение")):
         dates = readings(row, field)
         if len(dates) > 1:
@@ -258,7 +275,9 @@ def find_records(book, *, number="", child="", father="", mother="", surname="",
             continue
         if last and key(row["father_surname"]) != last:
             continue
-        if not all(key(row[k]) in v for k, v in names.items()):
+        if not all(key(row[k]) in v or (
+            k == "child" and row["number"] == "Ж168" and "пелагия" in v
+        ) for k, v in names.items()):
             continue
         reasons = []
         if day:

@@ -61,10 +61,15 @@ for(const [id,name,,,,birth,baptism,newBirth,newBaptism,,url] of rows){
    const item=lookup.outline(file).plans[0];
    assert(item?.book?.some(x=>x.id===id&&x.scan===url),id+' '+gedDate+' '+tag);
    assert(item.sources.some(x=>x.url===url),id+' '+tag+' missing leaf');
-   const expected=rows.filter(r=>r[1]===name&&r[(tag==='BIRT'?5:6)+(style==='GREGORIAN'?2:0)]===date).map(r=>r[0]);
+   const expected=rows.filter(r=>(r[1]===name||(name==='Пелагия'&&r[0]==='Ж168'))&&r[(tag==='BIRT'?5:6)+(style==='GREGORIAN'?2:0)]===date).map(r=>r[0]);
    assert.deepEqual(item.book.map(x=>x.id),expected);
    if(expected.length>1)ambiguous++;
    tests++;
  }
+}
+for(const child of ['Клавдия','Пелагия']){
+ const sample=pair.replace('Алексей',child).replace('19 FEB 1916','@#DJULIAN@ 30 OCT 1916').replace('1 BIRT','1 CHR');
+ assert.deepEqual(select(sample).map(r=>[r.id,r.surname]),[['Ж168','Гаврилов']]);
+ assert.match(lookup.markdown(lookup.outline(sample),false),/Клавдия.+Пелагия/);
 }
 console.log('PASS',tests,'lookups from public index, including',ambiguous,'ambiguous input cases, adoption, private fields, controls');

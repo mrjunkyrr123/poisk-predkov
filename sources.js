@@ -455,12 +455,14 @@ function* gedLines(text){
 // Keep each row, even when two children share the same name, date and leaf.
 const bookByDate=new Map();
 const keyName=s=>s.toLowerCase().replaceAll('ё','е');
-for(const [id,child,father,surname,mother,birth,baptism,newBirth,newBaptism,leaf,scan] of book){
+for(const [id,child,father,surname,mother,birth,baptism,newBirth,newBaptism,leaf,scan,review] of book){
   const card='https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#zapis-'+id.replace('М','m').replace('Ж','zh');
   for(const [kind,style,date] of [['BIRT','old',birth],['BIRT','new',newBirth],['CHR','old',baptism],['CHR','new',newBaptism]]){
-    const k=[keyName(child),kind,style,date].join('/');
-    if(!bookByDate.has(k))bookByDate.set(k,[]);
-    bookByDate.get(k).push({id,child,father,surname,mother,birth,baptism,leaf,scan,card,style});
+    for(const text of id==='Ж168'?[child,'Пелагия']:[child]){
+      const k=[keyName(text),kind,style,date].join('/');
+      if(!bookByDate.has(k))bookByDate.set(k,[]);
+      bookByDate.get(k).push({id,child,father,surname,mother,birth,baptism,leaf,scan,card,style,review});
+    }
   }
 }
 const namePairs=[["Анфиса","Анфуса"],["Иван","Иоанн"],["Степан","Стефан"],["Фёдор","Феодор"],["Татьяна","Татиана"],["Дмитрий","Димитрий"],["Сергей","Сергий"],["Елизавета","Елисавета"],["Наталья","Наталия"],["Семён","Симеон"],["Дарья","Дария"],["Яков","Иаков"],["Прасковья","Параскева"],["Алексей","Алексий"],["Илья","Илия"],["Авдотья","Евдокия"]];
@@ -499,7 +501,7 @@ function findBookRows(records,parents,families,found){
             for(const [role,label,source] of [['HUSB','отца',entry.father],['WIFE','матери',entry.mother]]){
               const parent=parentName(role);
               if(parent&&source){
-                const result=parent===keyName(source)?' совпадает':secondForm.get(parent)===keyName(source)?' имеет вариант написания':' отличается';
+                const result=role==='WIFE'&&['М6','Ж64'].includes(entry.id)?' требует сверки':parent===keyName(source)?' совпадает':secondForm.get(parent)===keyName(source)?' имеет вариант написания':' отличается';
                 checks.push('имя '+label+result);
               }
             }
@@ -519,7 +521,7 @@ function bookText(x){
   const people='Отец — '+([x.father,x.surname].filter(Boolean).join(' ')||'в указателе не указан')+'. Мать — '+(x.mother||'в указателе не указана')+'.';
   const variant=x.variant?'Возможный вариант имени ребёнка. Сравните с рукописью.':'';
   const check=x.checks.length?'Сравнение с деревом — '+x.checks.join(', ')+'.':'';
-  return [x.id+' · '+x.child+' · '+(x.style==='old'?'совпадает по старому стилю':'совпадает по новому стилю'),variant,date,people,check,x.leaf].filter(Boolean);
+  return [x.id+' · '+x.child+' · '+(x.style==='old'?'совпадает по старому стилю':'совпадает по новому стилю'),variant,date,people,x.review,check,x.leaf].filter(Boolean);
 }
 
 function priorities(text,rows,pairs=[],found=new Map()){

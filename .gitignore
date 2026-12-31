@@ -96,6 +96,7 @@
 !/reading/index.html
 !/reading/template.html
 !/reading/pages.json
+!/reading/scan-results.json
 !/reading/prompt.txt
 !/reading/january.txt
 !/reading/score.cjs

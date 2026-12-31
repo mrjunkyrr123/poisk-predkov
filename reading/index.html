@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8qpXpBXy/DzcQwr97NXzztS2HQ1TTAeVtJSZj/EGlM='; style-src 'sha256-j8/vmGE5vW4QrZok0ZazeE0NDbZ4m8kFLus44lqepOo='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N/KET457x2J+oIiLPUdgnlbR/9iGlsEaaW7S7wbqTUU='; style-src 'sha256-JuOJFhnGoPxoB3hW7fkseWrn7mn2q0K1TBKUPoRarBY='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как ИИ читает метрическую книгу — тест на шести сканах | Моя родословная</title>
-<meta name="description" content="Вставьте ответ нейросети и сверьте по семи графам. Сравните два чтения 29 записей о рождении в Верхних Сергах. Ссылки на сканы, задание и отчёт Markdown.">
+<title>Как ИИ читает метрические книги · Поиск фамилий с DeepHoard</title>
+<meta name="description" content="Как DeepHoard ищет фамилии на 70 разворотах и как проверить чтение ИИ на шести других сканах. Пример с Округиными, ссылки на ГАСО и отчёт в Markdown.">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html">
 <style>
 :root{--ink:#123f35;--pine:#245343;--bronze:#805d32;--paper:#fbf8ef;--line:#d5cebb}
@@ -78,6 +78,19 @@ footer{padding:20px 0}
 #family-list article>div .same{background:#e2edde}
 #family-list b{color:var(--ink)}
 @media(max-width:580px){#family-list article>div{grid-template-columns:1fr}#family-list article>div div{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:4px}#family-list article{padding:12px}}
+#deephoard{border-top:1px solid var(--line);margin:28px 0 0;padding-top:20px;scroll-margin-top:6px}
+#deep-case h3{margin:0 0 10px}
+#deep-name{width:min(100%,360px)}
+#deep-case .actions{margin-bottom:0;gap:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#deep-case button{padding:9px 5px}
+#deep-answer{margin:16px 0 0;color:var(--ink)}
+.deep-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.deep-pair div{padding:16px;background:#fffcf4;border-radius:8px;line-height:1.45}
+.deep-pair b{display:block;font:normal 27px Georgia,serif;margin:5px 0}
+#deep-list .reading{grid-template-columns:1fr 2fr}
+#deep-list .reading a{font-weight:bold}
+#deep-method summary{font-size:16px}
+@media(max-width:600px){#deep-case .actions{grid-template-columns:repeat(2,minmax(0,1fr))}#deep-skip{grid-column:span 2}.deep-pair{grid-template-columns:1fr}#deep-list .reading{grid-template-columns:1fr 1.4fr;gap:8px}#deep-list .reading small{font-size:14px}}
 @media(max-width:620px){
 header div{min-height:58px}.brand{font-size:18px;gap:5px}.crest{height:28px;width:26px}header a{font-size:13px}
 body{font-size:16px}.box{padding:15px}.meta{font-size:11px}
@@ -97,7 +110,7 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 <h1>Как ИИ читает <span>метрическую книгу?</span></h1>
 <p>Мы дважды дали ИИ одни и те же рукописные страницы. В 29 записях совпали все даты крещения, а фамилии отцов без оговорок совпали лишь 10 раз.</p>
 <div id="workspace" hidden>
-<div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a></div>
+<div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a><a href="#deephoard">Найти фамилию с DeepHoard ↓</a></div>
 <details id="surname">
 <summary>Быков или Бычков? Найти фамилию в двух чтениях</summary>
 <p>Выберите написание из любого чтения или из указателя. Покажем одну и ту же строку во всех трёх версиях, даже если фамилию в одной из них прочитали иначе.</p>
@@ -128,7 +141,38 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 <div id="error" role="alert"></div>
 <div class="actions"><button id="check">Сверить с указателем</button><small>Без регистрации и оплаты</small></div>
 <small>Работает без сети. Ссылки на сканы и услуги откроются в интернете. Для теста подходят только эти шесть сканов. Если поменяете лист, черновик останется в этой вкладке.</small>
-</section></div>
+</section>
+<section id="deephoard" aria-labelledby="deep-title">
+<div class="meta">Поиск по фамилии · Верхние Серги, 1916 год</div>
+<h2 id="deep-title">Как искать фамилию на сканах с DeepHoard</h2>
+<p>Программа отмечает строку, где может быть нужная фамилия. На одном развороте эта фамилия встретилась дважды. Как понять, где записан отец?</p>
+<div class="box" id="deep-case">
+<h3>Чей отец Михаил Округин?</h3>
+<p>Двух девочек крестили 26 февраля. DeepHoard выделил «Округина» в строке Лидии. Откройте <a id="deep-original" target="_blank" rel="noopener noreferrer" href="https://metriki.gaso-ural.ru/show/images/1343937/">лист 14 об. — 15 ↗</a> и сравните записи № 39 и 41 в женской графе.</p>
+<div class="actions"><button id="deep-a">Евдокии</button><button id="deep-b">Лидии</button><button class="ghost" id="deep-skip">Показать ответ</button></div>
+<div id="deep-answer" hidden>
+<strong id="deep-reply" role="status"></strong>
+<div class="deep-pair">
+<div><small>№ 39 · слева · родители</small><b>Евдокия</b>Отец — Михаил Округин. Именно эта графа отвечает на вопрос.</div>
+<div><small>№ 41 · справа · восприемники</small><b>Лидия</b>Округина записана как крёстная. Отец Лидии — Павел, его имя слева.</div>
+</div>
+</div>
+</div>
+<h3>Проверьте другие отметки в этой книге</h3>
+<p>Программа проверила 11 фамилий на 70 разворотах. Здесь можно посмотреть готовые результаты. Своё фото загружать не нужно.</p>
+<label for="deep-name">Фамилия для сверки</label>
+<select id="deep-name"></select>
+<p id="deep-summary" aria-live="polite"></p>
+<div id="deep-list"></div>
+<div class="actions"><button class="ghost" id="deep-md">Скачать список · MD</button><a id="deep-offer" href="#offer">Узнать цену проверки моей записи ↓</a></div>
+<details id="deep-method"><summary>Как проверяли результат</summary>
+<p>Для второго опыта взяли 325 записей о рождении на 70 разворотах из той же книги. Первые шесть разворотов в этот подсчёт не включены. Запросы оставили прежними. До запуска нашли 27 случаев, где на развороте в указателе есть фамилия отца из списка.</p>
+<p id="deep-counts"></p>
+<p>Для каждой фамилии на развороте программа выбирает одно место. Другие упоминания могут остаться за пределами рамки. Указатель неполный, а повторное чтение сделано с тех же изображений. Эти числа относятся к одной книге.</p>
+<p>Проверить свои копии можно в <a id="deep-tool" href="https://deephoard.org/" target="_blank" rel="noopener noreferrer">DeepHoard ↗</a>. В браузере на компьютере с WebGPU выберите набор моделей, затем папку с разрешёнными к обработке сканами. Задайте фамилию в мужской форме. Мы использовали <a href="https://github.com/DenisGradov/DeepHoard/tree/cf34fe50aef373202d928021a1bf58f53e41b374/web/app" target="_blank" rel="noopener noreferrer">открытый код веб-версии</a>, компактную модель и JPEG шириной 1700 пикселей. Более крупные копии и другая версия программы могут дать другие результаты.</p>
+</details>
+</section>
+</div>
 <noscript><p>Для сравнения включите JavaScript. <a href="https://moya-rodoslovnaya.ru/assets/chtenie-29.md">Скачать результаты двух чтений</a>.</p></noscript>
 <section id="method"><h2>Что считается совпадением</h2>
 <p>Для примера взяли два сеанса ИИ из одного семейства. Показывали сканы в разном порядке без подсказок. Сравнили их ответы друг с другом. Для вашего ответа берём текущий указатель проекта, который уже исправляли по рукописи.</p>
@@ -217,7 +261,62 @@ function surnameMarkdown(report){
    '- [ ] Сверить фамилию по оригиналу и соседним буквам.');
  return out.join('\n');
 }
-if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare,surnameList,surnameReport,surnameMarkdown};
+function scanSummary(data,name){
+ const {names,thresholds,pages}=data;
+ const idx=names.findIndex(n=>normal(n)===normal(name));
+ if(idx===-1)throw Error('Для этого опыта выберите одну из фамилий из --scan-names.');
+ const candidates=[],references=[];
+ const pairIds=new Set();
+ for(const p of pages){
+  const evidence=p.marks.find(m=>m[0]===idx);
+  const control=p.control.find(c=>c[0]===idx);
+  const row={leaf:p.leaf,url:'https://metriki.gaso-ural.ru/show/images/'+p.scan+'/',number:control?.[1]||''};
+  if(evidence){
+   const [,side,y,score]=evidence;
+   row.side=side==='L'?'слева':side==='R'?'справа':'на листе';
+   row.percent=y;row.score=score;
+   row.level=score>=thresholds.t2?'высокий':'возможный';
+   candidates.push(row);
+   if(control)pairIds.add(p.scan);
+  }
+  if(control){
+   row.check=control[2];
+   references.push(row);
+  }
+ }
+ return {name:names[idx],candidates,references,pairs:pairIds.size,located:references.filter(r=>r.check==='father').length};
+}
+function scanStats(data){
+ const rows=data.names.map(n=>scanSummary(data,n));
+ const sum=f=>rows.reduce((n,r)=>n+f(r),0);
+ return {pages:data.pages.length,names:rows.length,checks:data.pages.length*rows.length,
+   total:sum(r=>r.candidates.length),controls:sum(r=>r.references.length),
+   pairs:sum(r=>r.pairs),located:sum(r=>r.located),other:sum(r=>r.candidates.length-r.pairs),
+   high:sum(r=>r.candidates.filter(x=>x.level==='высокий').length),
+   highPairs:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.number).length),
+   highLocated:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.check==='father').length)};
+}
+function scanLabel(row){
+ if(row.check==='father')return 'Рамка на строке отца в '+row.number+'.';
+ if(row.check==='godparent')return 'В указателе '+row.number+', рамка у восприемников.';
+ if(row.check==='other')return 'В указателе '+row.number+', рамка в другом месте.';
+ if(row.check==='miss')return 'Отец указан в '+row.number+'. Проверьте вручную.';
+ return 'Проверьте роль по заголовку графы.';
+}
+function scanMarkdown(data,s){
+ const out=['# '+s.name+' · поиск по сканам, Верхние Серги, 1916','',
+  'ГАСО, ф. 6, оп. 11, д. 403. Сверка готового прогона DeepHoard по '+data.pages.length+' разворотам. Для каждого разворота оставлено одно место с наибольшим баллом по этой фамилии, если оно достигло нижнего порога.','',
+  'Процент показывает расстояние от верхнего края. Рамка может попасть на другую запись. Фамилии в указателе заполнены частично. Отсутствие отметки не исключает человека.',''];
+ for(const r of s.candidates)out.push('- [ ] [Лист '+r.leaf+' об.]('+r.url+') · '+r.side+', около '+r.percent+'% сверху. '+scanLabel(r));
+ const misses=s.references.filter(r=>r.check==='miss');
+ if(misses.length){
+  out.push('','## Дополнительно сверить по указателю','');
+  for(const r of misses)out.push('- [ ] [Лист '+r.leaf+' об.]('+r.url+') · '+r.number+'.');
+ }
+ out.push('','[Как читать графы](https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html#deephoard)','','Не приписывайте родство по одному совпадению фамилии. Сверьте роль, имя ребёнка, родителей и даты.');
+ return out.join('\n');
+}
+if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare,surnameList,surnameReport,surnameMarkdown,scanSummary,scanStats,scanMarkdown};
 const book=[{"leaf":4,"month":"Январь","url":"https://metriki.gaso-ural.ru/show/images/1344066/","ref":[["Ж10","13.01","13.01","Анастасия","Александр","Анастасия","Маеров?"],["Ж11","13.01","14.01","Нина","Стефан","Александра","Трифонов"],["Ж12","14.01","15.01","Нина","Петр","Параскева","Веркин?"],["М7","15.01","16.01","Василий","Георгий","Татиана","Степанов"],["Ж13","16.01","17.01","Мария","Иоанн","Анастасия","Косолапов"]],"a":[["10Ж","13.01","13.01","Анастасия","Александр","Анастасия","Маёров?"],["11Ж","13.01","14.01","Нина","Стефан","Александра","Трифонов"],["12Ж","14.01","15.01","Нина","Пётр","Параскева","Верзин?"],["7М","15.01","16.01","Василий","Георгий","Татиана","Степанов"],["13Ж","14.01","17.01","Мария","Иоанн","Анастасия","Косьмин?"]],"b":[["Ж10","13.01","13.01","Анастасия","Александр","Анастасия","Маёров?"],["Ж11","13.01","14.01","Нина","Стефан","Александра","Трифонов"],["Ж12","14.01","15.01","Нина","Пётр","Параскева","Варгин?"],["М7","15.01","16.01","Василий","Георгий","Татиана","Степанов"],["Ж13","14.01","17.01","Мария","Иоанн","Анастасия","Косолапов"]]},{"leaf":13,"month":"Февраль","url":"https://metriki.gaso-ural.ru/show/images/1344041/","ref":[["М23","17.02","18.02","Георгий","Павел","Вера","Скачков?"],["М24","17.02","18.02","Евгений","-","Екатерина","-"],["Ж36","19.02","20.02","Антонина","Иоанн","Евдокия","Округин"],["М25","21.02","21.02","Иоанн","Василий","Мария","Рукавишников"],["Ж37","22.02","23.02","Антонина","Александр","Евдокия","Еловских?"]],"a":[["23М","17.02","18.02","Георгий","Павел","Вера","Скачков?"],["24М","17.02","18.02","Евгений","-","Екатерина","-"],["36Ж","14.02","20.02","Антонина","Иоанн","Евдокия","Округин"],["25М","21.02","21.02","Иоанн","Василий","Мария","Красильщиков?"],["37Ж","22.02","23.02","Антонина","Александр","Евдокия","Еловских?"]],"b":[["М23","17.02","18.02","Георгий","Павел","Вера","Скачков"],["М24","17.02","18.02","Евгений","-","Екатерина","-"],["Ж36","19.02","20.02","Антонина","Иоанн","Евдокия","Округин"],["М25","21.02","21.02","Иоанн","Василий","Мария","Букалышников?"],["Ж37","22.02","23.02","Антонина","Александр","Евдокия","Еловских"]]},{"leaf":34,"month":"Май и июнь","url":"https://metriki.gaso-ural.ru/show/images/1344130/","ref":[["М73","30.05","30.05","Александр","Иоанн","Матрона","Колесников?"],["Ж88","02.06","03.06","Анна","Василий","Александра","Митев?"],["Ж89","05.06","06.06","Мария","Василий","Ольга","Малагин?"]],"a":[["73М","30.05","30.05","Александр","Иоанн","Матрона","Колесников"],["88Ж","02.06","03.06","Анна","Василий","Александра","Мальцев?"],["89Ж","05.06","06.06","Мария","Василий","Ольга","Малагин?"]],"b":[["М73","30.05","30.05","Александр","Иоанн","Матрона","Колясников"],["Ж88","02.06","03.06","Анна","Василий","Александра","Мокеев?"],["Ж89","05.06","06.06","Мария","Василий","Ольга","Малыгин"]]},{"leaf":41,"month":"Июль","url":"https://metriki.gaso-ural.ru/show/images/1344086/","ref":[["М84","02.07","02.07","Василий","Георгий","Пелагия","Округин"],["М85","02.07","03.07","Василий","Димитрий","Елисавета","Бычков"],["М86","05.07","05.07","Сергий","Иоанн","Мария","Щербаков"],["Ж101","04.07","05.07","Анна","Иоанн","Евдокия","Порунов?"],["Ж102","05.07","06.07","Мария","Василий","Анна","Путкин?"]],"a":[["84М","02.07","02.07","Василий","Георгий","Пелагия","Округин"],["85М","02.07","03.07","Василий","Димитрий","Елисавета","Быков"],["86М","05.07","05.07","Сергий","Василий","Мария","Щербаков"],["101Ж","04.07","05.07","Анна","Иоанн","Евдокия","Порунов?"],["102Ж","05.07","06.07","Мария","Василий","Анна","Луткин?"]],"b":[["М84","02.07","02.07","Василий","Георгий","Пелагия","Округин"],["М85","02.07","03.07","Василий","Димитрий","Елисавета","Бычков"],["М86","05.07","05.07","Сергий","Иоанн","Мария","Щербаков"],["Ж101","04.07","05.07","Анна","Иоанн","Евдокия","Порунов?"],["Ж102","05.07","06.07","Мария","Василий","Анна","Дуткин?"]]},{"leaf":56,"month":"Сентябрь","url":"https://metriki.gaso-ural.ru/show/images/1344135/","ref":[["Ж142","19.09","20.09","Ираида","Андрей","Анна","Анисимов?"],["М116","20.09","21.09","Андрей","Василий","Наталия","Рыбаков"],["М117","22.09","22.09","Андрей","Петр","Татиана","Софронов?"],["Ж143","22.09","23.09","Пелагия","Феодор","Мария","Сорин?"],["М118","22.09","23.09","Андрей","Иоанн","Феодосия","Гаврилов"],["Ж144","25.09","25.09","Таисия","Василий","Мария","Аверин?"]],"a":[["142Ж","19.09","20.09","Ираида?","Андрей","Анна","Анисимов"],["116М","20.09","21.09","Андрей","Василий?","Наталия","Рыбалев?"],["117М","22.09","22.09","Андрей","Пётр","Татиана","?"],["143Ж","22.09","23.09","Пелагия","Феодор","Марья","Фокин?"],["118М","22.09","23.09","Андрей","Иоанн","Феодосия?","Гаврилов"],["144Ж","25.09","25.09","Таисия","Василий","Мария","Аверкин?"]],"b":[["Ж142","19.09","20.09","Ираида","Андрей","Анна","Анисимов"],["М116","20.09","21.09","Андрей","Василий","Наталия","Рыбаков"],["М117","22.09","22.09","Андрей","Пётр","Татиана","Софронов"],["Ж143","22.09","23.09","Пелагия","Феодор","Мария","Фокин"],["М118","22.09","23.09","Андрей","Иоанн","Феодосия","Гаврилов"],["Ж144","25.09","25.09","Таисия","Василий","Мария","Аверин"]]},{"leaf":73,"month":"Декабрь","url":"https://metriki.gaso-ural.ru/show/images/1343974/","ref":[["М163","08.12","08.12","Александр","Алексей","Анна","Назаров"],["М164","08.12","08.12","Стефан","Иоанн","Анастасия","Логичев?"],["М165","09.12","10.12","Николай","Георгий","Анна","Шипулин?"],["Ж176","11.12","11.12","Зоя","Григорий","Анна","Щербаков"],["М166","14.12","14.12","Григорий","Иоанн","Евдокия","Сорокин"]],"a":[["163М","08.12","08.12","Александр","Алексий","Анна","Назаров"],["164М","08.12","08.12","Стефан","Иоанн","Анастасия","Логичев?"],["165М","09.12","10.12","Николай","Георгий","Анна","Шитулин?"],["176Ж?","11.12","11.12","Зоя","Григорий","Анна","Щербаков"],["166М","14.12","14.12","Григорий","Иоанн","Евдокия","Сорокин"]],"b":[["М163","08.12","08.12","Александр","Алексей","Анна","Назаров"],["М164","08.12","08.12","Стефан","Иоанн","Анастасия","Логичев?"],["М165","09.12","10.12","Николай","Георгий","Анна","Шитлин?"],["Ж176","11.12","11.12","Зоя","Григорий","Анна","Щербаков"],["М166","14.12","14.12","Григорий","Иоанн","Евдокия","Сорокин"]]}];
 const el=id=>document.getElementById(id);
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
@@ -328,4 +427,52 @@ function setupSurname(){
  reveal();
 }
 setupSurname();
+function setupDeep(){
+ const data={"names":["Трифонов","Степанов","Косолапов","Округин","Рукавишников","Бычков","Щербаков","Рыбаков","Гаврилов","Назаров","Сорокин"],"thresholds":{"t5":0.2773495978562445,"t2":1.486345150593797},"pages":[{"scan":"1343983","leaf":1,"marks":[[9,"R",33,0.3308]],"control":[]},{"scan":"1344107","leaf":2,"marks":[[6,"L",52,0.3148],[8,"R",33,2.9929],[10,"L",28,0.3886]],"control":[]},{"scan":"1344111","leaf":3,"marks":[[1,"L",60,1.3808],[6,"L",82,3.6567],[8,"L",88,0.6245]],"control":[]},{"scan":"1344095","leaf":5,"marks":[],"control":[]},{"scan":"1344017","leaf":6,"marks":[[5,"L",81,0.8521]],"control":[]},{"scan":"1344031","leaf":7,"marks":[[8,"R",32,1.9652]],"control":[]},{"scan":"1343965","leaf":8,"marks":[[2,"R",76,2.8677]],"control":[]},{"scan":"1343990","leaf":9,"marks":[[7,"L",31,2.9841]],"control":[]},{"scan":"1344079","leaf":10,"marks":[[8,"L",42,3.4266]],"control":[[8,"Ж28","father"]]},{"scan":"1343917","leaf":11,"marks":[[1,"L",55,0.8786],[7,"L",30,3.7271]],"control":[[7,"Ж30","father"]]},{"scan":"1343930","leaf":12,"marks":[[1,"L",85,1.7288],[4,"L",28,5.7394],[9,"R",54,2.2024]],"control":[[4,"Ж33","father"]]},{"scan":"1343937","leaf":14,"marks":[[1,"R",33,0.3116],[3,"R",85,2.1117],[7,"L",69,1.8712],[8,"L",71,2.4206]],"control":[[3,"Ж39","godparent"],[7,"Ж40","father"]]},{"scan":"1344015","leaf":15,"marks":[[1,"L",71,0.3754]],"control":[]},{"scan":"1344110","leaf":16,"marks":[[4,"R",87,3.2513]],"control":[]},{"scan":"1344088","leaf":17,"marks":[],"control":[]},{"scan":"1344059","leaf":18,"marks":[[1,"R",33,0.5679],[4,"L",86,0.4426],[8,"R",33,0.962],[10,"R",55,0.7055]],"control":[[4,"М34","father"]]},{"scan":"1343929","leaf":19,"marks":[[1,"L",45,3.2059],[8,"L",57,3.6728]],"control":[[1,"Ж54","father"]]},{"scan":"1344050","leaf":20,"marks":[[1,"R",33,0.565],[6,"R",55,3.6305],[7,"R",55,0.5819],[8,"R",57,2.017]],"control":[]},{"scan":"1343991","leaf":21,"marks":[[1,"R",51,0.2936]],"control":[]},{"scan":"1344040","leaf":22,"marks":[[1,"R",29,1.2131],[8,"L",59,2.5926]],"control":[]},{"scan":"1343996","leaf":23,"marks":[[6,"L",70,1.8677]],"control":[]},{"scan":"1344085","leaf":24,"marks":[[2,"L",66,4.6224],[5,"L",30,3.4337]],"control":[]},{"scan":"1344024","leaf":25,"marks":[[0,"R",82,3.6737],[6,"R",66,3.711]],"control":[]},{"scan":"1343986","leaf":26,"marks":[[3,"L",57,3.6573],[9,"R",32,0.5514],[10,"R",61,3.0611]],"control":[[3,"М52","father"]]},{"scan":"1343944","leaf":27,"marks":[[1,"L",77,0.3464],[3,"L",74,3.0308]],"control":[[3,"М57","father"]]},{"scan":"1344106","leaf":28,"marks":[[7,"R",33,0.9591]],"control":[]},{"scan":"1344133","leaf":29,"marks":[[0,"L",45,0.5735],[4,"L",72,5.4108],[8,"L",58,3.1121]],"control":[]},{"scan":"1343916","leaf":30,"marks":[[7,"R",76,0.5374],[8,"L",32,2.3282]],"control":[]},{"scan":"1343928","leaf":31,"marks":[[8,"L",67,3.369]],"control":[]},{"scan":"1344070","leaf":32,"marks":[[8,"R",71,3.4533],[10,"R",97,1.1408]],"control":[]},{"scan":"1344069","leaf":33,"marks":[[1,"L",27,1.4745],[3,"L",27,3.6016],[6,"R",58,2.1756],[9,"R",74,0.6572],[10,"R",76,0.5775]],"control":[[3,"Ж86","father"]]},{"scan":"1343924","leaf":35,"marks":[[6,"L",84,4.0358],[8,"L",83,2.4813]],"control":[[6,"Ж93","father"]]},{"scan":"1344016","leaf":36,"marks":[],"control":[]},{"scan":"1344061","leaf":37,"marks":[[1,"R",83,0.8876],[9,"R",76,0.4797],[10,"R",76,0.3785]],"control":[]},{"scan":"1343919","leaf":38,"marks":[],"control":[]},{"scan":"1344054","leaf":39,"marks":[[6,"R",51,2.8989],[9,"R",54,0.4454],[10,"R",54,0.5446]],"control":[[6,"М80","godparent"]]},{"scan":"1344034","leaf":40,"marks":[[1,"L",65,0.3569],[7,"L",31,2.7897]],"control":[[7,"М83","father"]]},{"scan":"1343972","leaf":42,"marks":[[1,"L",84,2.1154],[3,"L",48,3.7077],[6,"L",72,2.1329]],"control":[[3,"Ж104","father"],[6,"Ж106","father"]]},{"scan":"1343943","leaf":43,"marks":[[1,"R",71,0.6914]],"control":[]},{"scan":"1343977","leaf":44,"marks":[[1,"L",71,1.6101],[10,"R",83,0.6512]],"control":[]},{"scan":"1343927","leaf":45,"marks":[[1,"R",25,0.6057],[8,"L",34,1.5303],[9,"L",68,3.7536]],"control":[[9,"Ж116","father"]]},{"scan":"1343951","leaf":46,"marks":[[1,"L",44,1.279],[5,"R",61,2.1352],[7,"L",88,3.8165]],"control":[[5,"Ж119","godparent"],[7,"Ж120","father"]]},{"scan":"1344065","leaf":47,"marks":[[3,"L",43,3.4241]],"control":[[3,"М94","father"]]},{"scan":"1344013","leaf":48,"marks":[[6,"R",73,2.756],[8,"L",30,4.2552]],"control":[[8,"М96","father"]]},{"scan":"1343910","leaf":49,"marks":[[7,"L",69,3.6582],[9,"R",23,0.3779]],"control":[[7,"Ж124","father"]]},{"scan":"1343971","leaf":50,"marks":[[7,"L",68,0.712],[8,"L",75,2.5245],[9,"R",41,2.8177]],"control":[]},{"scan":"1344033","leaf":51,"marks":[[1,"L",31,2.3384],[6,"L",89,2.5445]],"control":[[6,"Ж131","father"]]},{"scan":"1344139","leaf":52,"marks":[[3,"R",62,2.8409],[7,"R",58,3.6673]],"control":[]},{"scan":"1344029","leaf":53,"marks":[[8,"L",58,3.2437]],"control":[]},{"scan":"1344001","leaf":54,"marks":[[6,"R",90,3.4101]],"control":[]},{"scan":"1344108","leaf":55,"marks":[[1,"L",44,1.5001]],"control":[]},{"scan":"1343925","leaf":57,"marks":[[8,"L",80,3.0242],[9,"L",91,2.5033]],"control":[]},{"scan":"1344112","leaf":58,"marks":[],"control":[]},{"scan":"1343912","leaf":59,"marks":[],"control":[]},{"scan":"1344082","leaf":60,"marks":[],"control":[]},{"scan":"1344043","leaf":61,"marks":[[8,"R",29,4.0906]],"control":[]},{"scan":"1344113","leaf":62,"marks":[[1,"R",33,0.4629],[4,"R",45,2.0641],[5,"L",73,2.0669]],"control":[[5,"Ж158","father"]]},{"scan":"1343955","leaf":63,"marks":[],"control":[]},{"scan":"1344021","leaf":64,"marks":[[0,"R",88,3.5608],[1,"R",81,0.6544]],"control":[]},{"scan":"1344075","leaf":65,"marks":[[1,"R",30,1.7177],[7,"R",77,0.4012]],"control":[]},{"scan":"1343968","leaf":66,"marks":[[1,"R",30,0.8808],[3,"R",30,3.0939],[6,"R",84,3.4238]],"control":[[6,"М145","godparent"]]},{"scan":"1344000","leaf":67,"marks":[[1,"R",55,0.8907],[8,"L",31,4.1265]],"control":[]},{"scan":"1344012","leaf":68,"marks":[[1,"L",75,0.4151],[8,"R",38,1.8051],[10,"L",37,1.0673]],"control":[]},{"scan":"1344134","leaf":69,"marks":[[1,"R",28,0.5762],[4,"R",83,3.262],[5,"L",82,2.6685]],"control":[[5,"М153","father"]]},{"scan":"1343931","leaf":70,"marks":[[0,"R",70,0.4912],[1,"R",50,1.0425],[2,"R",41,0.3636],[7,"R",70,0.631],[9,"R",41,0.8164],[10,"R",67,2.8509]],"control":[]},{"scan":"1343956","leaf":71,"marks":[],"control":[]},{"scan":"1344046","leaf":72,"marks":[[6,"L",42,3.7584],[8,"L",72,3.0601]],"control":[[6,"Ж175","father"]]},{"scan":"1343920","leaf":74,"marks":[[1,"L",85,2.3402],[3,"L",85,1.5939],[4,"R",31,3.4403],[7,"L",37,0.4101]],"control":[[3,"Ж179","father"]]},{"scan":"1343906","leaf":75,"marks":[[1,"L",77,1.42],[8,"R",75,0.8797],[10,"R",34,0.5144]],"control":[]},{"scan":"1344143","leaf":76,"marks":[],"control":[]}]};
+ const stats=scanStats(data);
+ const select=el('deep-name'),list=el('deep-list');
+ el('deep-counts').textContent='Из '+stats.controls+' известных сочетаний фамилии и разворота программа отметила '+stats.pairs+'. Когда мы посмотрели, куда попала рамка, в '+stats.located+' случаях она оказалась на строке отца в нужной записи. Ещё '+stats.other+' отметок по другим сочетаниям требуют отдельной проверки. Они могут относиться к другим людям или к непроиндексированным записям.';
+ function reply(key){
+  el('deep-answer').hidden=false;
+  el('deep-reply').textContent=(key==='a'?'Верно. ':'')+'Михаил Округин — отец Евдокии.';
+
+ }
+ el('deep-a').onclick=()=>reply('a');
+ el('deep-b').onclick=()=>reply('b');
+ el('deep-skip').onclick=()=>reply('skip');
+ for(const name of data.names.slice().sort((a,b)=>a.localeCompare(b,'ru'))){
+  const item=scanSummary(data,name);
+  if(item.candidates.length)select.add(new Option(name,name));
+ }
+ select.value='Округин';
+ function updateList(){
+  const s=scanSummary(data,select.value);
+  const items=s.candidates.slice().sort((a,b)=>Number(!!b.number)-Number(!!a.number)||a.leaf-b.leaf);
+  list.replaceChildren();
+  el('deep-summary').textContent='Разворотов с отметками — '+items.length+'. Проценты показывают расстояние от верхнего края скана.';
+  const extra=node('details','');
+  extra.append(node('summary','Остальные отметки · '+(items.length-4)));
+  items.forEach((r,i)=>{
+   const card=node('div',''),a=node('a','Лист '+r.leaf+' об. ↗');
+   card.className='reading';a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+   a.onclick=()=>{};
+   const where=node('div','');where.append(a,node('small',r.side+' · '+r.percent+'% сверху'));
+   card.append(where,node('span',scanLabel(r)));
+   (i<4?list:extra).append(card);
+  });
+  if(items.length>4)list.append(extra);
+  el('deep-md').onclick=()=>{
+   const a=node('a','');
+   a.href=URL.createObjectURL(new Blob([scanMarkdown(data,s)],{type:'text/markdown;charset=utf-8'}));
+   a.download='Сканы — '+s.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+
+  };
+ }
+ select.onchange=()=>{updateList();};
+ el('deep-original').onclick=()=>{};
+ el('deep-tool').onclick=()=>{};
+ el('deep-offer').onclick=()=>{};
+ updateList();
+}
+setupDeep();
 </script></body></html>

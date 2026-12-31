@@ -73,4 +73,59 @@ function surnameMarkdown(report){
    '- [ ] Сверить фамилию по оригиналу и соседним буквам.');
  return out.join('\n');
 }
-if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare,surnameList,surnameReport,surnameMarkdown};
+function scanSummary(data,name){
+ const {names,thresholds,pages}=data;
+ const idx=names.findIndex(n=>normal(n)===normal(name));
+ if(idx===-1)throw Error('Для этого опыта выберите одну из фамилий из --scan-names.');
+ const candidates=[],references=[];
+ const pairIds=new Set();
+ for(const p of pages){
+  const evidence=p.marks.find(m=>m[0]===idx);
+  const control=p.control.find(c=>c[0]===idx);
+  const row={leaf:p.leaf,url:'https://metriki.gaso-ural.ru/show/images/'+p.scan+'/',number:control?.[1]||''};
+  if(evidence){
+   const [,side,y,score]=evidence;
+   row.side=side==='L'?'слева':side==='R'?'справа':'на листе';
+   row.percent=y;row.score=score;
+   row.level=score>=thresholds.t2?'высокий':'возможный';
+   candidates.push(row);
+   if(control)pairIds.add(p.scan);
+  }
+  if(control){
+   row.check=control[2];
+   references.push(row);
+  }
+ }
+ return {name:names[idx],candidates,references,pairs:pairIds.size,located:references.filter(r=>r.check==='father').length};
+}
+function scanStats(data){
+ const rows=data.names.map(n=>scanSummary(data,n));
+ const sum=f=>rows.reduce((n,r)=>n+f(r),0);
+ return {pages:data.pages.length,names:rows.length,checks:data.pages.length*rows.length,
+   total:sum(r=>r.candidates.length),controls:sum(r=>r.references.length),
+   pairs:sum(r=>r.pairs),located:sum(r=>r.located),other:sum(r=>r.candidates.length-r.pairs),
+   high:sum(r=>r.candidates.filter(x=>x.level==='высокий').length),
+   highPairs:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.number).length),
+   highLocated:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.check==='father').length)};
+}
+function scanLabel(row){
+ if(row.check==='father')return 'Рамка на строке отца в '+row.number+'.';
+ if(row.check==='godparent')return 'В указателе '+row.number+', рамка у восприемников.';
+ if(row.check==='other')return 'В указателе '+row.number+', рамка в другом месте.';
+ if(row.check==='miss')return 'Отец указан в '+row.number+'. Проверьте вручную.';
+ return 'Проверьте роль по заголовку графы.';
+}
+function scanMarkdown(data,s){
+ const out=['# '+s.name+' · поиск по сканам, Верхние Серги, 1916','',
+  'ГАСО, ф. 6, оп. 11, д. 403. Сверка готового прогона DeepHoard по '+data.pages.length+' разворотам. Для каждого разворота оставлено одно место с наибольшим баллом по этой фамилии, если оно достигло нижнего порога.','',
+  'Процент показывает расстояние от верхнего края. Рамка может попасть на другую запись. Фамилии в указателе заполнены частично. Отсутствие отметки не исключает человека.',''];
+ for(const r of s.candidates)out.push('- [ ] [Лист '+r.leaf+' об.]('+r.url+') · '+r.side+', около '+r.percent+'% сверху. '+scanLabel(r));
+ const misses=s.references.filter(r=>r.check==='miss');
+ if(misses.length){
+  out.push('','## Дополнительно сверить по указателю','');
+  for(const r of misses)out.push('- [ ] [Лист '+r.leaf+' об.]('+r.url+') · '+r.number+'.');
+ }
+ out.push('','[Как читать графы](https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html#deephoard)','','Не приписывайте родство по одному совпадению фамилии. Сверьте роль, имя ребёнка, родителей и даты.');
+ return out.join('\n');
+}
+if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare,surnameList,surnameReport,surnameMarkdown,scanSummary,scanStats,scanMarkdown};

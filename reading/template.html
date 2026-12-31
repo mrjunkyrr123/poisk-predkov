@@ -5,8 +5,8 @@
 __CSP__
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как ИИ читает метрическую книгу — тест на шести сканах | Моя родословная</title>
-<meta name="description" content="Вставьте ответ нейросети и сверьте по семи графам. Сравните два чтения 29 записей о рождении в Верхних Сергах. Ссылки на сканы, задание и отчёт Markdown.">
+<title>Как ИИ читает метрические книги · Поиск фамилий с DeepHoard</title>
+<meta name="description" content="Как DeepHoard ищет фамилии на 70 разворотах и как проверить чтение ИИ на шести других сканах. Пример с Округиными, ссылки на ГАСО и отчёт в Markdown.">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html">
 <style>
 :root{--ink:#123f35;--pine:#245343;--bronze:#805d32;--paper:#fbf8ef;--line:#d5cebb}
@@ -78,6 +78,19 @@ footer{padding:20px 0}
 #family-list article>div .same{background:#e2edde}
 #family-list b{color:var(--ink)}
 @media(max-width:580px){#family-list article>div{grid-template-columns:1fr}#family-list article>div div{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:4px}#family-list article{padding:12px}}
+#deephoard{border-top:1px solid var(--line);margin:28px 0 0;padding-top:20px;scroll-margin-top:6px}
+#deep-case h3{margin:0 0 10px}
+#deep-name{width:min(100%,360px)}
+#deep-case .actions{margin-bottom:0;gap:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#deep-case button{padding:9px 5px}
+#deep-answer{margin:16px 0 0;color:var(--ink)}
+.deep-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.deep-pair div{padding:16px;background:#fffcf4;border-radius:8px;line-height:1.45}
+.deep-pair b{display:block;font:normal 27px Georgia,serif;margin:5px 0}
+#deep-list .reading{grid-template-columns:1fr 2fr}
+#deep-list .reading a{font-weight:bold}
+#deep-method summary{font-size:16px}
+@media(max-width:600px){#deep-case .actions{grid-template-columns:repeat(2,minmax(0,1fr))}#deep-skip{grid-column:span 2}.deep-pair{grid-template-columns:1fr}#deep-list .reading{grid-template-columns:1fr 1.4fr;gap:8px}#deep-list .reading small{font-size:14px}}
 @media(max-width:620px){
 header div{min-height:58px}.brand{font-size:18px;gap:5px}.crest{height:28px;width:26px}header a{font-size:13px}
 body{font-size:16px}.box{padding:15px}.meta{font-size:11px}
@@ -97,7 +110,7 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 <h1>Как ИИ читает <span>метрическую книгу?</span></h1>
 <p>Мы дважды дали ИИ одни и те же рукописные страницы. В 29 записях совпали все даты крещения, а фамилии отцов без оговорок совпали лишь 10 раз.</p>
 <div id="workspace" hidden>
-<div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a></div>
+<div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a><a href="#deephoard">Найти фамилию с DeepHoard ↓</a></div>
 <details id="surname">
 <summary>Быков или Бычков? Найти фамилию в двух чтениях</summary>
 <p>Выберите написание из любого чтения или из указателя. Покажем одну и ту же строку во всех трёх версиях, даже если фамилию в одной из них прочитали иначе.</p>
@@ -128,7 +141,38 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 <div id="error" role="alert"></div>
 <div class="actions"><button id="check">Сверить с указателем</button><small>Без регистрации и оплаты</small></div>
 <small>Работает без сети. Ссылки на сканы и услуги откроются в интернете. Для теста подходят только эти шесть сканов. Если поменяете лист, черновик останется в этой вкладке.</small>
-</section></div>
+</section>
+<section id="deephoard" aria-labelledby="deep-title">
+<div class="meta">Поиск по фамилии · Верхние Серги, 1916 год</div>
+<h2 id="deep-title">Как искать фамилию на сканах с DeepHoard</h2>
+<p>Программа отмечает строку, где может быть нужная фамилия. На одном развороте эта фамилия встретилась дважды. Как понять, где записан отец?</p>
+<div class="box" id="deep-case">
+<h3>Чей отец Михаил Округин?</h3>
+<p>Двух девочек крестили 26 февраля. DeepHoard выделил «Округина» в строке Лидии. Откройте <a id="deep-original" target="_blank" rel="noopener noreferrer" href="https://metriki.gaso-ural.ru/show/images/1343937/">лист 14 об. — 15 ↗</a> и сравните записи № 39 и 41 в женской графе.</p>
+<div class="actions"><button id="deep-a">Евдокии</button><button id="deep-b">Лидии</button><button class="ghost" id="deep-skip">Показать ответ</button></div>
+<div id="deep-answer" hidden>
+<strong id="deep-reply" role="status"></strong>
+<div class="deep-pair">
+<div><small>№ 39 · слева · родители</small><b>Евдокия</b>Отец — Михаил Округин. Именно эта графа отвечает на вопрос.</div>
+<div><small>№ 41 · справа · восприемники</small><b>Лидия</b>Округина записана как крёстная. Отец Лидии — Павел, его имя слева.</div>
+</div>
+</div>
+</div>
+<h3>Проверьте другие отметки в этой книге</h3>
+<p>Программа проверила 11 фамилий на 70 разворотах. Здесь можно посмотреть готовые результаты. Своё фото загружать не нужно.</p>
+<label for="deep-name">Фамилия для сверки</label>
+<select id="deep-name"></select>
+<p id="deep-summary" aria-live="polite"></p>
+<div id="deep-list"></div>
+<div class="actions"><button class="ghost" id="deep-md">Скачать список · MD</button><a id="deep-offer" href="#offer">Узнать цену проверки моей записи ↓</a></div>
+<details id="deep-method"><summary>Как проверяли результат</summary>
+<p>Для второго опыта взяли 325 записей о рождении на 70 разворотах из той же книги. Первые шесть разворотов в этот подсчёт не включены. Запросы оставили прежними. До запуска нашли 27 случаев, где на развороте в указателе есть фамилия отца из списка.</p>
+<p id="deep-counts"></p>
+<p>Для каждой фамилии на развороте программа выбирает одно место. Другие упоминания могут остаться за пределами рамки. Указатель неполный, а повторное чтение сделано с тех же изображений. Эти числа относятся к одной книге.</p>
+<p>Проверить свои копии можно в <a id="deep-tool" href="https://deephoard.org/" target="_blank" rel="noopener noreferrer">DeepHoard ↗</a>. В браузере на компьютере с WebGPU выберите набор моделей, затем папку с разрешёнными к обработке сканами. Задайте фамилию в мужской форме. Мы использовали <a href="https://github.com/DenisGradov/DeepHoard/tree/cf34fe50aef373202d928021a1bf58f53e41b374/web/app" target="_blank" rel="noopener noreferrer">открытый код веб-версии</a>, компактную модель и JPEG шириной 1700 пикселей. Более крупные копии и другая версия программы могут дать другие результаты.</p>
+</details>
+</section>
+</div>
 <noscript><p>Для сравнения включите JavaScript. <a href="https://moya-rodoslovnaya.ru/assets/chtenie-29.md">Скачать результаты двух чтений</a>.</p></noscript>
 <section id="method"><h2>Что считается совпадением</h2>
 <p>Для примера взяли два сеанса ИИ из одного семейства. Показывали сканы в разном порядке без подсказок. Сравнили их ответы друг с другом. Для вашего ответа берём текущий указатель проекта, который уже исправляли по рукописи.</p>
@@ -253,4 +297,52 @@ function setupSurname(){
  reveal();
 }
 setupSurname();
+function setupDeep(){
+ const data=__DEEP__;
+ const stats=scanStats(data);
+ const select=el('deep-name'),list=el('deep-list');
+ el('deep-counts').textContent='Из '+stats.controls+' известных сочетаний фамилии и разворота программа отметила '+stats.pairs+'. Когда мы посмотрели, куда попала рамка, в '+stats.located+' случаях она оказалась на строке отца в нужной записи. Ещё '+stats.other+' отметок по другим сочетаниям требуют отдельной проверки. Они могут относиться к другим людям или к непроиндексированным записям.';
+ function reply(key){
+  el('deep-answer').hidden=false;
+  el('deep-reply').textContent=(key==='a'?'Верно. ':'')+'Михаил Округин — отец Евдокии.';
+
+ }
+ el('deep-a').onclick=()=>reply('a');
+ el('deep-b').onclick=()=>reply('b');
+ el('deep-skip').onclick=()=>reply('skip');
+ for(const name of data.names.slice().sort((a,b)=>a.localeCompare(b,'ru'))){
+  const item=scanSummary(data,name);
+  if(item.candidates.length)select.add(new Option(name,name));
+ }
+ select.value='Округин';
+ function updateList(){
+  const s=scanSummary(data,select.value);
+  const items=s.candidates.slice().sort((a,b)=>Number(!!b.number)-Number(!!a.number)||a.leaf-b.leaf);
+  list.replaceChildren();
+  el('deep-summary').textContent='Разворотов с отметками — '+items.length+'. Проценты показывают расстояние от верхнего края скана.';
+  const extra=node('details','');
+  extra.append(node('summary','Остальные отметки · '+(items.length-4)));
+  items.forEach((r,i)=>{
+   const card=node('div',''),a=node('a','Лист '+r.leaf+' об. ↗');
+   card.className='reading';a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+   a.onclick=()=>{};
+   const where=node('div','');where.append(a,node('small',r.side+' · '+r.percent+'% сверху'));
+   card.append(where,node('span',scanLabel(r)));
+   (i<4?list:extra).append(card);
+  });
+  if(items.length>4)list.append(extra);
+  el('deep-md').onclick=()=>{
+   const a=node('a','');
+   a.href=URL.createObjectURL(new Blob([scanMarkdown(data,s)],{type:'text/markdown;charset=utf-8'}));
+   a.download='Сканы — '+s.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+
+  };
+ }
+ select.onchange=()=>{updateList();};
+ el('deep-original').onclick=()=>{};
+ el('deep-tool').onclick=()=>{};
+ el('deep-offer').onclick=()=>{};
+ updateList();
+}
+setupDeep();
 </script></body></html>

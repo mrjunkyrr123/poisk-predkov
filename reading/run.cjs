@@ -1,13 +1,16 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const pages=require('./pages.json');
-const {parse,compare,names,fields,surnameList,surnameReport,surnameMarkdown}=require('./score.cjs');
+const {parse,compare,names,fields,surnameList,surnameReport,surnameMarkdown,scanSummary,scanStats,scanMarkdown}=require('./score.cjs');
 const reference='ГАСО, ф. 6, оп. 11, д. 403. Введенская церковь Верхнесергинского завода, 1916 год.';
 const note='Сравнение по положению строк. Совпадение не доказывает правильность чтения или родство. День рождения Ж13 спорный, возможны 14 и 16 января.';
 const help=[
  'node run.cjs                       Два готовых чтения, 29 записей',
  'node run.cjs --surnames            Написания фамилий из трёх версий',
  'node run.cjs --surname Бычков      Совпадения и расхождения в одной строке',
+ 'node run.cjs --scan-names          11 фамилий в опыте на 70 разворотах',
+ 'node run.cjs --scans Округин       Где поиск выделил фамилию',
+ 'node run.cjs --scan-stats          Сколько рамок попало на строку отца',
  'node run.cjs --prompt              Задание без подсказок',
  'node run.cjs --sources             Ссылки на шесть сканов',
  'node run.cjs --leaf 4 january.txt  Проверка одного листа по указателю',
@@ -70,6 +73,19 @@ function run(args){
  if(cmd.length===2&&cmd[0]==='--surname'){
   const result=surnameReport(pages,cmd[1]);
   return json?JSON.stringify(result,null,2):surnameMarkdown(result);
+ }
+ if(cmd.length===1&&['--scan-names','--scan-stats'].includes(cmd[0])){
+  const data=require('./scan-results.json');
+  if(cmd[0]==='--scan-names')return json?JSON.stringify(data.names):data.names.join('\n');
+  const s=scanStats(data);
+  return json?JSON.stringify(s,null,2):['# Поиск по '+s.pages+' разворотам','',
+    'Сочетаний фамилии и разворота — '+s.checks+'. Отметок — '+s.total+'.',
+    'Из '+s.controls+' контрольных пар отмечено '+s.pairs+'. На строке отца в нужной записи — '+s.located+'.',
+    'Других отметок для проверки — '+s.other+'.'].join('\n');
+ }
+ if(cmd.length===2&&cmd[0]==='--scans'){
+  const data=require('./scan-results.json'),result=scanSummary(data,cmd[1]);
+  return json?JSON.stringify(result,null,2):scanMarkdown(data,result);
  }
  let items;
  if(!cmd.length)items=pages.flatMap(p=>compare(p));

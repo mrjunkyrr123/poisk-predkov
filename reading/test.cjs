@@ -45,6 +45,26 @@ const pipe=input=>spawnSync(process.execPath,[path.join(__dirname,'run.cjs'),'--
 assert.deepEqual(JSON.parse(pipe(one).stdout),single);
 const bad=pipe('PRIVATE');assert(bad.status!==0&&bad.stdout===''&&!bad.stderr.includes('PRIVATE'));
 assert(!run(['--prompt']).includes('Мария'));assert.equal(run(['--sources']).split('\n').length,6);
+const scans=require('./scan-results.json');
+const scanNames=JSON.parse(run(['--scan-names','--json']));
+assert.equal(new Set(scanNames).size,11);
+assert.equal(new Set(scans.pages.map(p=>p.scan)).size,70);
+assert(!scans.pages.some(s=>pages.some(p=>s.leaf===p.leaf)));
+const tally=JSON.parse(run(['--scan-stats','--json']));
+assert.deepEqual(tally,{"pages":70,"names":11,"checks":770,"total":133,"controls":27,"pairs":27,"located":23,"other":106,"high":78,"highPairs":26,"highLocated":22});
+for(const n of scanNames){
+ const result=JSON.parse(run(['--scans',n.toUpperCase(),'--json']));
+ assert.equal(n,result.name);assert(result.candidates.length);
+ for(const r of result.candidates){
+  assert.match(r.url,/^https:\/\/metriki\.gaso-ural\.ru\/show\/images\/\d+\/$/);
+  assert(r.percent>0&&r.percent<100);
+  if(r.check==='father')assert.equal(r.side,'слева');
+ }
+}
+assert.match(run(['--scans','Назаров']),/Ж116/);
+assert.match(run(['--scans','Округин']),/1343937.*справа.*Ж39.*восприемников/);
+assert.throws(()=>run(['--scans','ЛичнаяФамилия']),e=>/--scan-names/.test(e.message)&&!e.message.includes('ЛичнаяФамилия'));
+assert(!read('index.html').includes('__DEEP__'));console.log('PASS DeepHoard 70 pages, 770 checks, 27 references and 23 father lines');
 const options=JSON.parse(run(['--surnames','--json']));
 assert.equal(options.length,43);
 const lookup=s=>JSON.parse(run(['--surname',s,'--json']));

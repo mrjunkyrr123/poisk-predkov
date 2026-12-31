@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Как узнать город по старой фотографии · Поиск фотоателье по фамилии</title>
-<meta name="description" content="Сверьте фамилию и адрес на обороте фотографии с 16 снимками из 9 городов. Как отличить фотографа от дарителя и литографии. Ещё 66 разделов справочника.">
+<meta name="description" content="Как определить город по старой фотографии. Поиск по фамилии фотографа и адресу в нескольких губерниях, 16 примеров надписей и сверка по справочнику.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
@@ -66,6 +66,16 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #match-actions{padding:16px 0}#match-actions button{margin:0 12px 8px 0}
 #match-count{scroll-margin:76px}#match-count:empty,#mounts:empty{display:none}
 #check-photo>small{margin-top:12px}
+.go-directory{margin:16px 0 0;padding:14px 16px;border:1px solid #d5c9b0;border-radius:12px;background:#fffdf6}
+.go-directory a{font-weight:600;display:inline-block;padding:6px 0}
+#manual [hidden]{display:none}
+#manual .inspect-row{display:block;color:#154c3f;background:transparent;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0;border:0;font-size:15px}
+#region-options{padding:10px 16px;background:#ebeede;border-radius:12px}
+#region-options label{margin:0 0 10px}
+#lines{white-space:pre;overflow:auto;tab-size:2;line-height:24px}
+#check-photo .pair label:last-child{margin-bottom:0}
+#manual-offer{display:inline-block;padding:12px 0}
+@media(max-width:540px){.intro p{margin:6px 0}.intro h1{font-size:34px}.intro{margin:20px 0 10px}#check-photo h2{margin-bottom:5px}#check-photo .pair{margin-top:12px}}
 
 @media(max-width:540px){.pair{display:block}.row{display:block}nav{gap:4px 10px}}</style></head>
 <body>
@@ -83,7 +93,7 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <p role="status" id="match-count"></p><div id="mounts"></div>
 <div id="match-actions" hidden><button type="button" id="save-mark">Скачать сверку · MD</button> <a href="#offer">Узнать цену ручной сверки ↓</a></div>
 <small>Поля остаются в браузере. В подборке указаны адреса и роли по описаниям снимков из коллекции «История России в документах». Город ателье сам по себе не доказывает, где жила семья.</small>
-<p><a href="#manual">Другие фамилии и города · 66 разделов справочника ↓</a></p>
+<div class="go-directory"><a href="#manual" id="to-directory">Найти фотографа по справочнику ↓</a><small>Можно искать сразу по нескольким губерниям. Фамилию и адрес перенесём в пустые поля.</small></div>
 </section>
 <div class="work">
 <section class="panel"><span class="tag">Разбор паспарту</span><h2>Два города на картоне</h2>
@@ -98,18 +108,20 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <p id="demo-note" role="status"></p><div id="example-results"></div>
 <small>Три сокращённые подсказки из <a href="https://rusalbom.ru/foto-atelie.html#foto-atelie-tver" rel="noopener noreferrer" target="_blank">тверского раздела ↗</a>. На Почтовой площади указаны два Орлова. Смените условие выше, чтобы сравнить их.</small></aside>
 </div>
-<section class="info" id="manual"><span class="tag">Ваш снимок · Без регистрации</span><h2>Проверить по справочнику</h2>
-<p>Для расширенного поиска выберите раздел «Большого Русского Альбома». Скопируйте нужные строки из одного города и вставьте ниже. Если город неизвестен, найдите фамилию на всей странице сочетанием Ctrl+F или через меню браузера.</p>
+<section class="info" id="manual"><span class="tag">Ваш снимок · Без регистрации</span><h2>Поиск по фамилии фотографа в разных городах</h2>
+<p>Откройте «Большой Русский Альбом» и скопируйте список вместе с заголовками. Если город неизвестен, можно вставить сразу несколько губерний или весь текст страницы. Поиск работает в этом окне.</p>
 <label>Город или регион<select id="area" autocomplete="off"><option value="">Весь справочник</option></select></label>
 <a id="catalog" href="https://rusalbom.ru/foto-atelie.html" rel="noopener noreferrer" target="_blank">Открыть справочник ↗</a>
-<label>Строки справочника<textarea id="lines" rows="5" spellcheck="false" maxlength="160000" placeholder="По одному упоминанию на строку. Сохраните инициалы и адреса." autocomplete="off"></textarea></label>
+<label>Строки справочника<textarea id="lines" rows="5" spellcheck="false" wrap="off" placeholder="Вставьте строки вместе с заголовками губерний. По одному упоминанию на строку." autocomplete="off"></textarea></label>
 <label>Фамилия фотографа или название ателье<input id="name" maxlength="75" autocomplete="off" spellcheck="false" placeholder="Например, Орловъ"></label>
 <div class="pair"><label>Инициалы, если видны<input id="initials" maxlength="12" placeholder="Д. И." autocomplete="off"></label>
 <label>Часть адреса<input id="address" maxlength="80" placeholder="Губченко" autocomplete="off"></label></div>
 <small>Поиск учитывает старое написание. «Орловъ» и «Орлов» совпадут. Формы «Орлов» и «Орлова» проверяйте отдельно. Для адреса можно ввести начало слова. Поля остаются в браузере.</small>
 <div class="actions"><button id="check">Сверить строки</button><button id="clear">Очистить</button></div>
+<div id="region-options" hidden><label>Где встретилась фамилия<select id="region" autocomplete="off"></select></label>
+<small>Рядом со строкой указан ближайший заголовок губернии или области. Сверьте город внутри раздела. В одном разделе может быть несколько городов.</small></div>
 <p role="status" id="notice"></p><div id="result"></div>
-<button type="button" id="save" hidden>Скачать сверку · MD</button>
+<div class="actions"><button type="button" id="save" hidden>Скачать сверку · MD</button><a id="manual-offer" hidden href="#offer">Уточнить цену проверки надписи ↓</a></div>
 <small>Поиск сравнивает слова в одной строке. Инициалы сверяются с первыми буквами соседних слов. Совпадение может относиться к партнёру или владельцу дома. В файле будут введённые подсказки и найденные строки.</small>
 <noscript><p>Для местного поиска включите JavaScript. Можно также вручную сверить фамилию и адрес в справочнике выше.</p></noscript></section>
 <section class="info"><h2>Если надписи не видно</h2><p>Осмотрите лицевую сторону у нижнего края. На копии снимка попробуйте усилить контраст. Если оборот заклеен, спросите родных о другом экземпляре. Запишите, от кого он достался.</p>
@@ -240,16 +252,46 @@ for(const b of document.querySelectorAll('.trials button'))b.onclick=()=>{
 const examples=['Орлов Валериан Логинович · Никольская','Орлов Дмитрий Иванович · дом Губченко / Почтовая площадь','Орлов Логин Васильевич · Почтовая площадь / Миллионная'];
 // Match a complete word or hyphenated name. Read initials before or after a surname.
 // These are references to text, not identities or a date of exposure.
+function directoryHeading(line){
+ if(line.length>86 || !/^[А-ЯЁІѢѲЪ ()–—-]+$/u.test(line))return '';
+ if(!/(?: ГУБЕРН[ИІ]Я| ОБЛАСТЬ| КРАЙ|^(?:ЛИФЛЯНДИЯ|КУРЛЯНДИЯ|ФИНЛЯНДИЯ|ЭСТЛЯНДИЯ))$/u.test(line))return '';
+ return line.toLowerCase().replace(/(^|[-(])([а-яё])/gu,(_,p,c)=>p+c.toUpperCase());
+}
+function transferHints(){
+ if(['name','initials','address'].some(id=>by(id).value.trim()))return;
+ const mark=clean(by('mark').value);
+ const parts=mark.replace(/^(?:фотограф(?:ия|а)?|ателье|фотоателье)\s+/iu,'').trim().split(/[\s.]+/u).filter(Boolean);
+ const single=s=>/^\p{L}$/u.test(s);
+ let initials='';
+ while(parts.length&&single(parts[0]))initials+=parts.shift();
+ if(!initials)while(parts.length&&single(parts.at(-1)))initials=parts.pop()+initials;
+ const surname=parts.join(' ');
+ if(/^(?:от|бывшая|быв|лит|литография)(?:\s|$)/iu.test(surname))return;
+ if(surname.length<=75&&/^[\p{L}’' -]+$/u.test(surname)&&initials.length<=2){
+  by('name').value=surname;
+  by('initials').value=Array.from(initials,x=>x.toUpperCase()+'.').join(' ');
+ }
+ const street=clean(by('street').value);
+ if(street.length<=80)by('address').value=street;
+ resetResults();
+}
+by('to-directory').onclick=transferHints;
 function compare(raw,last,ini,place){
+ if(raw.length>500000)return {message:'Вставьте до 500 000 знаков за один раз. Разделите текст по губерниям.'};
  const wanted=tokens(last),initials=tokens(ini).join(''),addr=tokens(place);
  const useful=wanted.join('').length>=2&&wanted.length<=6&&wanted.every(w=>/^\p{L}+$/u.test(w));
  if(!useful)return {message:'Укажите фамилию или название ателье без инициалов.'};
  if(!/^\p{L}{0,2}$/u.test(initials)||/[^\p{L}.\s]/u.test(ini))return {message:'Укажите одну или две буквы инициалов.'};
  if(place.trim()&&(!addr.length||addr.some(t=>t.length===1&&!/^\d$/.test(t))))return {message:'Введите часть адреса, например «Почтов» или «Губченко».'};
  const hits=[];
+ let start=0,section='';
  for(const [index,line] of raw.split(/\r\n?|\n|\u2028|\u2029/).entries()){
+   const offset=start;start+=line.length+1;
    const text=clean(line);
    if(!text)continue;
+   const heading=directoryHeading(text);
+   if(heading){section=heading;continue}
+   if(/^(?:Примечание:|(?:[А-ЯЁ] ){4,}[А-ЯЁ]$)/u.test(text)){section='';continue}
    const words=tokens(text);
    // In a directory, the first name can have a second spelling in parentheses.
    // Preserve the original line in the result. A street or house is not an initial.
@@ -273,9 +315,10 @@ function compare(raw,last,ini,place){
    const address=addr.length>0&&addr.every(k=>words.some(w=>/^\d+$/.test(k)?w===k:w.startsWith(k)));
    const fits=(!initials||initial)&&(!addr.length||address);
    const detail=['Строка '+(index+1)];
+   if(section)detail.push(section);
    if(initials)detail.push(initial?'совпали начальные буквы':'проверьте инициалы');
    if(addr.length)detail.push(address?'есть фрагмент адреса':'проверьте адрес');
-   hits.push({text,index:index+1,info:detail.join(' · '),fits});
+   hits.push({text,index:index+1,section,start:offset,length:line.length,info:detail.join(' · '),fits});
  }
  return {hits:hits.sort((a,b)=>Number(b.fits)-Number(a.fits)||a.index-b.index),extra:!!(initials||addr.length)};
 }
@@ -285,19 +328,65 @@ function areaLink(){
  by('catalog').textContent=area.value?'Открыть раздел «'+area.selectedOptions[0].text+'» ↗':'Открыть весь справочник ↗';
 }
 area.onchange=areaLink;
+// Large multi-line pastes can take a long time in the native editor.
+// Only consume text from the paste initiated in this text area.
+input.addEventListener('paste',event=>{
+ const plain=event.clipboardData?.getData('text/plain');
+ if(!plain||plain.length<16000)return;
+ event.preventDefault();
+ const start=input.selectionStart,end=input.selectionEnd;
+ const next=plain.replace(/\r\n?/g,'\n');
+ if(input.value.length-end+start+next.length>500000){
+  resetResults();by('notice').textContent='Выделите меньше строк. За один раз можно вставить до 500 000 знаков.';
+  return;
+ }
+ input.value=input.value.slice(0,start)+next+input.value.slice(end);
+ input.setSelectionRange(start+next.length,start+next.length);
+ input.scrollTop=0;input.scrollLeft=0;
+ resetResults();
+ by('notice').textContent='Текст вставлен. Уточните фамилию и нажмите «Сверить строки».';
+});
 by('catalog').onclick=()=>count('ph_catalog');
 function render(demo=false){
  const fields=demo?['Орловъ',by('clue').value==='initials'?'Д. И.':'',by('clue').value==='square'?'Почтов':'']:['name','initials','address'].map(id=>clean(by(id).value));
  const box=demo?by('example-results'):result,summary=by(demo?'demo-note':'notice');
  box.replaceChildren();if(!demo)download.hidden=true;
- const {hits,message,extra}=compare(demo?examples.join('\n'):input.value,...fields);
+ let {hits,message,extra}=compare(demo?examples.join('\n'):input.value,...fields);
  if(!hits?.length){summary.textContent=message||'Проверьте написание фамилии и границы выбранного раздела.';return}
+ const headings=[...new Set(hits.map(h=>h.section).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+ const separate=!demo&&headings.length>1;
+ if(separate){
+  count('ph_regions');
+  const panel=by('region-options'),sel=by('region');
+  const selected=sel.value;
+  sel.replaceChildren(new Option('Все разделы · '+hits.length,''));
+  const tally=new Map();
+  for(const item of hits)tally.set(item.section,(tally.get(item.section)||0)+1);
+  for(const title of headings)sel.add(new Option(title+' · '+tally.get(title),title));
+  if(tally.has(''))sel.add(new Option('Без заголовка · '+tally.get(''),'*'));
+  sel.value=selected;
+  panel.hidden=false;
+  sel.onchange=()=>render();
+  if(sel.value)hits=hits.filter(h=>h.section===(sel.value==='*'?'':sel.value));
+ }
  const good=hits.filter(h=>h.fits);
  summary.textContent=extra?'Совпало по всем признакам — '+good.length+' из '+hits.length+'.':'Упоминаний — '+hits.length+'.';
  function fill(parent,items){
   for(const item of items.slice(0,40)){
     const row=document.createElement('li'),note=document.createElement('small');
     row.textContent=item.text;note.textContent=item.info;row.append(note);parent.append(row);
+    if(!demo){
+      const look=document.createElement('button');
+      look.type='button';look.className='inspect-row';look.textContent='Показать строку в тексте';
+      look.onclick=()=>{
+        input.focus({preventScroll:true});
+        input.setSelectionRange(item.start,item.start+item.length);
+        input.scrollIntoView({block:'center'});
+        input.scrollTop=Math.max(0,(item.index-3)*parseFloat(getComputedStyle(input).lineHeight));
+        input.scrollLeft=0;
+      };
+      row.append(look);
+    }
   }
   if(items.length>40)parent.append('Показаны первые 40 строк. Полный список можно скачать.');
  }
@@ -309,8 +398,10 @@ function render(demo=false){
  }
  if(!demo){
    download.hidden=false;
+   by('manual-offer').hidden=false;
+   by('manual-offer').onclick=()=>count('ph_region_offer');
    download.onclick=()=>{
-    const lines=['# Проверка оборота фотографии','','Поиск по вставленным строкам. Исходная нумерация сохранена. Проверьте раздел и город в справочнике.','',
+    const lines=['# Проверка оборота фотографии','','Поиск по вставленным строкам. Номера относятся к исходному тексту. Заголовок раздела нужно сверить с городом в справочнике.'+(separate&&by('region').value?' Сохранены только строки выбранного раздела.':'')+'','',
       '    Фамилия или ателье — '+fields[0],'    Инициалы — '+(fields[1]||'—'),'    Адрес — '+(fields[2]||'—'),'',
       '## Упоминания','',...hits.flatMap(h=>['- '+h.info+(extra&&h.fits?' · совпали все признаки':''),'','        '+h.text,'']),
       '## Проверка','',
@@ -324,8 +415,11 @@ function render(demo=false){
    };
  }
 }
-function resetResults(){result.replaceChildren();by('notice').textContent='';download.hidden=true;download.onclick=null}
-by('check').onclick=()=>{resetResults();if(!input.value.trim()){by('notice').textContent='Скопируйте строки одного города из справочника.';input.focus();return}render();count('ph_check')};
+function resetResults(){
+ by('region-options').hidden=true;by('region').replaceChildren();by('region').onchange=null;
+ by('manual-offer').hidden=true;by('manual-offer').onclick=null;
+ result.replaceChildren();by('notice').textContent='';download.hidden=true;download.onclick=null}
+by('check').onclick=()=>{resetResults();if(!input.value.trim()){by('notice').textContent='Вставьте строки справочника вместе с заголовками.';input.focus();return}render();count('ph_check')};
 by('clear').onclick=()=>{for(const id of ['name','initials','address','lines'])by(id).value='';resetResults();by('name').focus()};
 for(const id of ['name','initials','address','lines'])by(id).oninput=resetResults;
 by('clue').onchange=()=>render(true);

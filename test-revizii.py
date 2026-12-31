@@ -1,0 +1,100 @@
+"""Run with python test-revizii.py [350-ukaz_2.pdf]. No network required."""
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import revizii as t
+
+SOURCE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 and sys.argv[1].endswith('.pdf') else None
+
+
+class Unit(unittest.TestCase):
+    def setUp(self):
+        self.rows = [
+            t.Record(4504, 180, 'III ревизия', 'Ефремовский', 'Ламская', 2, 976, '107-114 об.'),
+            t.Record(2623, 110, 'II ревизия', 'Владимирский', 'Левино', 3, 609, '1-16'),
+        ]
+
+    def test_conflict(self):
+        text = t.render(self.rows[:1])
+        for item in ('opisi/350-ukaz_2.pdf#page=180', 'opis_2-1.pdf#page=140',
+                     '1719', 'III ревизия', 'л. 107-114 об.', '№ 4504'):
+            self.assertIn(item, text)
+        self.assertIn('Какую дату', text)
+        self.assertNotIn('Ламская', t.OFFER)
+
+    def test_alternative(self):
+        text = t.render(self.rows[1:])
+        self.assertIn('оп. 3, д. 609', text)
+        self.assertIn('opis_2-1.pdf#page=96', text)
+        self.assertIn('К какой описи', text)
+        self.assertIsNone(self.rows[1].guide())
+
+    def test_keys(self):
+        self.assertEqual(t.key('Берёзово'), t.key('БЕРЕЗО ВО'))
+        self.assertEqual(t.search(self.rows, 'ламская', 'Ефремовский уезд'), self.rows[:1])
+        self.assertFalse(t.search(self.rows, 'Ламская', 'Владимирский'))
+        self.assertFalse(t.search(self.rows, ref=(2, 609)))
+        self.assertEqual(t.search(self.rows, 'Лев', contains=True), self.rows[1:])
+        self.assertFalse(t.search(self.rows, 'Лев'))
+
+    def test_limits(self):
+        for args in ({}, {'place': '...'}, {'place': 'ле', 'contains': True}):
+            with self.assertRaises(ValueError):
+                t.search(self.rows, **args)
+        with self.assertRaises(ValueError):
+            t.render(self.rows, 2)
+        text = t.render(self.rows, limit=1)
+        self.assertIn('--offset 1', text)
+        self.assertIn('--row', text)
+        self.assertNotIn('Левино', text)
+        self.assertNotIn(t.OFFER, t.render([]))
+
+    def test_local_rejects_changed_file(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(t, 'build_opener') as remote:
+            file = Path(folder)/'copy.pdf'
+            file.write_bytes(b'%PDF')
+            with self.assertRaises(ValueError):
+                t.read_source(file)
+            remote.assert_not_called()
+
+
+@unittest.skipUnless(SOURCE, 'Укажите файл 350-ukaz_2.pdf')
+class Index(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with patch.object(t, 'build_opener') as remote:
+            cls.rows = t.extract(t.read_source(SOURCE))
+            remote.assert_not_called()
+
+    def test_numbering(self):
+        self.assertEqual(len(self.rows), 6195)
+        self.assertEqual(len({r.district for r in self.rows}), 12)
+        self.assertEqual(len({(r.inventory, r.case) for r in self.rows}), 70)
+        for n in (2395, 2396, 4122, 4123):
+            self.assertFalse(t.search(self.rows, row=n))
+        self.assertEqual(t.search(self.rows, row=6199)[0].place, 'Борисовка')
+
+    def test_pokrovskoe(self):
+        self.assertEqual(len(t.search(self.rows, 'Покровское')), 23)
+        hit, = t.search(self.rows, 'Покровское', 'Нижегородский')
+        self.assertEqual((hit.number, hit.page, hit.leaves), (4008, 164, '251 об.-255'))
+        self.assertEqual(hit.guide(), ('2-2', 4, '1719'))
+        self.assertEqual(len(t.search(self.rows, 'Медяны', 'Алатырский')), 62)
+
+    def test_cases(self):
+        self.assertEqual(len(t.search(self.rows, ref=(2, 976))), 168)
+        self.assertEqual(len(t.search(self.rows, ref=(3, 609))), 13)
+        self.assertEqual(len([r for r in self.rows if r.guide()]), 6182)
+        self.assertEqual(t.search(self.rows, row=2400)[0].guide(), ('1-1', 12, '1710'))
+        self.assertEqual(t.search(self.rows, row=4352)[0].leaves, '155-156')
+        self.assertEqual(t.search(self.rows, row=2635)[0].leaves, '48 об.-52 об.(?)')
+        self.assertEqual(t.search(self.rows, 'Ламская')[0].number, 4504)
+        self.assertEqual(t.search(self.rows, 'Берёзовы Дубровы')[0].number, 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

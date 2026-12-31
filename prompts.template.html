@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Поиск предков с ИИ · 80 заданий по открытой книге</title>
+<style>
+:root{--ink:#143f35;--pine:#245343;--gold:#805d32;--paper:#fbf8ef;--line:#d5cebb}
+*{box-sizing:border-box}body{margin:0;color:#293d35;background:var(--paper);font:17px/1.53 Arial,sans-serif}
+header{border-bottom:1px solid var(--line)}header div,main{width:min(920px,92%);margin:auto}header div,.brand,.bar{display:flex;align-items:center;gap:12px}
+header div{justify-content:space-between;min-height:74px;font-size:15px}.brand{font:23px Archive,Georgia,serif;text-decoration:none}.crest{height:45px;width:42px}
+h1,h2,.child{font:normal clamp(38px,5.25vw,62px)/1.07 Archive,Georgia,serif;color:var(--ink);margin:14px 0}
+h2{font-size:clamp(29px,3.8vw,40px);margin-top:0}.child{display:block;font-size:30px}
+a{color:var(--pine);text-underline-offset:4px}a:hover{color:#805122}p{margin:12px 0}
+.grid,.records{display:grid;grid-template-columns:1.28fr 1fr;gap:32px;align-items:center}
+.records{grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.records strong{background:#ffedc5;padding:2px 3px}
+section,footer{padding:34px 0;border-bottom:1px solid var(--line)}
+.label{font-size:13px;font-weight:bold;color:var(--gold);letter-spacing:.09em;text-transform:uppercase}
+aside,article,.box{padding:22px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
+aside{background:#eef1e6;border-color:#ccd6bf}.bar{flex-wrap:wrap;margin:15px 0 6px;gap:10px 18px;font-size:16px}
+button,.button{font:600 16px/1.3 Arial,sans-serif;cursor:pointer;min-height:46px;color:white;background:var(--pine);padding:13px 18px;border:0;border-radius:9px;text-decoration:none;text-align:center}
+button:hover,.button:hover{background:#113d33;color:white}button.alt{background:transparent;color:var(--pine);padding-inline:3px;text-decoration:underline;text-underline-offset:4px}
+small,.small{font-size:15px;color:#495f55;line-height:1.45}summary{color:var(--pine);text-decoration:underline;text-underline-offset:4px;padding:12px 0;cursor:pointer}
+textarea{width:100%;margin:12px 0 0;padding:12px;resize:vertical;font:16px/1.45 Arial,sans-serif;color:var(--ink);background:white;border:1px solid #87958a;border-radius:8px;display:block}
+#prompt{height:260px}#answer{min-height:103px}#notice,#feedback{display:block;color:var(--pine);font-weight:bold;margin:10px 0 0}
+#feedback:empty,#notice:empty{display:none}#feedback{white-space:pre-line;border-left:3px solid var(--gold);padding-left:14px}
+#key>summary{font-size:19px;font-weight:bold}footer{margin-bottom:20px}
+@media(max-width:720px){.grid,.records{grid-template-columns:1fr;gap:15px}header div{font-size:13px;gap:5px;min-height:58px}.brand{font-size:18px;gap:5px}.crest{width:29px;height:34px}section,footer{padding:22px 0}aside,article,.box{padding:16px}h1{font-size:36px}.bar{gap:8px 14px}body{font-size:16px}.label{font-size:12px}.child{font-size:27px}}
+@media(max-width:370px){.brand{font-size:16px}.crest{display:none}h1{font-size:32px}button,.button{font-size:15px;padding-inline:12px}}
+#svoy-zapros,#ready{scroll-margin:12px}
+#plan label{display:block;font-weight:bold;font-size:16px}
+#plan select,#plan input{display:block;width:100%;margin:6px 0 0;padding:10px 9px;border-radius:8px;min-height:46px;background:#fff;color:var(--ink);font:16px/1.35 Arial,sans-serif;border:1px solid #87958a}
+#plan select{white-space:normal;text-overflow:ellipsis}
+.facts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;margin:18px 0 12px}
+#ready{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#examples h3{margin:18px 0 0;font:normal 26px/1.15 Archive,Georgia,serif;color:var(--ink)}
+#examples p[id]{border-left:3px solid #c9ab7f;padding-left:14px}
+#request-msg:not(:empty){display:block;font-weight:bold}
+.jump{display:inline-block;font-size:16px;font-weight:bold}
+@media(max-width:720px){.facts{grid-template-columns:1fr;margin:12px 0;gap:10px}.jump{font-size:15px}}
+
+#case{font:inherit;width:100%;padding:10px;border:1px solid #87958a;border-radius:8px;color:var(--ink);background:white;min-height:44px}
+.grid>*{min-width:0}#detail p{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+#detail p:last-child{border-bottom:0}
+#detail a{display:inline-block}#detail{padding:10px 16px}
+h1{font-size:clamp(35px,4.2vw,52px)}
+</style></head>
+<body><header><div><a class="brand" href="#top">Моя родословная</a><a href="#svoy-zapros">Свой промпт ↓</a></div></header>
+<main id="top">
+<section>
+<div class="label">Верхние Серги · 1916 год · без интернета</div>
+<h1>Как проверить поиск предков с ИИ</h1>
+<p>Выберите одно из 80 заданий или <a href="#svoy-zapros">составьте запрос для своей семьи</a>. Для проверки достаточно этого файла. Чат с ИИ, сканы и услуги сайта открываются отдельно.</p>
+<noscript>Для сверки ответов включите JavaScript. Четыре готовых задания ниже доступны без него.</noscript>
+<div class="grid"><div>
+<label for="case"><b>Шаг 1 · Выберите фамилию отца</b></label>
+<select id="case"></select>
+<p id="lead"></p>
+<small>В указателе 354 крещения. Варианты заданий могут относиться к одним и тем же записям. Знак «?» означает пустую графу в указателе.</small></div>
+<aside>
+<b>Дайте ИИ только текст задания</b>
+<p>Скопируйте его в новый чат. Если показать весь файл, в нём будет и ответ.</p>
+<div class="bar"><button id="copy" type="button" hidden>Скопировать задание</button><button type="button" class="alt" id="md">Скачать .md</button></div>
+<small id="notice" role="status"></small>
+</aside></div>
+<details id="data"><summary>Посмотреть выписки и задание</summary><textarea id="prompt" readonly aria-label="Задание для чата"></textarea></details>
+</section>
+<section id="check">
+<div class="grid">
+<div><div class="label">Шаг 2 · Сверка</div>
+<h2>Кого нашла нейросеть?</h2>
+<p>Вставьте первые три строки ответа. Проверим номера и вывод о родстве по выбранным выпискам.</p>
+<small>Сравнение работает в браузере. Введённый текст на сайт не отправляется. Остальные объяснения ИИ проверьте по сканам.</small></div>
+<div class="box" id="checker" hidden>
+<label for="answer">Ответ ИИ</label>
+<textarea autocomplete="off" spellcheck="false" rows="3" maxlength="4000" id="answer" placeholder="Фамилия — …&#10;Сверить — …&#10;Родство — …"></textarea>
+<div class="bar"><button type="button" id="compare">Проверить</button><button type="button" class="alt" id="clear">Очистить</button></div>
+<div role="status" id="feedback"></div>
+</div></div>
+
+<details id="key"><summary>Ответ и ссылки на сканы</summary>
+<p id="correct"></p>
+<div class="box" id="detail"></div>
+<p>Имена родителей могут совпадать у разных пар. В каждой записи проверьте отчества и место жительства. Ищите независимое подтверждение в записи о браке.</p>
+<p id="example">В Ж86 отец записан как Иоанн Стефанов Округин, в М94 — Иоанн Павлов Округин. При одинаковых именах родителей отчества отцов различаются.</p>
+<button type="button" id="save-score" hidden>Скачать сверку · MD</button>
+</details>
+</section>
+<section id="svoy-zapros" aria-labelledby="plan-title">
+<div class="label">Для своей семьи · бесплатно</div>
+<h2 id="plan-title">Как искать с ИИ, если документов пока нет</h2>
+<p>Начните с одного вопроса. Если известна только фамилия, попросите ИИ подобрать варианты написания и подсказать, что спросить у родных. Без места и времени легко принять однофамильца за родственника.</p>
+<div class="box" id="plan" hidden>
+<label for="aim">Что хотите узнать?</label>
+<select id="aim">
+<option value="first">С чего начать по одной фамилии</option>
+<option value="parents">Кто родители ребёнка</option>
+<option value="maiden">Как узнать девичью фамилию</option>
+<option value="war">Где служил родственник в 1941–1945 годах</option>
+</select>
+<div class="facts">
+<label>Что помните о человеке<input id="who" maxlength="120" placeholder="Например, Алексей Округин" autocomplete="off" spellcheck="false"></label>
+<label>Город или село<input id="where" maxlength="100" placeholder="Если знаете" autocomplete="off" spellcheck="false"></label>
+<label>Год или период<input id="when" maxlength="50" placeholder="Даже приблизительно" autocomplete="off" spellcheck="false"></label>
+</div>
+<small>Поля можно оставить пустыми. Заполняйте их только для умерших. Текст остаётся в браузере. Если вставить его в чат, данные получит выбранный сервис.</small>
+<div class="bar"><button id="generate" type="button" aria-controls="ready">Составить промпт</button><button type="button" class="alt" id="empty">Очистить</button></div>
+<div id="ready" hidden>
+<label for="request-text">Задание для чата</label>
+<textarea id="request-text" rows="8" readonly spellcheck="false" autocomplete="off"></textarea>
+<div class="bar"><button type="button" id="request-copy">Скопировать задание</button><button type="button" id="request-md" class="alt">Скачать .md</button></div>
+<small role="status" id="request-msg"></small>
+<p>Вставьте задание в чат с доступом к поиску. Откройте ссылку из ответа и найдите строку, которая подтверждает вывод.</p>
+<a id="continue" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya">Проверить фамилию в указателях →</a>
+</div>
+</div>
+<details id="examples"><summary>Четыре готовых промпта без заполнения полей</summary>
+<p>Выберите один текст. Перед отправкой добавьте известные вам имена, место и примерный год. В каждом случае попросите привести прямую ссылку, шифр и точную цитату для каждой находки. Если источник недоступен, попросите указать это явно.</p>
+<h3>Поиск по фамилии</h3>
+<p id="task-first">Начни поиск предка по фамилии. Предложи варианты её написания для архивного поиска и объясни, как проверить каждый вариант. Составь три разных запроса для поиска по архивам Яндекса. Если данных мало, задай один вопрос, который лучше всего поможет сузить круг однофамильцев. Не определяй родство или родину по одной фамилии.</p>
+<h3>Поиск родителей</h3>
+<p id="task-parents">Помоги найти запись о рождении или крещении ребёнка. Проверь, к какому приходу могло относиться село в указанный год. Если есть одноимённые сёла, покажи, чем они различаются. Сравни даты рождения и крещения. Выпиши родителей отдельно от восприемников. По каким признакам можно отличить эту пару от тёзок?</p>
+<h3>Девичья фамилия</h3>
+<p id="task-maiden">Хочу узнать фамилию женщины до замужества. Начни с поиска записи о браке. Если известны только дети, предложи, как через запись об их рождении найти приход и сузить годы поиска брака. Отдели сведения о невесте от сведений о поручителях. Не приписывай женщине фамилию мужа при рождении.</p>
+<h3>Поиск участника войны</h3>
+<p id="task-war">Ищу сведения о службе в 1941–1945 годах. Сопоставь документы «Памяти народа» и ОБД «Мемориал». Проверь год и место рождения, место призыва, часть и даты. Отдельно покажи разночтения и полных тёзок. Не считай две карточки одного документа независимыми подтверждениями.</p>
+</details>
+</section>
+<section><div class="label">Если есть выписки</div>
+<h2>Как сравнить записи о своей семье</h2>
+<p>Если в Яндекс Поиске по архивам нашлась выписка, <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=aicheck#razbor-vydachi">проверьте роли людей в записи</a>. Имя отца и имя крёстного могут стоять рядом.</p>
+<p>Запишите, в каком селе и примерно в каком году жила семья. Начните с одного события, например крещения. Сохраните ссылку на лист и выпишите имена именно из графы родителей. Не включайте в запрос данные живых людей.</p>
+<p><b>Документов пока нет?</b> <a href="#svoy-zapros">Подготовьте задание для ИИ</a> или <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya">найдите фамилию в указателях</a>. В результатах поиска можно сохранить запрос с подсказками и ссылками в Markdown.</p>
+<details><summary>Взять шаблон для своей записи</summary>
+<p id="own">Ищу запись о [событие] в [место и год]. Известно [имена и роли]. Сравни только приложенные выписки. Для каждого совпадения укажи архив, фонд, опись, дело, лист и номер, если они есть в выписке. Отдельно покажи однофамильцев, расхождения и неразборчивые поля. Что подтверждено документом? Какой независимый источник поможет проверить связь? Ничего не добавляй из догадок.</p>
+<button type="button" id="template" hidden>Скопировать шаблон</button><small id="own-msg" role="status"></small></details>
+<div class="bar"><a id="search" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya">Искать по своей фамилии →</a><a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#route-guide">Подобрать архив по месту и году →</a></div>
+</section>
+<footer><p class="small">Дальше — ссылки на сайт. Введённые здесь данные в ссылки не попадают.</p><aside><h2>Сомневаетесь в чтении записи?</h2>
+<p>Пришлите один архивный лист и вопрос. Сначала проверим читаемость, согласуем стоимость и срок. В отчёте PDF и Markdown укажем шифр, чтение и спорные места.</p>
+<div class="bar"><a id="price" class="button" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&amp;via=kinproof#sverka">Узнать цену сверки</a><a href="https://moya-rodoslovnaya.ru/assets/record-148.pdf">Пример отчёта PDF</a></div></aside>
+<p class="small">Для самостоятельной работы с файлами есть <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#navyk">бесплатный навык для Codex и Claude Code</a>. Чтобы сравнить два чтения рукописи, откройте <a href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html?from=ghread">проверку на шести сканах</a>.</p></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+function copy(id,target,msg){
+ const button=el(id),src=el(target);
+ button.hidden=false;
+ button.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(src.value||src.innerText);
+   el(msg).textContent=id==='copy'?'Скопировано. Вставьте в новый чат, затем вернитесь к шагу 2.':'Шаблон скопирован.';
+
+  }catch{
+   if(src.select){el('data').open=true;src.focus();src.select()}
+   else{const range=document.createRange(),selection=getSelection();range.selectNodeContents(src);selection.removeAllRanges();selection.addRange(range)}
+   el(msg).textContent='Скопируйте выделенный текст вручную.';
+  }
+ };
+}
+copy('copy','prompt','notice');
+copy('template','own','own-msg');
+/*EXERCISES*/
+const picker=el('case'),entry=el('answer'),feedback=el('feedback');
+const selected=()=>tasks[Number(picker.value)];
+const label=(t,n)=>'№ '+(n+1)+' · '+t.name+' · '+t.parents;
+tasks.forEach((task,i)=>picker.add(new Option(label(task,i),i)));
+function save(filename,text){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text+'\n'],{type:'text/markdown;charset=utf-8'}));
+ a.download=filename+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function clear(){
+ feedback.textContent='';el('save-score').hidden=true;el('save-score').onclick=null;el('key').open=false;
+}
+function prepare(){
+ const task=selected();
+ clear();entry.value='';el('notice').textContent='';
+ el('lead').textContent='Имена родителей — '+task.parents+'. Строк в задании — '+task.rows.length+'. Найдите фамилию «'+task.name+'» и отметьте пропуски.';
+ el('prompt').value=task.prompt;
+ el('md').onclick=()=>save('Задание '+(picker.selectedIndex+1),task.prompt);
+ const correct='По фамилии — '+task.numbers.join(', ')+'. Для сверки — '+(task.review.join(', ')||'нет')+'. Родство по этим данным не доказано.';
+ el('correct').textContent=correct;el('example').hidden=!task.priority;
+ el('detail').replaceChildren();
+ const refs=[];
+ for(const r of task.rows){
+   const line=r.id+' · '+(r.name||'фамилия не указана');
+   const p=document.createElement('p'),a=document.createElement('a');
+   a.href=r.scan;a.target='_blank';a.rel='noopener noreferrer';
+   a.textContent='Лист '+r.leaf+' об. — '+(r.leaf+1)+' ↗';
+   p.append(line+' · ',a);el('detail').append(p);
+   refs.push('- '+line+' · ['+a.textContent+']('+r.scan+')');
+ }
+ el('compare').onclick=()=>{
+   const result=score(task,entry.value);
+   clear();feedback.textContent=result.lines.join('\n');
+   if(result.status==='format')return;
+   el('key').open=true;el('save-score').hidden=false;
+   const md=['# Проверка задания '+label(task,picker.selectedIndex),'',
+    ...result.lines,'','## По указателю','',correct,'',
+    'Верхние Серги. Введенская церковь. ГАСО, ф. 6, оп. 11, д. 403. Крещения, 1916 год.','',
+    ...refs,'','Проверены только номера в двух списках и ответ о родстве. Сверьте чтение и объяснение самостоятельно.','',
+    '[Составить свой запрос](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#svoy-zapros)'].join('\n');
+   el('save-score').onclick=()=>save('Сверка '+(picker.selectedIndex+1),md);
+ };
+}
+picker.onchange=prepare;entry.oninput=clear;
+el('clear').onclick=()=>{entry.value='';clear();entry.focus()};
+el('checker').hidden=false;picker.selectedIndex=0;prepare();
+// Form values never become URL parameters, analytics data or the contents of the price request.
+(()=>{
+ const paths={
+  first:['familiya','Проверить фамилию в указателях','https://yandex.ru/archive'],
+  parents:['route-guide','Подобрать архив по месту и году','https://yandex.ru/archive'],
+  maiden:['bez-familii','Составить запрос без девичьей фамилии','https://yandex.ru/archive'],
+  war:['memorial','Искать участника войны','https://pamyat-naroda.ru/heroes/ и https://obd-memorial.ru/html/']
+ };
+ const ids=['who','where','when'],area=el('request-text'),ready=el('ready'),next=el('continue');
+ let personal=false;
+ function reset(){
+  ready.hidden=true;area.value='';personal=false;el('request-msg').textContent='';
+ }
+ function clearAll(){
+  reset();el('aim').selectedIndex=0;
+  ids.forEach(id=>el(id).value='');
+ }
+ function note(){
+  const [who,place,time]=ids.map(id=>el(id).value.replace(/[\u0000-\u001f\u007f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim());
+  const mode=el('aim').value,[anchor,label,source]=paths[mode];
+  personal=!!(who||place||time);
+  const fields=[who&&'Человек — '+who,place&&'Место — '+place,time&&'Время — '+time].filter(Boolean);
+  next.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#'+anchor;
+  next.textContent=label+' →';
+  return [
+   ...(fields.length?['Семейные сведения для проверки',...fields.map(f=>'    '+f)]:['Известные сведения — [добавьте имя или фамилию, место и время, насколько они известны].']),
+   '',el('task-'+mode).textContent,'',
+   !place?'Место не установлено. Не выбирай регион без основания.':'Сверь название места с административным делением того времени.',
+   !time?'Год неизвестен. Не придумывай точную дату.':'Уточни, к какому событию относится год, если это неясно.',
+   'Начни с открытых источников. Ориентир для поиска — '+source+'.',
+   'Если доступен веб-поиск, открой источники и укажи для каждого, что ты действительно видел — каталог, карточку или скан. Если доступа нет, скажи об этом и дай первый ручной запрос.',
+   'Для каждой находки приведи прямую ссылку, доступный шифр, лист или номер записи, точную цитату и вывод из неё. Не выдумывай пропущенные сведения и ссылки. Отделяй версии от фактов.',
+   ...(mode!=='war'?['Если нашлась выписка из Яндекс Поиска по архивам, дай её отдельным блоком для сверки. В первой строке сохрани дословные имена и подписи ролей, во второй укажи архивный шифр, в третьей — открытую ссылку на скан. Пропущенные строки не придумывай. Только при наличии такого блока предложи [проверить роли в выписке](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=aicheck#razbor-vydachi). Ничего не дописывай в адрес.']:[]),
+   'Не публикуй данные и не отправляй писем. Не показывай скриншоты пустых результатов. Заверши одним конкретным шагом для проверки.'
+  ].join('\n');
+ }
+ for(const id of ['aim',...ids]){
+  el(id).oninput=reset;el(id).onchange=reset;
+ }
+ el('generate').onclick=()=>{
+  reset();area.value=note();ready.hidden=false;
+  el('request-msg').textContent=personal?'Проверьте введённые сведения перед копированием.':'Добавьте известные сведения в чате или заполните поля выше.';
+
+  ready.scrollIntoView({block:'nearest'});area.focus({preventScroll:true});
+ };
+ el('empty').onclick=()=>{clearAll();el('who').focus()};
+ el('request-copy').onclick=async()=>{
+  if(ready.hidden||!area.value)return;
+  const text=area.value;
+  try{
+   await navigator.clipboard.writeText(text);
+
+   if(text===area.value)el('request-msg').textContent='Задание скопировано. Проверьте текст перед отправкой в чат.';
+  }catch{
+   if(text!==area.value)return;
+   area.focus();area.select();el('request-msg').textContent='Скопируйте выделенный текст вручную.';
+  }
+ };
+ el('request-md').onclick=()=>{
+  if(ready.hidden||!area.value)return;
+  const fence=String.fromCharCode(96).repeat(Math.max(3,...Array.from(area.value.matchAll(/\x60+/g),m=>m[0].length+1)));
+  const md=['# Задание для поиска предков','','Вставьте текст блока в новый чат. Перед отправкой удалите лишние личные сведения.','',fence,area.value,fence,'','[Продолжить поиск]('+next.href+')','[Проверить ответ на примере 12 выписок](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#check)',''].join('\n');
+  const a=document.createElement('a');a.download='Поиск предков — задание.md';
+  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+
+ window.addEventListener('pagehide',clearAll);
+ el('plan').hidden=false;
+})();
+</script>
+</body></html>

@@ -12,6 +12,10 @@
 !/cli.cjs
 !/birth-years.cjs
 !/test-birth-years.cjs
+!/prompts.cjs
+!/test-prompts.cjs
+!/prompts.template.html
+!/dist/prompts.html
 !/dist/birth-years.html
 !/test.cjs
 !/build.cjs

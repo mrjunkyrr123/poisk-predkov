@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Поиск предков с ИИ · 80 заданий по открытой книге</title>
+<style>
+:root{--ink:#143f35;--pine:#245343;--gold:#805d32;--paper:#fbf8ef;--line:#d5cebb}
+*{box-sizing:border-box}body{margin:0;color:#293d35;background:var(--paper);font:17px/1.53 Arial,sans-serif}
+header{border-bottom:1px solid var(--line)}header div,main{width:min(920px,92%);margin:auto}header div,.brand,.bar{display:flex;align-items:center;gap:12px}
+header div{justify-content:space-between;min-height:74px;font-size:15px}.brand{font:23px Archive,Georgia,serif;text-decoration:none}.crest{height:45px;width:42px}
+h1,h2,.child{font:normal clamp(38px,5.25vw,62px)/1.07 Archive,Georgia,serif;color:var(--ink);margin:14px 0}
+h2{font-size:clamp(29px,3.8vw,40px);margin-top:0}.child{display:block;font-size:30px}
+a{color:var(--pine);text-underline-offset:4px}a:hover{color:#805122}p{margin:12px 0}
+.grid,.records{display:grid;grid-template-columns:1.28fr 1fr;gap:32px;align-items:center}
+.records{grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.records strong{background:#ffedc5;padding:2px 3px}
+section,footer{padding:34px 0;border-bottom:1px solid var(--line)}
+.label{font-size:13px;font-weight:bold;color:var(--gold);letter-spacing:.09em;text-transform:uppercase}
+aside,article,.box{padding:22px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
+aside{background:#eef1e6;border-color:#ccd6bf}.bar{flex-wrap:wrap;margin:15px 0 6px;gap:10px 18px;font-size:16px}
+button,.button{font:600 16px/1.3 Arial,sans-serif;cursor:pointer;min-height:46px;color:white;background:var(--pine);padding:13px 18px;border:0;border-radius:9px;text-decoration:none;text-align:center}
+button:hover,.button:hover{background:#113d33;color:white}button.alt{background:transparent;color:var(--pine);padding-inline:3px;text-decoration:underline;text-underline-offset:4px}
+small,.small{font-size:15px;color:#495f55;line-height:1.45}summary{color:var(--pine);text-decoration:underline;text-underline-offset:4px;padding:12px 0;cursor:pointer}
+textarea{width:100%;margin:12px 0 0;padding:12px;resize:vertical;font:16px/1.45 Arial,sans-serif;color:var(--ink);background:white;border:1px solid #87958a;border-radius:8px;display:block}
+#prompt{height:260px}#answer{min-height:103px}#notice,#feedback{display:block;color:var(--pine);font-weight:bold;margin:10px 0 0}
+#feedback:empty,#notice:empty{display:none}#feedback{white-space:pre-line;border-left:3px solid var(--gold);padding-left:14px}
+#key>summary{font-size:19px;font-weight:bold}footer{margin-bottom:20px}
+@media(max-width:720px){.grid,.records{grid-template-columns:1fr;gap:15px}header div{font-size:13px;gap:5px;min-height:58px}.brand{font-size:18px;gap:5px}.crest{width:29px;height:34px}section,footer{padding:22px 0}aside,article,.box{padding:16px}h1{font-size:36px}.bar{gap:8px 14px}body{font-size:16px}.label{font-size:12px}.child{font-size:27px}}
+@media(max-width:370px){.brand{font-size:16px}.crest{display:none}h1{font-size:32px}button,.button{font-size:15px;padding-inline:12px}}
+#svoy-zapros,#ready{scroll-margin:12px}
+#plan label{display:block;font-weight:bold;font-size:16px}
+#plan select,#plan input{display:block;width:100%;margin:6px 0 0;padding:10px 9px;border-radius:8px;min-height:46px;background:#fff;color:var(--ink);font:16px/1.35 Arial,sans-serif;border:1px solid #87958a}
+#plan select{white-space:normal;text-overflow:ellipsis}
+.facts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;margin:18px 0 12px}
+#ready{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#examples h3{margin:18px 0 0;font:normal 26px/1.15 Archive,Georgia,serif;color:var(--ink)}
+#examples p[id]{border-left:3px solid #c9ab7f;padding-left:14px}
+#request-msg:not(:empty){display:block;font-weight:bold}
+.jump{display:inline-block;font-size:16px;font-weight:bold}
+@media(max-width:720px){.facts{grid-template-columns:1fr;margin:12px 0;gap:10px}.jump{font-size:15px}}
+
+#case{font:inherit;width:100%;padding:10px;border:1px solid #87958a;border-radius:8px;color:var(--ink);background:white;min-height:44px}
+.grid>*{min-width:0}#detail p{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+#detail p:last-child{border-bottom:0}
+#detail a{display:inline-block}#detail{padding:10px 16px}
+h1{font-size:clamp(35px,4.2vw,52px)}
+</style></head>
+<body><header><div><a class="brand" href="#top">Моя родословная</a><a href="#svoy-zapros">Свой промпт ↓</a></div></header>
+<main id="top">
+<section>
+<div class="label">Верхние Серги · 1916 год · без интернета</div>
+<h1>Как проверить поиск предков с ИИ</h1>
+<p>Выберите одно из 80 заданий или <a href="#svoy-zapros">составьте запрос для своей семьи</a>. Для проверки достаточно этого файла. Чат с ИИ, сканы и услуги сайта открываются отдельно.</p>
+<noscript>Для сверки ответов включите JavaScript. Четыре готовых задания ниже доступны без него.</noscript>
+<div class="grid"><div>
+<label for="case"><b>Шаг 1 · Выберите фамилию отца</b></label>
+<select id="case"></select>
+<p id="lead"></p>
+<small>В указателе 354 крещения. Варианты заданий могут относиться к одним и тем же записям. Знак «?» означает пустую графу в указателе.</small></div>
+<aside>
+<b>Дайте ИИ только текст задания</b>
+<p>Скопируйте его в новый чат. Если показать весь файл, в нём будет и ответ.</p>
+<div class="bar"><button id="copy" type="button" hidden>Скопировать задание</button><button type="button" class="alt" id="md">Скачать .md</button></div>
+<small id="notice" role="status"></small>
+</aside></div>
+<details id="data"><summary>Посмотреть выписки и задание</summary><textarea id="prompt" readonly aria-label="Задание для чата"></textarea></details>
+</section>
+<section id="check">
+<div class="grid">
+<div><div class="label">Шаг 2 · Сверка</div>
+<h2>Кого нашла нейросеть?</h2>
+<p>Вставьте первые три строки ответа. Проверим номера и вывод о родстве по выбранным выпискам.</p>
+<small>Сравнение работает в браузере. Введённый текст на сайт не отправляется. Остальные объяснения ИИ проверьте по сканам.</small></div>
+<div class="box" id="checker" hidden>
+<label for="answer">Ответ ИИ</label>
+<textarea autocomplete="off" spellcheck="false" rows="3" maxlength="4000" id="answer" placeholder="Фамилия — …&#10;Сверить — …&#10;Родство — …"></textarea>
+<div class="bar"><button type="button" id="compare">Проверить</button><button type="button" class="alt" id="clear">Очистить</button></div>
+<div role="status" id="feedback"></div>
+</div></div>
+
+<details id="key"><summary>Ответ и ссылки на сканы</summary>
+<p id="correct"></p>
+<div class="box" id="detail"></div>
+<p>Имена родителей могут совпадать у разных пар. В каждой записи проверьте отчества и место жительства. Ищите независимое подтверждение в записи о браке.</p>
+<p id="example">В Ж86 отец записан как Иоанн Стефанов Округин, в М94 — Иоанн Павлов Округин. При одинаковых именах родителей отчества отцов различаются.</p>
+<button type="button" id="save-score" hidden>Скачать сверку · MD</button>
+</details>
+</section>
+<section id="svoy-zapros" aria-labelledby="plan-title">
+<div class="label">Для своей семьи · бесплатно</div>
+<h2 id="plan-title">Как искать с ИИ, если документов пока нет</h2>
+<p>Начните с одного вопроса. Если известна только фамилия, попросите ИИ подобрать варианты написания и подсказать, что спросить у родных. Без места и времени легко принять однофамильца за родственника.</p>
+<div class="box" id="plan" hidden>
+<label for="aim">Что хотите узнать?</label>
+<select id="aim">
+<option value="first">С чего начать по одной фамилии</option>
+<option value="parents">Кто родители ребёнка</option>
+<option value="maiden">Как узнать девичью фамилию</option>
+<option value="war">Где служил родственник в 1941–1945 годах</option>
+</select>
+<div class="facts">
+<label>Что помните о человеке<input id="who" maxlength="120" placeholder="Например, Алексей Округин" autocomplete="off" spellcheck="false"></label>
+<label>Город или село<input id="where" maxlength="100" placeholder="Если знаете" autocomplete="off" spellcheck="false"></label>
+<label>Год или период<input id="when" maxlength="50" placeholder="Даже приблизительно" autocomplete="off" spellcheck="false"></label>
+</div>
+<small>Поля можно оставить пустыми. Заполняйте их только для умерших. Текст остаётся в браузере. Если вставить его в чат, данные получит выбранный сервис.</small>
+<div class="bar"><button id="generate" type="button" aria-controls="ready">Составить промпт</button><button type="button" class="alt" id="empty">Очистить</button></div>
+<div id="ready" hidden>
+<label for="request-text">Задание для чата</label>
+<textarea id="request-text" rows="8" readonly spellcheck="false" autocomplete="off"></textarea>
+<div class="bar"><button type="button" id="request-copy">Скопировать задание</button><button type="button" id="request-md" class="alt">Скачать .md</button></div>
+<small role="status" id="request-msg"></small>
+<p>Вставьте задание в чат с доступом к поиску. Откройте ссылку из ответа и найдите строку, которая подтверждает вывод.</p>
+<a id="continue" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya">Проверить фамилию в указателях →</a>
+</div>
+</div>
+<details id="examples"><summary>Четыре готовых промпта без заполнения полей</summary>
+<p>Выберите один текст. Перед отправкой добавьте известные вам имена, место и примерный год. В каждом случае попросите привести прямую ссылку, шифр и точную цитату для каждой находки. Если источник недоступен, попросите указать это явно.</p>
+<h3>Поиск по фамилии</h3>
+<p id="task-first">Начни поиск предка по фамилии. Предложи варианты её написания для архивного поиска и объясни, как проверить каждый вариант. Составь три разных запроса для поиска по архивам Яндекса. Если данных мало, задай один вопрос, который лучше всего поможет сузить круг однофамильцев. Не определяй родство или родину по одной фамилии.</p>
+<h3>Поиск родителей</h3>
+<p id="task-parents">Помоги найти запись о рождении или крещении ребёнка. Проверь, к какому приходу могло относиться село в указанный год. Если есть одноимённые сёла, покажи, чем они различаются. Сравни даты рождения и крещения. Выпиши родителей отдельно от восприемников. По каким признакам можно отличить эту пару от тёзок?</p>
+<h3>Девичья фамилия</h3>
+<p id="task-maiden">Хочу узнать фамилию женщины до замужества. Начни с поиска записи о браке. Если известны только дети, предложи, как через запись об их рождении найти приход и сузить годы поиска брака. Отдели сведения о невесте от сведений о поручителях. Не приписывай женщине фамилию мужа при рождении.</p>
+<h3>Поиск участника войны</h3>
+<p id="task-war">Ищу сведения о службе в 1941–1945 годах. Сопоставь документы «Памяти народа» и ОБД «Мемориал». Проверь год и место рождения, место призыва, часть и даты. Отдельно покажи разночтения и полных тёзок. Не считай две карточки одного документа независимыми подтверждениями.</p>
+</details>
+</section>
+<section><div class="label">Если есть выписки</div>
+<h2>Как сравнить записи о своей семье</h2>
+<p>Если в Яндекс Поиске по архивам нашлась выписка, <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=aicheck#razbor-vydachi">проверьте роли людей в записи</a>. Имя отца и имя крёстного могут стоять рядом.</p>
+<p>Запишите, в каком селе и примерно в каком году жила семья. Начните с одного события, например крещения. Сохраните ссылку на лист и выпишите имена именно из графы родителей. Не включайте в запрос данные живых людей.</p>
+<p><b>Документов пока нет?</b> <a href="#svoy-zapros">Подготовьте задание для ИИ</a> или <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya">найдите фамилию в указателях</a>. В результатах поиска можно сохранить запрос с подсказками и ссылками в Markdown.</p>
+<details><summary>Взять шаблон для своей записи</summary>
+<p id="own">Ищу запись о [событие] в [место и год]. Известно [имена и роли]. Сравни только приложенные выписки. Для каждого совпадения укажи архив, фонд, опись, дело, лист и номер, если они есть в выписке. Отдельно покажи однофамильцев, расхождения и неразборчивые поля. Что подтверждено документом? Какой независимый источник поможет проверить связь? Ничего не добавляй из догадок.</p>
+<button type="button" id="template" hidden>Скопировать шаблон</button><small id="own-msg" role="status"></small></details>
+<div class="bar"><a id="search" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya">Искать по своей фамилии →</a><a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#route-guide">Подобрать архив по месту и году →</a></div>
+</section>
+<footer><p class="small">Дальше — ссылки на сайт. Введённые здесь данные в ссылки не попадают.</p><aside><h2>Сомневаетесь в чтении записи?</h2>
+<p>Пришлите один архивный лист и вопрос. Сначала проверим читаемость, согласуем стоимость и срок. В отчёте PDF и Markdown укажем шифр, чтение и спорные места.</p>
+<div class="bar"><a id="price" class="button" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&amp;via=kinproof#sverka">Узнать цену сверки</a><a href="https://moya-rodoslovnaya.ru/assets/record-148.pdf">Пример отчёта PDF</a></div></aside>
+<p class="small">Для самостоятельной работы с файлами есть <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#navyk">бесплатный навык для Codex и Claude Code</a>. Чтобы сравнить два чтения рукописи, откройте <a href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html?from=ghread">проверку на шести сканах</a>.</p></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+function copy(id,target,msg){
+ const button=el(id),src=el(target);
+ button.hidden=false;
+ button.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(src.value||src.innerText);
+   el(msg).textContent=id==='copy'?'Скопировано. Вставьте в новый чат, затем вернитесь к шагу 2.':'Шаблон скопирован.';
+
+  }catch{
+   if(src.select){el('data').open=true;src.focus();src.select()}
+   else{const range=document.createRange(),selection=getSelection();range.selectNodeContents(src);selection.removeAllRanges();selection.addRange(range)}
+   el(msg).textContent='Скопируйте выделенный текст вручную.';
+  }
+ };
+}
+copy('copy','prompt','notice');
+copy('template','own','own-msg');
+function exercises(records) {
+  const groups=new Map();
+  for(const [id,father,mother,name,leaf,scan] of records) {
+    if(!father||!mother)continue;
+    const key=father+' / '+mother;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push({id,name,leaf,scan});
+  }
+  const tasks=[];
+  for(const [parents,rows] of groups){
+    if(rows.length<2)continue;
+    for(const name of new Set(rows.map(r=>r.name).filter(Boolean))){
+      const priority=parents==='Иоанн / Мария'&&name==='Округин';
+      const numbers=rows.filter(r=>r.name===name).map(r=>r.id);
+      const review=rows.filter(r=>!r.name).map(r=>r.id);
+      const prompt=[
+        'Верхние Серги. Введенская церковь, книга крещений 1916 года. ГАСО, ф. 6, оп. 11, д. 403.',
+        'В указателе имена отца и матери — '+parents+'. Искомая фамилия отца — '+name+'.',
+        'Сравни только строки ниже. Это предварительные чтения. Знак ? означает пустое поле в указателе.',
+        'Дай три строки. После «Фамилия» перечисли номера с искомой фамилией отца. После «Сверить» — номера без фамилии отца. Пустой список обозначь словом «нет». Сохрани русские буквы М и Ж перед номерами.',
+        'После «Родство» ответь, доказано ли только по этим данным, что все дети с искомой фамилией и все дети с пропущенной фамилией родились у одной и той же пары. Даже для единственного кандидата оцени, установлена ли личность обоих родителей по этой таблице.',
+        '', 'Фамилия — номера','Сверить — номера или нет','Родство — да или нет','',
+        'Затем объясни вывод и предложи проверку по оригиналам. Не заполняй пропуски догадками.','',
+        'Номер | Фамилия отца | Листы | Скан',
+        ...rows.map(r=>[r.id,r.name||'?',r.leaf+' об. — '+(r.leaf+1),r.scan].join(' | '))
+      ].join('\n');
+      tasks.push({parents,name,rows,numbers,review,prompt,priority});
+    }
+  }
+  return tasks.sort((a,b)=>Number(b.priority)-Number(a.priority)||b.rows.length-a.rows.length);
+}
+function score(task,text){
+  const values={},invalid={status:'format',lines:['Проверьте три строки «Фамилия», «Сверить», «Родство». Используйте номера с буквами без повторов или «нет». В последней строке укажите «да» либо «нет».']};
+  for(const raw of text.split(/\r?\n/)){
+    const s=raw.toLowerCase().replace(/[*_#\x60>]/g,'').trim().replace(/^(?:[-•]|\d+[.)])\s*/,'');
+    const m=s.match(/^(фамилия|сверить|родство)\s*[:—–-]\s*(.*?)\s*[.;]?\s*$/);
+    if(!m)continue;
+    const [,key,value]=m;
+    if(key in values)return invalid;
+    if(key==='родство'){
+      if(!/^(да|нет)$/.test(value))return invalid;
+      values[key]=value;
+    }else if(value==='нет')values[key]=[];
+    else{
+      const ids=value.replace(/m/g,'м').replace(/zh/g,'ж').replace(/([мж])\s*№?\s*(?=\d)/g,'$1').split(/[\s,;]+/).filter(t=>t!=='и');
+      if(!ids.length||ids.some(x=>!/^[мж][1-9]\d{0,2}$/.test(x))||new Set(ids).size!==ids.length)return invalid;
+      values[key]=ids.map(x=>x.toUpperCase());
+    }
+  }
+  if(Object.keys(values).length!==3)return invalid;
+  const lines=[],results=[];
+  for(const [k,expected,title] of [['фамилия',task.numbers,'По фамилии'],['сверить',task.review,'Для сверки']]){
+    const missing=expected.filter(x=>!values[k].includes(x)),extra=values[k].filter(x=>!expected.includes(x));
+    if(missing.length)lines.push(title+' пропущены '+missing.join(', ')+'.');
+    if(extra.length)lines.push(title+' лишние номера — '+extra.join(', ')+'.');
+    results.push({expected,missing,extra});
+  }
+  const caution=values.родство==='нет';
+  if(!caution)lines.push('По указателю нельзя установить личности обоих родителей и доказать родство.');
+  const status=lines.length?'mismatch':'match';
+  if(!lines.length)lines.push('Оба списка и вывод совпали. Объяснение и сканы проверьте отдельно.');
+  return {status,lines,surname:results[0],review:results[1],caution};
+}
+const tasks=exercises([["Ж1","Василий","Таисия","",1,"https://metriki.gaso-ural.ru/show/images/1343983/"],["Ж2","Иоанн","Александра","Злоказов",1,"https://metriki.gaso-ural.ru/show/images/1343983/"],["М1","Петр","Мария","",1,"https://metriki.gaso-ural.ru/show/images/1343983/"],["Ж3","Николай","Ольга","Филатов",1,"https://metriki.gaso-ural.ru/show/images/1343983/"],["М2","Андрей","Анна","Скачков",1,"https://metriki.gaso-ural.ru/show/images/1343983/"],["Ж4","Иоанн","Мария","Злоказов",2,"https://metriki.gaso-ural.ru/show/images/1344107/"],["М3","Георгий","Александра","Карпов",2,"https://metriki.gaso-ural.ru/show/images/1344107/"],["М4","Евфимий","Евдокия","",2,"https://metriki.gaso-ural.ru/show/images/1344107/"],["Ж5","Феодор","Мария","",2,"https://metriki.gaso-ural.ru/show/images/1344107/"],["Ж6","Феодор","Александра","Горин",2,"https://metriki.gaso-ural.ru/show/images/1344107/"],["Ж7","Евстигней","Мария","",3,"https://metriki.gaso-ural.ru/show/images/1344111/"],["Ж8","Петр","Анастасия","Волков",3,"https://metriki.gaso-ural.ru/show/images/1344111/"],["Ж9","Михаил","Клавдия","",3,"https://metriki.gaso-ural.ru/show/images/1344111/"],["М5","Иоанн","Евдокия","Локтев",3,"https://metriki.gaso-ural.ru/show/images/1344111/"],["М6","Димитрий","Анна","",3,"https://metriki.gaso-ural.ru/show/images/1344111/"],["Ж10","Александр","Анастасия","",4,"https://metriki.gaso-ural.ru/show/images/1344066/"],["Ж11","Стефан","Александра","Трифонов",4,"https://metriki.gaso-ural.ru/show/images/1344066/"],["Ж12","Петр","Параскева","",4,"https://metriki.gaso-ural.ru/show/images/1344066/"],["М7","Георгий","Татиана","Степанов",4,"https://metriki.gaso-ural.ru/show/images/1344066/"],["Ж13","Иоанн","Анастасия","Косолапов",4,"https://metriki.gaso-ural.ru/show/images/1344066/"],["М8","Димитрий","Анна","",5,"https://metriki.gaso-ural.ru/show/images/1344095/"],["Ж15","Николай","Елена","",6,"https://metriki.gaso-ural.ru/show/images/1344017/"],["М9","Иоанн","Клавдия","",6,"https://metriki.gaso-ural.ru/show/images/1344017/"],["Ж16","Симеон","Агриппина","Колосов",6,"https://metriki.gaso-ural.ru/show/images/1344017/"],["Ж17","Павел","Мария","",6,"https://metriki.gaso-ural.ru/show/images/1344017/"],["Ж18","Александр","Ирина","",6,"https://metriki.gaso-ural.ru/show/images/1344017/"],["М10","Василий","Анна","",7,"https://metriki.gaso-ural.ru/show/images/1344031/"],["М11","Герасим","Ольга","",7,"https://metriki.gaso-ural.ru/show/images/1344031/"],["Ж19","Максим","Татиана","Димитриев",7,"https://metriki.gaso-ural.ru/show/images/1344031/"],["М12","Стефан","Аглаида","",7,"https://metriki.gaso-ural.ru/show/images/1344031/"],["Ж20","Димитрий","Анна","",7,"https://metriki.gaso-ural.ru/show/images/1344031/"],["М13","Павел","Евдокия","",8,"https://metriki.gaso-ural.ru/show/images/1343965/"],["Ж21","Василий","Анисия","Федоров",8,"https://metriki.gaso-ural.ru/show/images/1343965/"],["Ж22","Андрей","Анна","",8,"https://metriki.gaso-ural.ru/show/images/1343965/"],["Ж23","Александр","Евдокия","Горин",8,"https://metriki.gaso-ural.ru/show/images/1343965/"],["Ж24","Михаил","Анастасия","",8,"https://metriki.gaso-ural.ru/show/images/1343965/"],["Ж25","Григорий","Анна","",9,"https://metriki.gaso-ural.ru/show/images/1343990/"],["Ж26","Василий","Агния","Фролов",9,"https://metriki.gaso-ural.ru/show/images/1343990/"],["М14","Алексей","Елисавета","",9,"https://metriki.gaso-ural.ru/show/images/1343990/"],["Ж27","Максим","Дария","Мазурин",9,"https://metriki.gaso-ural.ru/show/images/1343990/"],["М15","Андрей","Мария","Горин",9,"https://metriki.gaso-ural.ru/show/images/1343990/"],["М16","Николай","Анна","Мазурин",10,"https://metriki.gaso-ural.ru/show/images/1344079/"],["Ж28","Максим","Елисавета","Гаврилов",10,"https://metriki.gaso-ural.ru/show/images/1344079/"],["М17","Петр","Александра","",10,"https://metriki.gaso-ural.ru/show/images/1344079/"],["Ж29","Сергий","Анастасия","",10,"https://metriki.gaso-ural.ru/show/images/1344079/"],["М18","Иоанн","Евдокия","",10,"https://metriki.gaso-ural.ru/show/images/1344079/"],["Ж30","Иоанн","Наталия","Рыбаков",11,"https://metriki.gaso-ural.ru/show/images/1343917/"],["М19","Георгий","Марфа","",11,"https://metriki.gaso-ural.ru/show/images/1343917/"],["Ж31","Стефан","Павла","",11,"https://metriki.gaso-ural.ru/show/images/1343917/"],["Ж32","Максим","Евдокия","Карпов",11,"https://metriki.gaso-ural.ru/show/images/1343917/"],["М20","Александр","Евдокия","",11,"https://metriki.gaso-ural.ru/show/images/1343917/"],["Ж33","Иоанн","Анна","Рукавишников",12,"https://metriki.gaso-ural.ru/show/images/1343930/"],["Ж34","Тимофей","Лидия","Мазурин",12,"https://metriki.gaso-ural.ru/show/images/1343930/"],["Ж35","Петр","Анастасия","",12,"https://metriki.gaso-ural.ru/show/images/1343930/"],["М21","Сергей","Ольга","Анисимов",12,"https://metriki.gaso-ural.ru/show/images/1343930/"],["М22","Симеон","Анна","",12,"https://metriki.gaso-ural.ru/show/images/1343930/"],["М23","Павел","Вера","Скачков",13,"https://metriki.gaso-ural.ru/show/images/1344041/"],["М24","","Екатерина","",13,"https://metriki.gaso-ural.ru/show/images/1344041/"],["Ж36","Иоанн","Евдокия","Округин",13,"https://metriki.gaso-ural.ru/show/images/1344041/"],["М25","Василий","Мария","Рукавишников",13,"https://metriki.gaso-ural.ru/show/images/1344041/"],["Ж37","Александр","Евдокия","",13,"https://metriki.gaso-ural.ru/show/images/1344041/"],["Ж38","Григорий","Мария","",14,"https://metriki.gaso-ural.ru/show/images/1343937/"],["М26","Андрей","Анна","Соколов",14,"https://metriki.gaso-ural.ru/show/images/1343937/"],["Ж39","Михаил","Мария","Округин",14,"https://metriki.gaso-ural.ru/show/images/1343937/"],["Ж40","Феодор","Ольга","Рыбаков",14,"https://metriki.gaso-ural.ru/show/images/1343937/"],["Ж41","Павел","Евдокия","Миляев",14,"https://metriki.gaso-ural.ru/show/images/1343937/"],["М27","","Зоя","",15,"https://metriki.gaso-ural.ru/show/images/1344015/"],["Ж42","Иоанн","Елена","",15,"https://metriki.gaso-ural.ru/show/images/1344015/"],["Ж43","Василий","Анастасия","",16,"https://metriki.gaso-ural.ru/show/images/1344110/"],["Ж44","Антонин","Мария","",16,"https://metriki.gaso-ural.ru/show/images/1344110/"],["М28","Максим","Наталия","",16,"https://metriki.gaso-ural.ru/show/images/1344110/"],["М29","Феодор","Анна","Никулин",16,"https://metriki.gaso-ural.ru/show/images/1344110/"],["Ж45","Александр","Анна","",16,"https://metriki.gaso-ural.ru/show/images/1344110/"],["М30","Лев","Анна","",16,"https://metriki.gaso-ural.ru/show/images/1344110/"],["Ж46","Григорий","Александра","",17,"https://metriki.gaso-ural.ru/show/images/1344088/"],["М31","Иосиф","Стефанида","",17,"https://metriki.gaso-ural.ru/show/images/1344088/"],["М32","Стефан","Анна","",17,"https://metriki.gaso-ural.ru/show/images/1344088/"],["Ж47","Павел","Анисия","",17,"https://metriki.gaso-ural.ru/show/images/1344088/"],["М33","Василий","Мария","",17,"https://metriki.gaso-ural.ru/show/images/1344088/"],["Ж48","Василий","Мария","",17,"https://metriki.gaso-ural.ru/show/images/1344088/"],["Ж49","Василий","Мария","",18,"https://metriki.gaso-ural.ru/show/images/1344059/"],["Ж50","Николай","Анна","",18,"https://metriki.gaso-ural.ru/show/images/1344059/"],["Ж51","Андрей","Пелагия","Киприанов",18,"https://metriki.gaso-ural.ru/show/images/1344059/"],["Ж52","Иоанн","Анастасия","Титов",18,"https://metriki.gaso-ural.ru/show/images/1344059/"],["М34","Алексей","Александра","Рукавишников",18,"https://metriki.gaso-ural.ru/show/images/1344059/"],["Ж53","Василий","Серафима","",19,"https://metriki.gaso-ural.ru/show/images/1343929/"],["Ж54","Василий","Елисавета","Степанов",19,"https://metriki.gaso-ural.ru/show/images/1343929/"],["Ж55","Димитрий","Анна","",19,"https://metriki.gaso-ural.ru/show/images/1343929/"],["М35","Василий","Анна","",19,"https://metriki.gaso-ural.ru/show/images/1343929/"],["М36","Андрей","Мария","",19,"https://metriki.gaso-ural.ru/show/images/1343929/"],["Ж56","Андрей","Мария","",20,"https://metriki.gaso-ural.ru/show/images/1344050/"],["Ж57","Иоанн","Евдокия","Митин",20,"https://metriki.gaso-ural.ru/show/images/1344050/"],["М37","Петр","Ольга","",20,"https://metriki.gaso-ural.ru/show/images/1344050/"],["Ж58","Сергий","Анна","Прохоров",20,"https://metriki.gaso-ural.ru/show/images/1344050/"],["М38","Павел","Мария","Прохоров",20,"https://metriki.gaso-ural.ru/show/images/1344050/"],["Ж59","Петр","Антонина","",20,"https://metriki.gaso-ural.ru/show/images/1344050/"],["М39","Иоанн","Анна","",21,"https://metriki.gaso-ural.ru/show/images/1343991/"],["М40","Иоанн","Мария","",21,"https://metriki.gaso-ural.ru/show/images/1343991/"],["Ж60","Максим","Елена","Горин",21,"https://metriki.gaso-ural.ru/show/images/1343991/"],["М41","Андрей","Матрона","",22,"https://metriki.gaso-ural.ru/show/images/1344040/"],["Ж61","Николай","Анна","",22,"https://metriki.gaso-ural.ru/show/images/1344040/"],["М42","Андрей","Клавдия","",22,"https://metriki.gaso-ural.ru/show/images/1344040/"],["Ж62","Димитрий","Елисавета","",22,"https://metriki.gaso-ural.ru/show/images/1344040/"],["М43","Павел","Александра","",22,"https://metriki.gaso-ural.ru/show/images/1344040/"],["Ж63","Григорий","Наталия","",23,"https://metriki.gaso-ural.ru/show/images/1343996/"],["М44","Василий","Анна","",23,"https://metriki.gaso-ural.ru/show/images/1343996/"],["М45","Димитрий","Анастасия","",23,"https://metriki.gaso-ural.ru/show/images/1343996/"],["Ж64","Алексей","Текла","",23,"https://metriki.gaso-ural.ru/show/images/1343996/"],["Ж65","Александр","Мария","",23,"https://metriki.gaso-ural.ru/show/images/1343996/"],["М46","Петр","Татиана","",24,"https://metriki.gaso-ural.ru/show/images/1344085/"],["М47","Василий","Екатерина","",24,"https://metriki.gaso-ural.ru/show/images/1344085/"],["М48","Николай","Анастасия","",24,"https://metriki.gaso-ural.ru/show/images/1344085/"],["Ж66","Павел","Павла","",24,"https://metriki.gaso-ural.ru/show/images/1344085/"],["Ж67","Василий","Анна","",25,"https://metriki.gaso-ural.ru/show/images/1344024/"],["Ж68","Михаил","Анна","",25,"https://metriki.gaso-ural.ru/show/images/1344024/"],["М49","Василий","Марфа","",25,"https://metriki.gaso-ural.ru/show/images/1344024/"],["М50","Иоанн","Варвара","",25,"https://metriki.gaso-ural.ru/show/images/1344024/"],["Ж69","Андрей","Анна","Шипулин",26,"https://metriki.gaso-ural.ru/show/images/1343986/"],["М51","Василий","Фекла","",26,"https://metriki.gaso-ural.ru/show/images/1343986/"],["М52","Феодор","Евдокия","Округин",26,"https://metriki.gaso-ural.ru/show/images/1343986/"],["М53","Стефан","Александра","",26,"https://metriki.gaso-ural.ru/show/images/1343986/"],["Ж70","Николай","Евдокия","",26,"https://metriki.gaso-ural.ru/show/images/1343986/"],["Ж71","Николай","Евдокия","",26,"https://metriki.gaso-ural.ru/show/images/1343986/"],["М54","Иоанн","Мария","",27,"https://metriki.gaso-ural.ru/show/images/1343944/"],["М55","Александр","Агриппина","Борисов",27,"https://metriki.gaso-ural.ru/show/images/1343944/"],["М56","Илия","Анна","",27,"https://metriki.gaso-ural.ru/show/images/1343944/"],["М57","Иоанн","Анастасия","Округин",27,"https://metriki.gaso-ural.ru/show/images/1343944/"],["М58","Павел","Татиана","",27,"https://metriki.gaso-ural.ru/show/images/1343944/"],["Ж72","Алексей","Анна","",28,"https://metriki.gaso-ural.ru/show/images/1344106/"],["М59","Василий","Матрона","",28,"https://metriki.gaso-ural.ru/show/images/1344106/"],["Ж73","Иоанн","Агриппина","",28,"https://metriki.gaso-ural.ru/show/images/1344106/"],["Ж74","Александр","Параскева","",29,"https://metriki.gaso-ural.ru/show/images/1344133/"],["Ж75","Андрей","Анастасия","",29,"https://metriki.gaso-ural.ru/show/images/1344133/"],["Ж76","Василий","Наталия","",29,"https://metriki.gaso-ural.ru/show/images/1344133/"],["М60","Гавриил","Анна","",29,"https://metriki.gaso-ural.ru/show/images/1344133/"],["Ж77","Георгий","Пелагия","",29,"https://metriki.gaso-ural.ru/show/images/1344133/"],["М61","Александр","Анисия","",30,"https://metriki.gaso-ural.ru/show/images/1343916/"],["М62","Иоанн","Анна","",30,"https://metriki.gaso-ural.ru/show/images/1343916/"],["М63","Георгий","Мария","",30,"https://metriki.gaso-ural.ru/show/images/1343916/"],["Ж78","Георгий","Мария","",30,"https://metriki.gaso-ural.ru/show/images/1343916/"],["Ж79","Стефан","Анна","",30,"https://metriki.gaso-ural.ru/show/images/1343916/"],["М64","Василий","Агриппина","",30,"https://metriki.gaso-ural.ru/show/images/1343916/"],["М65","Андрей","Анна","",31,"https://metriki.gaso-ural.ru/show/images/1343928/"],["Ж80","Михаил","Анна","",31,"https://metriki.gaso-ural.ru/show/images/1343928/"],["М66","Василий","Анна","Скачков",31,"https://metriki.gaso-ural.ru/show/images/1343928/"],["Ж81","Феодор","Мария","Митин",31,"https://metriki.gaso-ural.ru/show/images/1343928/"],["М67","Александр","Александра","",31,"https://metriki.gaso-ural.ru/show/images/1343928/"],["Ж82","Александр","Александра","",31,"https://metriki.gaso-ural.ru/show/images/1343928/"],["М68","Василий","Евдокия","Аверин",32,"https://metriki.gaso-ural.ru/show/images/1344070/"],["Ж83","Стефан","Мария","",32,"https://metriki.gaso-ural.ru/show/images/1344070/"],["Ж84","Андрей","Александра","Селезнев",32,"https://metriki.gaso-ural.ru/show/images/1344070/"],["Ж85","Иоанн","Анна","",32,"https://metriki.gaso-ural.ru/show/images/1344070/"],["М69","Феодор","Валентина","",32,"https://metriki.gaso-ural.ru/show/images/1344070/"],["Ж86","Иоанн","Мария","Округин",33,"https://metriki.gaso-ural.ru/show/images/1344069/"],["М70","Георгий","Евдокия","",33,"https://metriki.gaso-ural.ru/show/images/1344069/"],["Ж87","Григорий","Евдокия","Сотников",33,"https://metriki.gaso-ural.ru/show/images/1344069/"],["М71","Михаил","Мария","",33,"https://metriki.gaso-ural.ru/show/images/1344069/"],["М72","Петр","Анна","",33,"https://metriki.gaso-ural.ru/show/images/1344069/"],["М73","Иоанн","Матрона","",34,"https://metriki.gaso-ural.ru/show/images/1344130/"],["Ж88","Василий","Александра","",34,"https://metriki.gaso-ural.ru/show/images/1344130/"],["Ж89","Василий","Ольга","",34,"https://metriki.gaso-ural.ru/show/images/1344130/"],["Ж90","Михаил","Александра","",35,"https://metriki.gaso-ural.ru/show/images/1343924/"],["Ж91","Иоанн","Евдокия","",35,"https://metriki.gaso-ural.ru/show/images/1343924/"],["Ж92","Иоанн","Параскева","Митин",35,"https://metriki.gaso-ural.ru/show/images/1343924/"],["Ж93","Стефан","Клавдия","Щербаков",35,"https://metriki.gaso-ural.ru/show/images/1343924/"],["М74","Василий","Мария","",36,"https://metriki.gaso-ural.ru/show/images/1344016/"],["М75","Иаков","Александра","Титов",36,"https://metriki.gaso-ural.ru/show/images/1344016/"],["Ж94","Василий","Стефанида","",36,"https://metriki.gaso-ural.ru/show/images/1344016/"],["М76","Василий","Ольга","",37,"https://metriki.gaso-ural.ru/show/images/1344061/"],["Ж95","Иаков","Евдокия","",37,"https://metriki.gaso-ural.ru/show/images/1344061/"],["Ж96","Михаил","Анна","Титов",37,"https://metriki.gaso-ural.ru/show/images/1344061/"],["М77","Николай","Мария","Борисов",37,"https://metriki.gaso-ural.ru/show/images/1344061/"],["Ж97","Стефан","Александра","",38,"https://metriki.gaso-ural.ru/show/images/1343919/"],["М78","Михаил","Степанида","",38,"https://metriki.gaso-ural.ru/show/images/1343919/"],["Ж98","Александр","Анна","",38,"https://metriki.gaso-ural.ru/show/images/1343919/"],["Ж99","Андрей","Анастасия","",38,"https://metriki.gaso-ural.ru/show/images/1343919/"],["М79","Андрей","Анна","",39,"https://metriki.gaso-ural.ru/show/images/1344054/"],["М80","Василий","Параскева","Щербаков",39,"https://metriki.gaso-ural.ru/show/images/1344054/"],["М81","Андрей","Агриппина","",39,"https://metriki.gaso-ural.ru/show/images/1344054/"],["М82","Димитрий","Анастасия","",39,"https://metriki.gaso-ural.ru/show/images/1344054/"],["М83","Василий","Анна","Рыбаков",40,"https://metriki.gaso-ural.ru/show/images/1344034/"],["Ж100","Артемий","Таисия","",40,"https://metriki.gaso-ural.ru/show/images/1344034/"],["М84","Георгий","Пелагия","Округин",41,"https://metriki.gaso-ural.ru/show/images/1344086/"],["М85","Димитрий","Елисавета","Бычков",41,"https://metriki.gaso-ural.ru/show/images/1344086/"],["М86","Иоанн","Мария","Щербаков",41,"https://metriki.gaso-ural.ru/show/images/1344086/"],["Ж101","Иоанн","Евдокия","",41,"https://metriki.gaso-ural.ru/show/images/1344086/"],["Ж102","Василий","Анна","",41,"https://metriki.gaso-ural.ru/show/images/1344086/"],["Ж103","Иоанн","Ольга","Карпов",42,"https://metriki.gaso-ural.ru/show/images/1343972/"],["Ж104","Василий","Евдокия","Округин",42,"https://metriki.gaso-ural.ru/show/images/1343972/"],["Ж105","Михаил","Мария","",42,"https://metriki.gaso-ural.ru/show/images/1343972/"],["Ж106","Стефан","Мария","Щербаков",42,"https://metriki.gaso-ural.ru/show/images/1343972/"],["Ж107","Василий","Фекла","",42,"https://metriki.gaso-ural.ru/show/images/1343972/"],["Ж108","Иоанн","Анастасия","",43,"https://metriki.gaso-ural.ru/show/images/1343943/"],["Ж109","Михаил","Анна","",43,"https://metriki.gaso-ural.ru/show/images/1343943/"],["Ж110","Димитрий","Елисавета","",43,"https://metriki.gaso-ural.ru/show/images/1343943/"],["М87","Василий","Евдокия","",43,"https://metriki.gaso-ural.ru/show/images/1343943/"],["Ж111","Василий","Параскева","",44,"https://metriki.gaso-ural.ru/show/images/1343977/"],["М88","Петр","Мария","",44,"https://metriki.gaso-ural.ru/show/images/1343977/"],["Ж112","Петр","Анна","Скачков",44,"https://metriki.gaso-ural.ru/show/images/1343977/"],["Ж113","Петр","Соломония","",44,"https://metriki.gaso-ural.ru/show/images/1343977/"],["М89","Афанасий","Екатерина","Сметанин",44,"https://metriki.gaso-ural.ru/show/images/1343977/"],["М90","Тимофей","Татиана","",45,"https://metriki.gaso-ural.ru/show/images/1343927/"],["Ж114","Николай","Анна","",45,"https://metriki.gaso-ural.ru/show/images/1343927/"],["Ж115","Сергий","Анна","Прохоров",45,"https://metriki.gaso-ural.ru/show/images/1343927/"],["Ж116","Александр","Вера","Назаров",45,"https://metriki.gaso-ural.ru/show/images/1343927/"],["Ж117","Александр","Татиана","",45,"https://metriki.gaso-ural.ru/show/images/1343927/"],["М91","Василий","Анна","Злоказов",46,"https://metriki.gaso-ural.ru/show/images/1343951/"],["Ж118","Николай","Пелагия","",46,"https://metriki.gaso-ural.ru/show/images/1343951/"],["Ж119","Димитрий","Агриппина","Бычков",46,"https://metriki.gaso-ural.ru/show/images/1343951/"],["М92","Петр","Анастасия","",46,"https://metriki.gaso-ural.ru/show/images/1343951/"],["Ж120","Петр","Александра","Рыбаков",46,"https://metriki.gaso-ural.ru/show/images/1343951/"],["М93","Василий","Анна","",47,"https://metriki.gaso-ural.ru/show/images/1344065/"],["М94","Иоанн","Мария","Округин",47,"https://metriki.gaso-ural.ru/show/images/1344065/"],["М95","Михаил","Анастасия","",47,"https://metriki.gaso-ural.ru/show/images/1344065/"],["М96","Петр","Анастасия","Гаврилов",48,"https://metriki.gaso-ural.ru/show/images/1344013/"],["М97","Иоанн","Евлампия","Скачков",48,"https://metriki.gaso-ural.ru/show/images/1344013/"],["М98","Георгий","Александра","",48,"https://metriki.gaso-ural.ru/show/images/1344013/"],["Ж121","Стефан","Анна","",48,"https://metriki.gaso-ural.ru/show/images/1344013/"],["Ж122","Павел","Александра","Анисимов",48,"https://metriki.gaso-ural.ru/show/images/1344013/"],["М99","Косма","Татиана","",49,"https://metriki.gaso-ural.ru/show/images/1343910/"],["Ж123","Стефан","Елена","",49,"https://metriki.gaso-ural.ru/show/images/1343910/"],["М100","Михаил","Марфа","",49,"https://metriki.gaso-ural.ru/show/images/1343910/"],["Ж124","Иоанн","Екатерина","Рыбаков",49,"https://metriki.gaso-ural.ru/show/images/1343910/"],["М101","Василий","Мария","",49,"https://metriki.gaso-ural.ru/show/images/1343910/"],["М102","Андрей","Параскева","",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["Ж125","Петр","Александра","Павлов",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["Ж126","Иоанн","Анастасия","",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["М103","Сергий","Христина","",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["М104","Петр","","",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["М105","Иоанн","Мария","Горин",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["Ж127","Иоанн","Мария","Горин",50,"https://metriki.gaso-ural.ru/show/images/1343971/"],["Ж128","Василий","Стефанида","",51,"https://metriki.gaso-ural.ru/show/images/1344033/"],["Ж129","Михаил","Екатерина","",51,"https://metriki.gaso-ural.ru/show/images/1344033/"],["М106","Сергий","Татиана","",51,"https://metriki.gaso-ural.ru/show/images/1344033/"],["Ж130","Иоанн","Агриппина","",51,"https://metriki.gaso-ural.ru/show/images/1344033/"],["Ж131","Михаил","Вера","Щербаков",51,"https://metriki.gaso-ural.ru/show/images/1344033/"],["М107","Феодор","Анна","Ярошин",52,"https://metriki.gaso-ural.ru/show/images/1344139/"],["М108","Андрей","Екатерина","",52,"https://metriki.gaso-ural.ru/show/images/1344139/"],["Ж132","Павел","Ирина","",52,"https://metriki.gaso-ural.ru/show/images/1344139/"],["Ж133","Иоанн","Александра","Скачков",53,"https://metriki.gaso-ural.ru/show/images/1344029/"],["Ж134","Иоанн","Пелагия","",53,"https://metriki.gaso-ural.ru/show/images/1344029/"],["Ж135","Владимир","Пелагия","",53,"https://metriki.gaso-ural.ru/show/images/1344029/"],["Ж136","Петр","Екатерина","",53,"https://metriki.gaso-ural.ru/show/images/1344029/"],["М109","Иоанн","Екатерина","",53,"https://metriki.gaso-ural.ru/show/images/1344029/"],["М110","Михаил","Мария","",54,"https://metriki.gaso-ural.ru/show/images/1344001/"],["Ж137","Андрей","Екатерина","Малыгин",54,"https://metriki.gaso-ural.ru/show/images/1344001/"],["М111","Алексей","Анна","",54,"https://metriki.gaso-ural.ru/show/images/1344001/"],["Ж138","Василий","Феодосия","",54,"https://metriki.gaso-ural.ru/show/images/1344001/"],["М112","Василий","Ксения","",54,"https://metriki.gaso-ural.ru/show/images/1344001/"],["Ж139","Василий","Клавдия","",54,"https://metriki.gaso-ural.ru/show/images/1344001/"],["Ж140","Павел","Евдокия","",55,"https://metriki.gaso-ural.ru/show/images/1344108/"],["М113","Михаил","Анна","",55,"https://metriki.gaso-ural.ru/show/images/1344108/"],["М114","Иоанн","Мария","",55,"https://metriki.gaso-ural.ru/show/images/1344108/"],["М115","Андрей","Анна","Колосов",55,"https://metriki.gaso-ural.ru/show/images/1344108/"],["Ж141","Константин","Клавдия","",55,"https://metriki.gaso-ural.ru/show/images/1344108/"],["Ж142","Андрей","Анна","",56,"https://metriki.gaso-ural.ru/show/images/1344135/"],["М116","Василий","Наталия","Рыбаков",56,"https://metriki.gaso-ural.ru/show/images/1344135/"],["М117","Петр","Татиана","",56,"https://metriki.gaso-ural.ru/show/images/1344135/"],["Ж143","Феодор","Мария","",56,"https://metriki.gaso-ural.ru/show/images/1344135/"],["М118","Иоанн","Феодосия","Гаврилов",56,"https://metriki.gaso-ural.ru/show/images/1344135/"],["Ж144","Василий","Мария","",56,"https://metriki.gaso-ural.ru/show/images/1344135/"],["М119","Иаков","Татиана","Портнов",57,"https://metriki.gaso-ural.ru/show/images/1343925/"],["М120","Василий","Анна","",57,"https://metriki.gaso-ural.ru/show/images/1343925/"],["М121","Герасим","Екатерина","",57,"https://metriki.gaso-ural.ru/show/images/1343925/"],["Ж145","Иоанн","Анна","",57,"https://metriki.gaso-ural.ru/show/images/1343925/"],["Ж146","Иоанн","Анна","",58,"https://metriki.gaso-ural.ru/show/images/1344112/"],["М122","Тимофей","Анастасия","",58,"https://metriki.gaso-ural.ru/show/images/1344112/"],["М123","Алексей","Любовь","Миронов",58,"https://metriki.gaso-ural.ru/show/images/1344112/"],["М124","Козьма","Ксения","",58,"https://metriki.gaso-ural.ru/show/images/1344112/"],["М125","Николай","Мария","Сидоров",58,"https://metriki.gaso-ural.ru/show/images/1344112/"],["М126","Александр","Анна","",59,"https://metriki.gaso-ural.ru/show/images/1343912/"],["Ж147","Михаил","Елисавета","",59,"https://metriki.gaso-ural.ru/show/images/1343912/"],["Ж148","Георгий","Ольга","",59,"https://metriki.gaso-ural.ru/show/images/1343912/"],["М127","Александр","Анна","",59,"https://metriki.gaso-ural.ru/show/images/1343912/"],["М128","Феодор","Наталия","",59,"https://metriki.gaso-ural.ru/show/images/1343912/"],["Ж149","Петр","Параскева","",60,"https://metriki.gaso-ural.ru/show/images/1344082/"],["М129","Алексей","Пелагия","",60,"https://metriki.gaso-ural.ru/show/images/1344082/"],["М130","Стефан","Анна","Карпов",60,"https://metriki.gaso-ural.ru/show/images/1344082/"],["М131","Иоанн","Анна","",60,"https://metriki.gaso-ural.ru/show/images/1344082/"],["Ж150","Иоанн","Агриппина","Бобров",60,"https://metriki.gaso-ural.ru/show/images/1344082/"],["М132","","Александра","",61,"https://metriki.gaso-ural.ru/show/images/1344043/"],["Ж151","Анатолий","Пелагия","",61,"https://metriki.gaso-ural.ru/show/images/1344043/"],["Ж152","Петр","Евдокия","",61,"https://metriki.gaso-ural.ru/show/images/1344043/"],["Ж153","Петр","Евдокия","",61,"https://metriki.gaso-ural.ru/show/images/1344043/"],["Ж154","Стефан","Елена","Карпов",61,"https://metriki.gaso-ural.ru/show/images/1344043/"],["Ж155","Михаил","Агриппина","",61,"https://metriki.gaso-ural.ru/show/images/1344043/"],["М133","Гавриил","Евдокия","Порунов",62,"https://metriki.gaso-ural.ru/show/images/1344113/"],["Ж156","Никифор","Матрена","",62,"https://metriki.gaso-ural.ru/show/images/1344113/"],["Ж157","Иоанн","Анастасия","",62,"https://metriki.gaso-ural.ru/show/images/1344113/"],["Ж158","Георгий","Клавдия","Бычков",62,"https://metriki.gaso-ural.ru/show/images/1344113/"],["М134","Петр","Мария","Горин",62,"https://metriki.gaso-ural.ru/show/images/1344113/"],["Ж159","Михаил","Мария","",63,"https://metriki.gaso-ural.ru/show/images/1343955/"],["Ж160","Григорий","Анна","",63,"https://metriki.gaso-ural.ru/show/images/1343955/"],["М135","Стефан","Анна","",63,"https://metriki.gaso-ural.ru/show/images/1343955/"],["М136","Стефан","Евдокия","",63,"https://metriki.gaso-ural.ru/show/images/1343955/"],["Ж161","Гавриил","Пелагия","Харитонов",63,"https://metriki.gaso-ural.ru/show/images/1343955/"],["Ж162","Андрей","Пелагия","",64,"https://metriki.gaso-ural.ru/show/images/1344021/"],["Ж163","Димитрий","Клавдия","Малыгин",64,"https://metriki.gaso-ural.ru/show/images/1344021/"],["М137","Николай","Екатерина","Бобров",64,"https://metriki.gaso-ural.ru/show/images/1344021/"],["М138","Василий","Анастасия","",64,"https://metriki.gaso-ural.ru/show/images/1344021/"],["М139","Симеон","Пелагия","Зотов",64,"https://metriki.gaso-ural.ru/show/images/1344021/"],["Ж164","Петр","Анна","",65,"https://metriki.gaso-ural.ru/show/images/1344075/"],["М140","","Екатерина","",65,"https://metriki.gaso-ural.ru/show/images/1344075/"],["Ж165","","Марфа","",65,"https://metriki.gaso-ural.ru/show/images/1344075/"],["М141","Стефан","Агриппина","Сотников",65,"https://metriki.gaso-ural.ru/show/images/1344075/"],["М142","Феодор","Анна","",65,"https://metriki.gaso-ural.ru/show/images/1344075/"],["М143","Феодор","Анна","Коровин",66,"https://metriki.gaso-ural.ru/show/images/1343968/"],["М144","","Анастасия","",66,"https://metriki.gaso-ural.ru/show/images/1343968/"],["Ж166","Василий","Наталия","",66,"https://metriki.gaso-ural.ru/show/images/1343968/"],["Ж167","Николай","Валентина","",66,"https://metriki.gaso-ural.ru/show/images/1343968/"],["М145","Леонид","Антонида","Щербаков",66,"https://metriki.gaso-ural.ru/show/images/1343968/"],["Ж168","Василий","Елисавета","",67,"https://metriki.gaso-ural.ru/show/images/1344000/"],["Ж169","Иоанн","Анна","",67,"https://metriki.gaso-ural.ru/show/images/1344000/"],["М146","Михаил","Анна","Аникин",68,"https://metriki.gaso-ural.ru/show/images/1344012/"],["М147","Петр","Вера","",68,"https://metriki.gaso-ural.ru/show/images/1344012/"],["Ж170","Максим","Елисавета","Портнов",68,"https://metriki.gaso-ural.ru/show/images/1344012/"],["М148","Никифор","Параскева","Скачков",68,"https://metriki.gaso-ural.ru/show/images/1344012/"],["Ж171","Иоанн","Наталия","",68,"https://metriki.gaso-ural.ru/show/images/1344012/"],["М149","Феодот","Клавдия","",68,"https://metriki.gaso-ural.ru/show/images/1344012/"],["Ж172","Петр","Екатерина","Филатов",69,"https://metriki.gaso-ural.ru/show/images/1344134/"],["М150","Иоанн","Мария","Сидоров",69,"https://metriki.gaso-ural.ru/show/images/1344134/"],["М151","Андрей","Мария","",69,"https://metriki.gaso-ural.ru/show/images/1344134/"],["М152","Андрей","Стефанида","",69,"https://metriki.gaso-ural.ru/show/images/1344134/"],["М153","Иоанн","Анна","Бычков",69,"https://metriki.gaso-ural.ru/show/images/1344134/"],["М154","Стефан","Евдокия","",70,"https://metriki.gaso-ural.ru/show/images/1343931/"],["Ж173","Александр","Параскева","",70,"https://metriki.gaso-ural.ru/show/images/1343931/"],["М155","Михаил","Анастасия","Еловских",70,"https://metriki.gaso-ural.ru/show/images/1343931/"],["М156","Иоанн","Мария","Портнов",70,"https://metriki.gaso-ural.ru/show/images/1343931/"],["М157","Петр","Мария","Анисимов",71,"https://metriki.gaso-ural.ru/show/images/1343956/"],["М158","Стефан","Анна","",71,"https://metriki.gaso-ural.ru/show/images/1343956/"],["М159","Андрей","Ирина","",71,"https://metriki.gaso-ural.ru/show/images/1343956/"],["Ж174","Андрей","Агриппина","",72,"https://metriki.gaso-ural.ru/show/images/1344046/"],["Ж175","Павел","Агриппина","Щербаков",72,"https://metriki.gaso-ural.ru/show/images/1344046/"],["М160","Петр","Мария","Богаткин",72,"https://metriki.gaso-ural.ru/show/images/1344046/"],["М161","Стефан","Агриппина","",72,"https://metriki.gaso-ural.ru/show/images/1344046/"],["М162","Александр","Анна","",72,"https://metriki.gaso-ural.ru/show/images/1344046/"],["М163","Алексей","Анна","Назаров",73,"https://metriki.gaso-ural.ru/show/images/1343974/"],["М164","Иоанн","Анастасия","",73,"https://metriki.gaso-ural.ru/show/images/1343974/"],["М165","Георгий","Анна","",73,"https://metriki.gaso-ural.ru/show/images/1343974/"],["Ж176","Григорий","Анна","Щербаков",73,"https://metriki.gaso-ural.ru/show/images/1343974/"],["М166","Иоанн","Евдокия","Сорокин",73,"https://metriki.gaso-ural.ru/show/images/1343974/"],["М167","Симеон","Наталия","Морозов",74,"https://metriki.gaso-ural.ru/show/images/1343920/"],["Ж177","Иоанн","Анна","",74,"https://metriki.gaso-ural.ru/show/images/1343920/"],["М168","Александр","Матрона","Стрелов",74,"https://metriki.gaso-ural.ru/show/images/1343920/"],["Ж178","Георгий","Анна","",74,"https://metriki.gaso-ural.ru/show/images/1343920/"],["Ж179","Андрей","Анастасия","Округин",74,"https://metriki.gaso-ural.ru/show/images/1343920/"],["М169","Иоанн","Евдокия","Богаткин",75,"https://metriki.gaso-ural.ru/show/images/1343906/"],["Ж180","Иоанн","Ксения","Чукин",75,"https://metriki.gaso-ural.ru/show/images/1343906/"],["Ж181","Спиридон","Екатерина","Столяров",75,"https://metriki.gaso-ural.ru/show/images/1343906/"],["М170","Петр","Анастасия","Сидоров",75,"https://metriki.gaso-ural.ru/show/images/1343906/"],["М171","Андрей","Александра","Слесарев",75,"https://metriki.gaso-ural.ru/show/images/1343906/"],["Ж182","Александр","Анастасия","Рогожкин",76,"https://metriki.gaso-ural.ru/show/images/1344143/"],["М172","Иоанн","Мария","Анисимов",76,"https://metriki.gaso-ural.ru/show/images/1344143/"],["М173","Димитрий","Мария","Скачков",76,"https://metriki.gaso-ural.ru/show/images/1344143/"]]);
+const picker=el('case'),entry=el('answer'),feedback=el('feedback');
+const selected=()=>tasks[Number(picker.value)];
+const label=(t,n)=>'№ '+(n+1)+' · '+t.name+' · '+t.parents;
+tasks.forEach((task,i)=>picker.add(new Option(label(task,i),i)));
+function save(filename,text){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text+'\n'],{type:'text/markdown;charset=utf-8'}));
+ a.download=filename+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function clear(){
+ feedback.textContent='';el('save-score').hidden=true;el('save-score').onclick=null;el('key').open=false;
+}
+function prepare(){
+ const task=selected();
+ clear();entry.value='';el('notice').textContent='';
+ el('lead').textContent='Имена родителей — '+task.parents+'. Строк в задании — '+task.rows.length+'. Найдите фамилию «'+task.name+'» и отметьте пропуски.';
+ el('prompt').value=task.prompt;
+ el('md').onclick=()=>save('Задание '+(picker.selectedIndex+1),task.prompt);
+ const correct='По фамилии — '+task.numbers.join(', ')+'. Для сверки — '+(task.review.join(', ')||'нет')+'. Родство по этим данным не доказано.';
+ el('correct').textContent=correct;el('example').hidden=!task.priority;
+ el('detail').replaceChildren();
+ const refs=[];
+ for(const r of task.rows){
+   const line=r.id+' · '+(r.name||'фамилия не указана');
+   const p=document.createElement('p'),a=document.createElement('a');
+   a.href=r.scan;a.target='_blank';a.rel='noopener noreferrer';
+   a.textContent='Лист '+r.leaf+' об. — '+(r.leaf+1)+' ↗';
+   p.append(line+' · ',a);el('detail').append(p);
+   refs.push('- '+line+' · ['+a.textContent+']('+r.scan+')');
+ }
+ el('compare').onclick=()=>{
+   const result=score(task,entry.value);
+   clear();feedback.textContent=result.lines.join('\n');
+   if(result.status==='format')return;
+   el('key').open=true;el('save-score').hidden=false;
+   const md=['# Проверка задания '+label(task,picker.selectedIndex),'',
+    ...result.lines,'','## По указателю','',correct,'',
+    'Верхние Серги. Введенская церковь. ГАСО, ф. 6, оп. 11, д. 403. Крещения, 1916 год.','',
+    ...refs,'','Проверены только номера в двух списках и ответ о родстве. Сверьте чтение и объяснение самостоятельно.','',
+    '[Составить свой запрос](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#svoy-zapros)'].join('\n');
+   el('save-score').onclick=()=>save('Сверка '+(picker.selectedIndex+1),md);
+ };
+}
+picker.onchange=prepare;entry.oninput=clear;
+el('clear').onclick=()=>{entry.value='';clear();entry.focus()};
+el('checker').hidden=false;picker.selectedIndex=0;prepare();
+// Form values never become URL parameters, analytics data or the contents of the price request.
+(()=>{
+ const paths={
+  first:['familiya','Проверить фамилию в указателях','https://yandex.ru/archive'],
+  parents:['route-guide','Подобрать архив по месту и году','https://yandex.ru/archive'],
+  maiden:['bez-familii','Составить запрос без девичьей фамилии','https://yandex.ru/archive'],
+  war:['memorial','Искать участника войны','https://pamyat-naroda.ru/heroes/ и https://obd-memorial.ru/html/']
+ };
+ const ids=['who','where','when'],area=el('request-text'),ready=el('ready'),next=el('continue');
+ let personal=false;
+ function reset(){
+  ready.hidden=true;area.value='';personal=false;el('request-msg').textContent='';
+ }
+ function clearAll(){
+  reset();el('aim').selectedIndex=0;
+  ids.forEach(id=>el(id).value='');
+ }
+ function note(){
+  const [who,place,time]=ids.map(id=>el(id).value.replace(/[\u0000-\u001f\u007f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim());
+  const mode=el('aim').value,[anchor,label,source]=paths[mode];
+  personal=!!(who||place||time);
+  const fields=[who&&'Человек — '+who,place&&'Место — '+place,time&&'Время — '+time].filter(Boolean);
+  next.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#'+anchor;
+  next.textContent=label+' →';
+  return [
+   ...(fields.length?['Семейные сведения для проверки',...fields.map(f=>'    '+f)]:['Известные сведения — [добавьте имя или фамилию, место и время, насколько они известны].']),
+   '',el('task-'+mode).textContent,'',
+   !place?'Место не установлено. Не выбирай регион без основания.':'Сверь название места с административным делением того времени.',
+   !time?'Год неизвестен. Не придумывай точную дату.':'Уточни, к какому событию относится год, если это неясно.',
+   'Начни с открытых источников. Ориентир для поиска — '+source+'.',
+   'Если доступен веб-поиск, открой источники и укажи для каждого, что ты действительно видел — каталог, карточку или скан. Если доступа нет, скажи об этом и дай первый ручной запрос.',
+   'Для каждой находки приведи прямую ссылку, доступный шифр, лист или номер записи, точную цитату и вывод из неё. Не выдумывай пропущенные сведения и ссылки. Отделяй версии от фактов.',
+   ...(mode!=='war'?['Если нашлась выписка из Яндекс Поиска по архивам, дай её отдельным блоком для сверки. В первой строке сохрани дословные имена и подписи ролей, во второй укажи архивный шифр, в третьей — открытую ссылку на скан. Пропущенные строки не придумывай. Только при наличии такого блока предложи [проверить роли в выписке](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=aicheck#razbor-vydachi). Ничего не дописывай в адрес.']:[]),
+   'Не публикуй данные и не отправляй писем. Не показывай скриншоты пустых результатов. Заверши одним конкретным шагом для проверки.'
+  ].join('\n');
+ }
+ for(const id of ['aim',...ids]){
+  el(id).oninput=reset;el(id).onchange=reset;
+ }
+ el('generate').onclick=()=>{
+  reset();area.value=note();ready.hidden=false;
+  el('request-msg').textContent=personal?'Проверьте введённые сведения перед копированием.':'Добавьте известные сведения в чате или заполните поля выше.';
+
+  ready.scrollIntoView({block:'nearest'});area.focus({preventScroll:true});
+ };
+ el('empty').onclick=()=>{clearAll();el('who').focus()};
+ el('request-copy').onclick=async()=>{
+  if(ready.hidden||!area.value)return;
+  const text=area.value;
+  try{
+   await navigator.clipboard.writeText(text);
+
+   if(text===area.value)el('request-msg').textContent='Задание скопировано. Проверьте текст перед отправкой в чат.';
+  }catch{
+   if(text!==area.value)return;
+   area.focus();area.select();el('request-msg').textContent='Скопируйте выделенный текст вручную.';
+  }
+ };
+ el('request-md').onclick=()=>{
+  if(ready.hidden||!area.value)return;
+  const fence=String.fromCharCode(96).repeat(Math.max(3,...Array.from(area.value.matchAll(/\x60+/g),m=>m[0].length+1)));
+  const md=['# Задание для поиска предков','','Вставьте текст блока в новый чат. Перед отправкой удалите лишние личные сведения.','',fence,area.value,fence,'','[Продолжить поиск]('+next.href+')','[Проверить ответ на примере 12 выписок](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#check)',''].join('\n');
+  const a=document.createElement('a');a.download='Поиск предков — задание.md';
+  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+
+ window.addEventListener('pagehide',clearAll);
+ el('plan').hidden=false;
+})();
+</script>
+</body></html>

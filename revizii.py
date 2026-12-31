@@ -14,7 +14,8 @@ BASE = 'https://rgada.info/opisi/350-'
 INDEX = BASE + 'ukaz_2.pdf'
 DIGEST = '6bd43224982c33db42587396bf4a6d4e76e91f6a5a7b6c13ec233312624924cf'
 SIZE = 17870096
-OFFER = 'https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#sverka'
+LOOKUP = 'https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada'
+OFFER = 'https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghrgada&via=revision#sverka'
 # Inventory 2. Case number -> page in part 1 or 2, dates of the whole volume.
 CASES = {
     1: (6, '1719'), 162: (30, '1745'), 560: (90, '1722–1727'),
@@ -203,6 +204,8 @@ def render(hits, offset=0, limit=20):
                    'Сравни строку указателя с описью. Выпиши расхождения и сохрани оба чтения. '
                    'По снимку отдели номер листа от номера изображения. Укажи дословно, кто назван '
                    'в выбранном дворе и как обозначено родство. Без снимка оставь этот вопрос открытым.', '',
+                   f'[Открыть поиск на телефоне]({LOOKUP}). Введите номер строки из заголовка. '
+                   'Название и номер не включены в ссылку.', '',
                    f'[Узнать цену и срок ручной сверки одной записи]({OFFER}). '
                    'Для оценки нужен фрагмент или ссылка. Стоимость согласуем заранее.', ''])
     return '\n'.join(result)

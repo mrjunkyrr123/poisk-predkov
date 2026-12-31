@@ -33,6 +33,17 @@ class Unit(unittest.TestCase):
         self.assertIn('К какой описи', text)
         self.assertIsNone(self.rows[1].guide())
 
+    def test_browser_links(self):
+        for rows in (self.rows[:1], self.rows[1:], self.rows):
+            text = t.render(rows)
+            self.assertEqual(text.count('('+t.LOOKUP+')'), 1)
+            self.assertEqual(text.count('('+t.OFFER+')'), 1)
+            for value in ('4504', '2623', 'Ламская', 'Левино'):
+                self.assertNotIn(value, t.LOOKUP + t.OFFER)
+        self.assertEqual(t.LOOKUP, 'https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada')
+        self.assertEqual(t.OFFER, 'https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghrgada&via=revision#sverka')
+        self.assertNotIn(t.LOOKUP, t.render([]))
+
     def test_keys(self):
         self.assertEqual(t.key('Берёзово'), t.key('БЕРЕЗО ВО'))
         self.assertEqual(t.search(self.rows, 'ламская', 'Ефремовский уезд'), self.rows[:1])

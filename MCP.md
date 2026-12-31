@@ -1,6 +1,6 @@
 # Как искать предков в Codex и Claude Code
 
-Бесплатный навык archive-clues от проекта «Моя родословная». Версия 1.5.1 от 31 декабря 2026 года. [Альтернативная сборка с сайта, ZIP](https://moya-rodoslovnaya.ru/assets/archive-clues.zip).
+Бесплатный навык archive-clues от проекта «Моя родословная». Версия 1.5.2 от 31 декабря 2026 года. [Альтернативная сборка с сайта, ZIP](https://moya-rodoslovnaya.ru/assets/archive-clues.zip).
 
 <a id="claude-plugin"></a>
 
@@ -159,6 +159,7 @@ claude mcp add --transport stdio archive-clues -- python -I -S -B "C:\Genealogy\
 python -I -S -B archive-clues/scripts/books.py Евсино --year 1949 --event house
 python -I -S -B archive-clues/scripts/books.py "ст. Евсино" --year 1949 --event house --save station.md
 python -I -S -B archive-clues/scripts/books.py Андомская --year 1812 --event birth
+python -I -S -B archive-clues/scripts/books.py "ГАВО ф. 1057 / оп. 5 / д. 50" --year 1848 --event birth
 ```
 
 1. [Евсино, 1949](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#evsino-1949). В Искитимском районе есть и деревня, и станция. Для деревни проверьте фонды 107 и 90. С уточнением «станция» в файле останется только фонд 90, [страница 10](https://arhiv.iskitim-r.ru/wp-content/uploads/2022/06/putevoditel-iskitimskij-na-01.01.-2022.pdf#page=10). Уточните адрес двора и кто записан главой семьи. По одному названию местности состав семьи установить нельзя.

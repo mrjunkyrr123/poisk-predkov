@@ -42,9 +42,10 @@ def parish(s):
 
 
 def signature(s):
-    ref = re.sub(r"^гаво[· ,\.]+", "", s.casefold().strip())
+    prefix = r"^(?:государственный архив вологодской области(?: \(гаво\))?|гаво(?: \(вологодская область\))?)[· ,.:]+"
+    ref = re.sub(prefix, "", " ".join(s.casefold().split()))
     match = (re.fullmatch(r"(\d+)\s*[./-]\s*(\d+)\s*[./-]\s*(\d+)", ref)
-             or re.fullmatch(r"ф(?:онд)?\.?\s*№?\s*(\d+)[\s,.;·]+оп(?:ись)?\.?\s*№?\s*(\d+)[\s,.;·]+д(?:ело)?\.?\s*№?\s*(\d+)\.?", ref))
+             or re.fullmatch(r"ф(?:онд)?\.?\s*№?\s*(\d+)[\s,.;·/]+оп(?:ись)?\.?\s*№?\s*(\d+)[\s,.;·/]+д(?:ело)?\.?\s*№?\s*(\d+)\.?", ref))
     return ".".join(str(int(x)) for x in match.groups()) if match else None
 
 
@@ -92,7 +93,7 @@ def search(query, year, event="any"):
             if (code and ref != code) or year not in period or kind not in KINDS[event]:
                 continue
             f, o, d = ref.split(".")
-            hits.append(dict(region="Вытегорский уезд", place=name, book=LABEL[kind], dates=dates,
+            hits.append(dict(region="Вытегорский уезд", archive="Государственный архив Вологодской области", place=name, book=LABEL[kind], dates=dates,
                              reference=f"ГАВО, ф. {f}, оп. {o}, д. {d}",
                              location=("л. " + leaf if leaf else "Листы уточнить") + ("" if detailed else " · по заголовку"),
                              note=note, url="https://gosarchive.gov35.ru/archive1/unit/" + number,
@@ -108,6 +109,8 @@ def report(hits, year):
         lines.extend([f"## {row['place']} · {row['reference']}", "",
                       f"{row['region']} · {row['book']} · {row['dates']}", "",
                       f"[{row['location']}]({row['url']}) · [Другие годы]({row['guide']})", ""])
+        if row.get("archive"):
+            lines.extend([row["archive"] + ". Сверьте область, если в выписке только сокращение ГАВО.", ""])
         if row["note"]:
             lines.extend([row["note"], ""])
     lines += ["## Первая проверка", "",

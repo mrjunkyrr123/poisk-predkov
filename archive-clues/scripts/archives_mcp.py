@@ -16,7 +16,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.5.1"}
+info = {"name": "archive-clues", "version": "1.5.2"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -128,6 +128,8 @@ def lookup(name, args):
     elif name == "archive_books":
         hits = books["search"](**data)
         note = books["SCOPE"]
+        if any(r.get("archive") for r in hits):
+            note += " Этот указатель ГАВО относится к Вологодской области. Сверьте область в исходном документе."
         page = hits[start:start+size]
     elif name == "archive_places":
         hits = find["find_places"](places, **data)

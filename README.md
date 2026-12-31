@@ -384,6 +384,10 @@ python -I -S -B check-dates.py --child Василий --father Андрей --mo
 
 [Андомская, 1812 год](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#andoma-1812) — два дела об одной церкви. В одном из них копии. Выберите дело для запроса и сохраните сравнение в Markdown. [Как искать по шифру ГАВО через MCP](MCP.md#local-books).
 
+**Как найти дело по архивному шифру**. Вставьте в [подбор](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#route) «ГАВО ф. 1057 / оп. 5 / д. 50», укажите рождение и 1848 год. Уточните, что семья жила в Вытегорском уезде и нужен архив Вологодской области. В [указателе по Ундозерской церкви](https://moya-rodoslovnaya.ru/vytegorskiy-uezd.html?from=github#undozerskaya-bogoyavlenskaya) есть повод перепроверить датировку. В заголовке дела стоят 1835–1838 годы, а перечень относит листы 330–361 об. к 1848 году. В запросе в архив сохраните оба указания.
+
+    python -X utf8 archive-clues/scripts/books.py "ГАВО ф. 1057 / оп. 5 / д. 50" --year 1848 --event birth
+
 [Подберите дело по церкви и году](https://moya-rodoslovnaya.ru/vytegorskiy-uezd.html?from=github) или скачайте [текущую версию](https://github.com/mrjunkyrr123/poisk-predkov/archive/refs/heads/main.zip) и откройте `dist/vytegra.html` из распакованной папки. Поиск и выгрузка плана в Markdown работают без интернета. Для перехода к каталогу ГАВО нужна сеть.
 
 Попробуйте «Ундозерская», 1848 год, метрические книги. В [деле 50](https://gosarchive.gov35.ru/archive1/unit/711756) заголовок заканчивается 1838 годом, а в перечне есть листы 330–361 об. за 1848 год. Проверьте датировку по оригиналу. Другой пример расхождения — [дело 59](https://gosarchive.gov35.ru/archive1/unit/712036) по Ухотской церкви за 1894 или 1897 год.

@@ -88,7 +88,8 @@ class Search(unittest.TestCase):
             for kind, dates, years, signature, unit, leaf, note, detailed in rows:
                 event = {'m': 'birth', 'birth': 'birth', 'b': 'marriage'}.get(kind, 'house')
                 for year in {years[0], years[-1]}:
-                    for query in (place + ', Вытегорский уезд', signature):
+                    f, o, d = signature.split('.')
+                    for query in (place + ', Вытегорский уезд', signature, f'ГАВО ф. {f} / оп. {o} / д. {d}'):
                         args = dict(query=query, year=year, event=event)
                         page = lookup('archive_books', args)
                         items = list(page['items'])
@@ -114,6 +115,17 @@ class Search(unittest.TestCase):
         self.assertEqual(books('Андомская', 1812, 'birth')['total'], 2)
         self.assertEqual(books('ГАВО, ф. 1057, оп. 1, д. 17', 1812), books('1057.1.17', 1812))
         self.assertEqual(books('ГАТО 1057.1.17', 1812)['items'], [])
+        code = 'ГАВО ф. 1057 / оп. 5 / д. 50'
+        original = books('1057.5.50', 1848, 'birth')
+        for q in (code, 'Государственный архив Вологодской области, ф.1057/оп.5/д.50',
+                  'ГАВО (Вологодская область) 1057/5/50'):
+            self.assertEqual(books(q, 1848, 'birth'), original)
+        for q in ('ГАВО (Владимирская область) 1057/5/50', 'ГАСО 1057/5/50', 'ГАВО ф. 1057/оп. /д. 50'):
+            self.assertEqual(books(q, 1848, 'birth')['items'], [])
+        self.assertIn('Вологодской области', original['scope'])
+        guide = execute('books.py', code, '--year', '1848', '--event', 'birth')
+        for part in ('711756', '330–361 об.', '1835–1838', 'Вологодской области'):
+            self.assertIn(part, guide)
         self.assertNotIn('Только рождения', str(books('Ундозёрская', 1838, 'death')))
         self.assertIn('330–361 об.', str(books('Ундозёрская', 1848, 'birth')))
         for args in [dict(query='Евсино'), dict(query='Андомская', year=True),

@@ -67,6 +67,17 @@ th:first-child{text-align:left}
 #method,#offer,footer{border-top:1px solid var(--line);margin-top:30px;padding:12px 0}
 .price{display:inline-flex;align-items:center}
 footer{padding:20px 0}
+#surname{margin:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:12px}
+#surname summary{padding:16px 0;font-size:18px}
+#family-name{width:min(100%,340px)}
+#family-list article{margin:14px 0;padding:16px;background:#f3ecdb;border-radius:10px}
+#family-list a{font-weight:bold}
+#family-list small{display:block;margin-top:3px}
+#family-list article>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#family-list article>div div{background:#fffcf4;overflow-wrap:anywhere;border-radius:6px;padding:8px 12px}
+#family-list article>div .same{background:#e2edde}
+#family-list b{color:var(--ink)}
+@media(max-width:580px){#family-list article>div{grid-template-columns:1fr}#family-list article>div div{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:4px}#family-list article{padding:12px}}
 @media(max-width:620px){
 header div{min-height:58px}.brand{font-size:18px;gap:5px}.crest{height:28px;width:26px}header a{font-size:13px}
 body{font-size:16px}.box{padding:15px}.meta{font-size:11px}
@@ -87,6 +98,15 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 <p>Мы дважды дали ИИ одни и те же рукописные страницы. В 29 записях совпали все даты крещения, а фамилии отцов без оговорок совпали лишь 10 раз.</p>
 <div id="workspace" hidden>
 <div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a></div>
+<details id="surname">
+<summary>Быков или Бычков? Найти фамилию в двух чтениях</summary>
+<p>Выберите написание из любого чтения или из указателя. Покажем одну и ту же строку во всех трёх версиях, даже если фамилию в одной из них прочитали иначе.</p>
+<label for="family-name">Фамилия отца из 29 записей</label>
+<select id="family-name"></select>
+<div id="family-list" aria-live="polite"></div>
+<p class="small">Знак вопроса оставлен там, где было сомнение. Имя ребёнка и дата крещения взяты из рабочего указателя. Совпадение фамилий не доказывает родство.</p>
+<div class="actions"><button id="family-save" class="ghost">Скачать строки · MD</button><a id="family-offer" href="#offer">Уточнить цену сверки своего скана ↓</a></div>
+</details>
 <section id="results" tabindex="-1" hidden>
 <h2 id="mode"></h2><div id="tally"></div>
 <p id="explain"></p>
@@ -196,4 +216,41 @@ el('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='Сверка чтения — '+(demo?'29 записей':'лист '+page().leaf)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 el('workspace').hidden=false;
+function setupSurname(){
+ const box=el('surname'),select=el('family-name'),list=el('family-list');
+ for(const name of surnameList(book))select.add(new Option(name,name));
+ select.value='Бычков';
+ function display(){
+  const report=surnameReport(book,select.value);
+  list.replaceChildren(node('h3','Строк для проверки — '+report.rows.length));
+  for(const row of report.rows){
+   const item=node('article','');
+   const a=node('a',row.number+' · '+row.child+' · крещение '+row.baptism+' ↗');
+   a.href=row.url;a.target='_blank';a.rel='noopener noreferrer';
+   item.append(a,node('small','Лист '+row.leaf+' об. · строка '+row.row));
+   const grid=node('div','');
+   [row.first,row.second,row.reference].forEach((value,i)=>{
+    const col=node('div','');col.append(node('small',report.totals[i].source),node('b',value));
+    if(row.matches[i]==='exact')col.className='same';
+    grid.append(col);
+   });
+   item.append(grid,node('small',row.review?'Сверьте спорное место по соседним буквам.':'Все три написания совпали.'));
+   list.append(item);
+  }
+  el('family-save').onclick=()=>{
+   const a=node('a','');a.href=URL.createObjectURL(new Blob([surnameMarkdown(report)],{type:'text/markdown;charset=utf-8'}));
+   a.download='Сверка фамилии — '+report.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+
+  };
+ }
+ function reveal(){
+  if(location.hash==='#surname'){box.open=true;box.scrollIntoView({block:'start'})}
+ }
+ select.onchange=display;
+ box.addEventListener('toggle',()=>{if(box.open){display();}});
+ el('family-offer').onclick=()=>{};
+ window.addEventListener('hashchange',reveal);
+ reveal();
+}
+setupSurname();
 </script></body></html>

@@ -1,11 +1,13 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const pages=require('./pages.json');
-const {parse,compare,names,fields}=require('./score.cjs');
+const {parse,compare,names,fields,surnameList,surnameReport,surnameMarkdown}=require('./score.cjs');
 const reference='ГАСО, ф. 6, оп. 11, д. 403. Введенская церковь Верхнесергинского завода, 1916 год.';
 const note='Сравнение по положению строк. Совпадение не доказывает правильность чтения или родство. День рождения Ж13 спорный, возможны 14 и 16 января.';
 const help=[
  'node run.cjs                       Два готовых чтения, 29 записей',
+ 'node run.cjs --surnames            Написания фамилий из трёх версий',
+ 'node run.cjs --surname Бычков      Совпадения и расхождения в одной строке',
  'node run.cjs --prompt              Задание без подсказок',
  'node run.cjs --sources             Ссылки на шесть сканов',
  'node run.cjs --leaf 4 january.txt  Проверка одного листа по указателю',
@@ -60,6 +62,14 @@ function run(args){
   if(cmd[0]==='--help')return help;
   if(cmd[0]==='--prompt')return fs.readFileSync(path.join(__dirname,'prompt.txt'),'utf8').trim();
   if(cmd[0]==='--sources')return pages.map(p=>p.leaf+' об. · '+p.url).join('\n');
+ }
+ if(cmd.length===1&&cmd[0]==='--surnames'){
+  const list=surnameList(pages);
+  return json?JSON.stringify(list):list.join('\n');
+ }
+ if(cmd.length===2&&cmd[0]==='--surname'){
+  const result=surnameReport(pages,cmd[1]);
+  return json?JSON.stringify(result,null,2):surnameMarkdown(result);
  }
  let items;
  if(!cmd.length)items=pages.flatMap(p=>compare(p));

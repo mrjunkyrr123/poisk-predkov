@@ -35,4 +35,42 @@ function compare(page,rows){
  return items;
 }
 const names=['Совпало','Различается','Есть сомнение','Оба пусты'];
-if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare};
+function surnameList(pages){
+ const labels=new Map();
+ for(const p of pages)for(const data of [p.ref,p.a,p.b])for(const line of data){
+  const surname=line[6].replace(/\?+$/,'');
+  if(surname&&surname!=='-'&&!surname.includes('?')&&!labels.has(normal(surname)))labels.set(normal(surname),surname);
+ }
+ return [...labels.values()].sort((a,b)=>a.localeCompare(b,'ru'));
+}
+function surnameReport(pages,query){
+ const key=normal(query);
+ const name=surnameList(pages).find(n=>normal(n)===key);
+ if(!name)throw Error('Выберите фамилию из шести разворотов. Список доступен по команде --surnames.');
+ const rows=[];
+ for(const page of pages)page.ref.forEach((r,i)=>{
+  const readings=[page.a[i][6],page.b[i][6],r[6]];
+  const matches=readings.map(s=>normal(s)===key?'exact':normal(s.replace(/\?+$/,''))===key?'uncertain':'other');
+  if(matches.every(x=>x==='other'))return;
+  rows.push({leaf:page.leaf,row:i+1,number:r[0],child:r[3],baptism:r[2],url:page.url,
+    first:readings[0],second:readings[1],reference:r[6],matches,
+    review:matches.some(x=>x!=='exact')});
+ });
+ const labels=['Чтение А','Чтение Б','Указатель'];
+ const totals=labels.map((source,i)=>({source,exact:rows.filter(r=>r.matches[i]==='exact').length,
+   uncertain:rows.filter(r=>r.matches[i]==='uncertain').length}));
+ const note='ГАСО, ф. 6, оп. 11, д. 403. Только графа фамилии отца на шести разворотах. Вопросительный знак означает сомнение. Совпадение не доказывает родство. Дата крещения и имя ребёнка взяты из рабочего указателя.';
+ return {name,rows,totals,note};
+}
+function surnameMarkdown(report){
+ const out=['# '+report.name+' · Верхние Серги, 1916','',report.note,'',
+   'Строк для проверки — '+report.rows.length+'. Каждую строку учитываем один раз. Регистр и е/ё не различаем.',''];
+ for(const t of report.totals)out.push('- '+t.source+' — без вопроса '+t.exact+', с вопросом '+t.uncertain);
+ for(const r of report.rows)out.push('','## '+r.number+' · '+r.child+' · крещение '+r.baptism,'',
+   '[Лист '+r.leaf+' об., строка '+r.row+']('+r.url+')','',
+   'А — '+r.first+' · Б — '+r.second+' · указатель — '+r.reference,'',
+   r.review?'Есть расхождение или сомнение.':'Все три написания совпали.',
+   '- [ ] Сверить фамилию по оригиналу и соседним буквам.');
+ return out.join('\n');
+}
+if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare,surnameList,surnameReport,surnameMarkdown};

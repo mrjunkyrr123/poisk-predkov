@@ -45,5 +45,31 @@ const pipe=input=>spawnSync(process.execPath,[path.join(__dirname,'run.cjs'),'--
 assert.deepEqual(JSON.parse(pipe(one).stdout),single);
 const bad=pipe('PRIVATE');assert(bad.status!==0&&bad.stdout===''&&!bad.stderr.includes('PRIVATE'));
 assert(!run(['--prompt']).includes('Мария'));assert.equal(run(['--sources']).split('\n').length,6);
+const options=JSON.parse(run(['--surnames','--json']));
+assert.equal(options.length,43);
+const lookup=s=>JSON.parse(run(['--surname',s,'--json']));
+const uniqueRows=new Set();
+for(const name of options){
+ const result=lookup(name);
+ assert.equal(result.name,name);assert(result.rows.length);
+ const ids=result.rows.map(x=>x.number);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const id of ids)uniqueRows.add(id);
+ for(const r of result.rows){
+   const source=pages.find(p=>p.url===r.url),i=r.row-1;
+   assert.deepEqual([source.ref[i][0],source.a[i][6],source.b[i][6],source.ref[i][6]],[r.number,r.first,r.second,r.reference]);
+   assert([r.first,r.second,r.reference].some(v=>v.replace(/\?$/,'').replace(/ё/g,'е')===name.replace(/ё/g,'е')));
+ }
+}
+assert.equal(uniqueRows.size,28);assert(!uniqueRows.has('М24'));
+assert.deepEqual(lookup('Округин').rows.map(x=>x.number),['Ж36','М84']);
+assert.deepEqual(lookup('Щербаков').rows.map(x=>x.number),['М86','Ж176']);
+assert.deepEqual(lookup('Быков').rows[0].matches,['exact','other','other']);
+assert.deepEqual(lookup('бычков').rows[0].matches,['other','exact','exact']);
+assert.deepEqual(lookup('МАЁРОВ').rows[0].matches,['uncertain','uncertain','uncertain']);
+assert.equal(lookup('Порунов').rows[0].review,true);
+assert.match(run(['--surname','Бычков']),/М85[\s\S]+1344086[\s\S]+А — Быков · Б — Бычков/);
+for(const v of ['','-','?','PRIVATE','Скачков?<img>'])assert.throws(()=>lookup(v),err=>!err.message.includes('PRIVATE'));
+console.log('PASS 43 surname forms, 28 distinct rows, alternate spellings, uncertainty, source and privacy');
 assert.match(run([]),/175 \| 6 \| 20 \| 2/);
 console.log('PASS 6 scans, 29 records, 203 fields, January, both batch runs, invalid input and offline build');

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p0wPsjQbg6ke+K6I9JK67rWo4MEXO2U/4JSrzJ6CJcg='; style-src 'sha256-nK98sBTkSsj/q9iKOrQHYoD0erStEQsUw4fdZPhLq6E='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8qpXpBXy/DzcQwr97NXzztS2HQ1TTAeVtJSZj/EGlM='; style-src 'sha256-j8/vmGE5vW4QrZok0ZazeE0NDbZ4m8kFLus44lqepOo='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Как ИИ читает метрическую книгу — тест на шести сканах | Моя родословная</title>
@@ -67,6 +67,17 @@ th:first-child{text-align:left}
 #method,#offer,footer{border-top:1px solid var(--line);margin-top:30px;padding:12px 0}
 .price{display:inline-flex;align-items:center}
 footer{padding:20px 0}
+#surname{margin:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:12px}
+#surname summary{padding:16px 0;font-size:18px}
+#family-name{width:min(100%,340px)}
+#family-list article{margin:14px 0;padding:16px;background:#f3ecdb;border-radius:10px}
+#family-list a{font-weight:bold}
+#family-list small{display:block;margin-top:3px}
+#family-list article>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#family-list article>div div{background:#fffcf4;overflow-wrap:anywhere;border-radius:6px;padding:8px 12px}
+#family-list article>div .same{background:#e2edde}
+#family-list b{color:var(--ink)}
+@media(max-width:580px){#family-list article>div{grid-template-columns:1fr}#family-list article>div div{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:4px}#family-list article{padding:12px}}
 @media(max-width:620px){
 header div{min-height:58px}.brand{font-size:18px;gap:5px}.crest{height:28px;width:26px}header a{font-size:13px}
 body{font-size:16px}.box{padding:15px}.meta{font-size:11px}
@@ -87,6 +98,15 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 <p>Мы дважды дали ИИ одни и те же рукописные страницы. В 29 записях совпали все даты крещения, а фамилии отцов без оговорок совпали лишь 10 раз.</p>
 <div id="workspace" hidden>
 <div class="actions"><button id="demo">Сравнить два чтения</button><a href="#own">Проверить свою нейросеть ↓</a></div>
+<details id="surname">
+<summary>Быков или Бычков? Найти фамилию в двух чтениях</summary>
+<p>Выберите написание из любого чтения или из указателя. Покажем одну и ту же строку во всех трёх версиях, даже если фамилию в одной из них прочитали иначе.</p>
+<label for="family-name">Фамилия отца из 29 записей</label>
+<select id="family-name"></select>
+<div id="family-list" aria-live="polite"></div>
+<p class="small">Знак вопроса оставлен там, где было сомнение. Имя ребёнка и дата крещения взяты из рабочего указателя. Совпадение фамилий не доказывает родство.</p>
+<div class="actions"><button id="family-save" class="ghost">Скачать строки · MD</button><a id="family-offer" href="#offer">Уточнить цену сверки своего скана ↓</a></div>
+</details>
 <section id="results" tabindex="-1" hidden>
 <h2 id="mode"></h2><div id="tally"></div>
 <p id="explain"></p>
@@ -159,7 +179,45 @@ function compare(page,rows){
  return items;
 }
 const names=['Совпало','Различается','Есть сомнение','Оба пусты'];
-if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare};
+function surnameList(pages){
+ const labels=new Map();
+ for(const p of pages)for(const data of [p.ref,p.a,p.b])for(const line of data){
+  const surname=line[6].replace(/\?+$/,'');
+  if(surname&&surname!=='-'&&!surname.includes('?')&&!labels.has(normal(surname)))labels.set(normal(surname),surname);
+ }
+ return [...labels.values()].sort((a,b)=>a.localeCompare(b,'ru'));
+}
+function surnameReport(pages,query){
+ const key=normal(query);
+ const name=surnameList(pages).find(n=>normal(n)===key);
+ if(!name)throw Error('Выберите фамилию из шести разворотов. Список доступен по команде --surnames.');
+ const rows=[];
+ for(const page of pages)page.ref.forEach((r,i)=>{
+  const readings=[page.a[i][6],page.b[i][6],r[6]];
+  const matches=readings.map(s=>normal(s)===key?'exact':normal(s.replace(/\?+$/,''))===key?'uncertain':'other');
+  if(matches.every(x=>x==='other'))return;
+  rows.push({leaf:page.leaf,row:i+1,number:r[0],child:r[3],baptism:r[2],url:page.url,
+    first:readings[0],second:readings[1],reference:r[6],matches,
+    review:matches.some(x=>x!=='exact')});
+ });
+ const labels=['Чтение А','Чтение Б','Указатель'];
+ const totals=labels.map((source,i)=>({source,exact:rows.filter(r=>r.matches[i]==='exact').length,
+   uncertain:rows.filter(r=>r.matches[i]==='uncertain').length}));
+ const note='ГАСО, ф. 6, оп. 11, д. 403. Только графа фамилии отца на шести разворотах. Вопросительный знак означает сомнение. Совпадение не доказывает родство. Дата крещения и имя ребёнка взяты из рабочего указателя.';
+ return {name,rows,totals,note};
+}
+function surnameMarkdown(report){
+ const out=['# '+report.name+' · Верхние Серги, 1916','',report.note,'',
+   'Строк для проверки — '+report.rows.length+'. Каждую строку учитываем один раз. Регистр и е/ё не различаем.',''];
+ for(const t of report.totals)out.push('- '+t.source+' — без вопроса '+t.exact+', с вопросом '+t.uncertain);
+ for(const r of report.rows)out.push('','## '+r.number+' · '+r.child+' · крещение '+r.baptism,'',
+   '[Лист '+r.leaf+' об., строка '+r.row+']('+r.url+')','',
+   'А — '+r.first+' · Б — '+r.second+' · указатель — '+r.reference,'',
+   r.review?'Есть расхождение или сомнение.':'Все три написания совпали.',
+   '- [ ] Сверить фамилию по оригиналу и соседним буквам.');
+ return out.join('\n');
+}
+if(typeof module!=='undefined')module.exports={fields,names,normal,parse,compare,surnameList,surnameReport,surnameMarkdown};
 const book=[{"leaf":4,"month":"Январь","url":"https://metriki.gaso-ural.ru/show/images/1344066/","ref":[["Ж10","13.01","13.01","Анастасия","Александр","Анастасия","Маеров?"],["Ж11","13.01","14.01","Нина","Стефан","Александра","Трифонов"],["Ж12","14.01","15.01","Нина","Петр","Параскева","Веркин?"],["М7","15.01","16.01","Василий","Георгий","Татиана","Степанов"],["Ж13","16.01","17.01","Мария","Иоанн","Анастасия","Косолапов"]],"a":[["10Ж","13.01","13.01","Анастасия","Александр","Анастасия","Маёров?"],["11Ж","13.01","14.01","Нина","Стефан","Александра","Трифонов"],["12Ж","14.01","15.01","Нина","Пётр","Параскева","Верзин?"],["7М","15.01","16.01","Василий","Георгий","Татиана","Степанов"],["13Ж","14.01","17.01","Мария","Иоанн","Анастасия","Косьмин?"]],"b":[["Ж10","13.01","13.01","Анастасия","Александр","Анастасия","Маёров?"],["Ж11","13.01","14.01","Нина","Стефан","Александра","Трифонов"],["Ж12","14.01","15.01","Нина","Пётр","Параскева","Варгин?"],["М7","15.01","16.01","Василий","Георгий","Татиана","Степанов"],["Ж13","14.01","17.01","Мария","Иоанн","Анастасия","Косолапов"]]},{"leaf":13,"month":"Февраль","url":"https://metriki.gaso-ural.ru/show/images/1344041/","ref":[["М23","17.02","18.02","Георгий","Павел","Вера","Скачков?"],["М24","17.02","18.02","Евгений","-","Екатерина","-"],["Ж36","19.02","20.02","Антонина","Иоанн","Евдокия","Округин"],["М25","21.02","21.02","Иоанн","Василий","Мария","Рукавишников"],["Ж37","22.02","23.02","Антонина","Александр","Евдокия","Еловских?"]],"a":[["23М","17.02","18.02","Георгий","Павел","Вера","Скачков?"],["24М","17.02","18.02","Евгений","-","Екатерина","-"],["36Ж","14.02","20.02","Антонина","Иоанн","Евдокия","Округин"],["25М","21.02","21.02","Иоанн","Василий","Мария","Красильщиков?"],["37Ж","22.02","23.02","Антонина","Александр","Евдокия","Еловских?"]],"b":[["М23","17.02","18.02","Георгий","Павел","Вера","Скачков"],["М24","17.02","18.02","Евгений","-","Екатерина","-"],["Ж36","19.02","20.02","Антонина","Иоанн","Евдокия","Округин"],["М25","21.02","21.02","Иоанн","Василий","Мария","Букалышников?"],["Ж37","22.02","23.02","Антонина","Александр","Евдокия","Еловских"]]},{"leaf":34,"month":"Май и июнь","url":"https://metriki.gaso-ural.ru/show/images/1344130/","ref":[["М73","30.05","30.05","Александр","Иоанн","Матрона","Колесников?"],["Ж88","02.06","03.06","Анна","Василий","Александра","Митев?"],["Ж89","05.06","06.06","Мария","Василий","Ольга","Малагин?"]],"a":[["73М","30.05","30.05","Александр","Иоанн","Матрона","Колесников"],["88Ж","02.06","03.06","Анна","Василий","Александра","Мальцев?"],["89Ж","05.06","06.06","Мария","Василий","Ольга","Малагин?"]],"b":[["М73","30.05","30.05","Александр","Иоанн","Матрона","Колясников"],["Ж88","02.06","03.06","Анна","Василий","Александра","Мокеев?"],["Ж89","05.06","06.06","Мария","Василий","Ольга","Малыгин"]]},{"leaf":41,"month":"Июль","url":"https://metriki.gaso-ural.ru/show/images/1344086/","ref":[["М84","02.07","02.07","Василий","Георгий","Пелагия","Округин"],["М85","02.07","03.07","Василий","Димитрий","Елисавета","Бычков"],["М86","05.07","05.07","Сергий","Иоанн","Мария","Щербаков"],["Ж101","04.07","05.07","Анна","Иоанн","Евдокия","Порунов?"],["Ж102","05.07","06.07","Мария","Василий","Анна","Путкин?"]],"a":[["84М","02.07","02.07","Василий","Георгий","Пелагия","Округин"],["85М","02.07","03.07","Василий","Димитрий","Елисавета","Быков"],["86М","05.07","05.07","Сергий","Василий","Мария","Щербаков"],["101Ж","04.07","05.07","Анна","Иоанн","Евдокия","Порунов?"],["102Ж","05.07","06.07","Мария","Василий","Анна","Луткин?"]],"b":[["М84","02.07","02.07","Василий","Георгий","Пелагия","Округин"],["М85","02.07","03.07","Василий","Димитрий","Елисавета","Бычков"],["М86","05.07","05.07","Сергий","Иоанн","Мария","Щербаков"],["Ж101","04.07","05.07","Анна","Иоанн","Евдокия","Порунов?"],["Ж102","05.07","06.07","Мария","Василий","Анна","Дуткин?"]]},{"leaf":56,"month":"Сентябрь","url":"https://metriki.gaso-ural.ru/show/images/1344135/","ref":[["Ж142","19.09","20.09","Ираида","Андрей","Анна","Анисимов?"],["М116","20.09","21.09","Андрей","Василий","Наталия","Рыбаков"],["М117","22.09","22.09","Андрей","Петр","Татиана","Софронов?"],["Ж143","22.09","23.09","Пелагия","Феодор","Мария","Сорин?"],["М118","22.09","23.09","Андрей","Иоанн","Феодосия","Гаврилов"],["Ж144","25.09","25.09","Таисия","Василий","Мария","Аверин?"]],"a":[["142Ж","19.09","20.09","Ираида?","Андрей","Анна","Анисимов"],["116М","20.09","21.09","Андрей","Василий?","Наталия","Рыбалев?"],["117М","22.09","22.09","Андрей","Пётр","Татиана","?"],["143Ж","22.09","23.09","Пелагия","Феодор","Марья","Фокин?"],["118М","22.09","23.09","Андрей","Иоанн","Феодосия?","Гаврилов"],["144Ж","25.09","25.09","Таисия","Василий","Мария","Аверкин?"]],"b":[["Ж142","19.09","20.09","Ираида","Андрей","Анна","Анисимов"],["М116","20.09","21.09","Андрей","Василий","Наталия","Рыбаков"],["М117","22.09","22.09","Андрей","Пётр","Татиана","Софронов"],["Ж143","22.09","23.09","Пелагия","Феодор","Мария","Фокин"],["М118","22.09","23.09","Андрей","Иоанн","Феодосия","Гаврилов"],["Ж144","25.09","25.09","Таисия","Василий","Мария","Аверин"]]},{"leaf":73,"month":"Декабрь","url":"https://metriki.gaso-ural.ru/show/images/1343974/","ref":[["М163","08.12","08.12","Александр","Алексей","Анна","Назаров"],["М164","08.12","08.12","Стефан","Иоанн","Анастасия","Логичев?"],["М165","09.12","10.12","Николай","Георгий","Анна","Шипулин?"],["Ж176","11.12","11.12","Зоя","Григорий","Анна","Щербаков"],["М166","14.12","14.12","Григорий","Иоанн","Евдокия","Сорокин"]],"a":[["163М","08.12","08.12","Александр","Алексий","Анна","Назаров"],["164М","08.12","08.12","Стефан","Иоанн","Анастасия","Логичев?"],["165М","09.12","10.12","Николай","Георгий","Анна","Шитулин?"],["176Ж?","11.12","11.12","Зоя","Григорий","Анна","Щербаков"],["166М","14.12","14.12","Григорий","Иоанн","Евдокия","Сорокин"]],"b":[["М163","08.12","08.12","Александр","Алексей","Анна","Назаров"],["М164","08.12","08.12","Стефан","Иоанн","Анастасия","Логичев?"],["М165","09.12","10.12","Николай","Георгий","Анна","Шитлин?"],["Ж176","11.12","11.12","Зоя","Григорий","Анна","Щербаков"],["М166","14.12","14.12","Григорий","Иоанн","Евдокия","Сорокин"]]}];
 const el=id=>document.getElementById(id);
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
@@ -233,4 +291,41 @@ el('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='Сверка чтения — '+(demo?'29 записей':'лист '+page().leaf)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 el('workspace').hidden=false;
+function setupSurname(){
+ const box=el('surname'),select=el('family-name'),list=el('family-list');
+ for(const name of surnameList(book))select.add(new Option(name,name));
+ select.value='Бычков';
+ function display(){
+  const report=surnameReport(book,select.value);
+  list.replaceChildren(node('h3','Строк для проверки — '+report.rows.length));
+  for(const row of report.rows){
+   const item=node('article','');
+   const a=node('a',row.number+' · '+row.child+' · крещение '+row.baptism+' ↗');
+   a.href=row.url;a.target='_blank';a.rel='noopener noreferrer';
+   item.append(a,node('small','Лист '+row.leaf+' об. · строка '+row.row));
+   const grid=node('div','');
+   [row.first,row.second,row.reference].forEach((value,i)=>{
+    const col=node('div','');col.append(node('small',report.totals[i].source),node('b',value));
+    if(row.matches[i]==='exact')col.className='same';
+    grid.append(col);
+   });
+   item.append(grid,node('small',row.review?'Сверьте спорное место по соседним буквам.':'Все три написания совпали.'));
+   list.append(item);
+  }
+  el('family-save').onclick=()=>{
+   const a=node('a','');a.href=URL.createObjectURL(new Blob([surnameMarkdown(report)],{type:'text/markdown;charset=utf-8'}));
+   a.download='Сверка фамилии — '+report.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+
+  };
+ }
+ function reveal(){
+  if(location.hash==='#surname'){box.open=true;box.scrollIntoView({block:'start'})}
+ }
+ select.onchange=display;
+ box.addEventListener('toggle',()=>{if(box.open){display();}});
+ el('family-offer').onclick=()=>{};
+ window.addEventListener('hashchange',reveal);
+ reveal();
+}
+setupSurname();
 </script></body></html>

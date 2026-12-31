@@ -98,9 +98,22 @@
 </details>
 </section>
 <section id="media" hidden>
-<h2>Что сохранить отдельно</h2>
+<h2 id="media-title" tabindex="-1">Что сохранить отдельно</h2>
 <p>Фото и документы в карточки не копируются. Найдите эти строки в файле .ged.</p>
 <div id="media-list"></div>
+<div id="media-check" hidden>
+<h3>Все ли фото на месте?</h3>
+<p id="media-hint"></p>
+<button id="media-test" class="primary">Сверить учебную папку</button>
+<div id="media-select" hidden><div class="row">
+<span id="media-directory"><input type="file" id="media-folder" webkitdirectory multiple><label for="media-folder">Выбрать папку</label></span>
+<span><input type="file" id="media-pick" multiple><label for="media-pick">Выбрать файлы</label></span>
+</div></div>
+<ul id="media-report" aria-live="polite"></ul>
+<div id="media-actions" hidden>
+<p class="muted">Совпадение пути не гарантирует, что снимок правильный и открывается. Сверьте оригинал перед переносом.</p>
+<div class="row"><button id="media-md">Скачать сверку · MD</button><button id="media-forget">Очистить сверку</button></div>
+</div></div>
 <div id="media-demo" hidden><p>Учебный пример. В нём специально пропущено одно вложение.</p><div class="row"><button id="media-own" class="primary">Выбрать свой файл .ged</button><button id="media-source">Скачать пример .ged</button></div></div>
 <button id="media-save">Список без имён и адресов · MD</button>
 <p class="muted">Считаем записи о вложениях. Один снимок может встречаться несколько раз. Ссылки не открываем.</p>
@@ -151,5 +164,5 @@
 <p>Подготовьте ссылку на лист и один вопрос. Стоимость и срок согласуем до начала работы. Дерево и имена к письму не прикладываются.</p>
 <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Запросить цену сверки ↗</a></section></div>
 <footer>Бесплатно · перенос, подбор архивов и план проверки. Внешние сайты открываются только по выбранной ссылке. Подбор по имени доступен для 354 записей Введенской церкви Верхних Серёг за 1916 год.</footer></main>
-<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="app.js"></script>
+<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="media-files.js"></script><script src="app.js"></script>
 </body></html>

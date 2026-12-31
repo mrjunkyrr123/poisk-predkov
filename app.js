@@ -31,6 +31,7 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ clearMediaFiles();
  CompareView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
@@ -236,7 +237,51 @@ function showBranch(index,people,names){
  start.onchange();el('line').hidden=false;
 }
 const mediaDemo=example.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/snapshot.jpg\n1 OBJE\n2 FILE media/portrait.jpg\n1 OBJE @M1@');
-function showMedia(rows,demo){
+function clearMediaFiles(){
+ el('media-check').hidden=el('media-actions').hidden=true;
+ el('media-report').replaceChildren();
+ for(const id of ['media-pick','media-folder']){
+   el(id).value='';el(id).onchange=null;
+ }
+ for(const id of ['media-md','media-test','media-forget'])el(id).onclick=null;
+}
+function setupMediaFiles(rows,demo,text){
+ if(!rows.some(r=>r.kind==='path'))return;
+ const targets=MediaFiles.targets(text,rows);
+ el('media-check').hidden=false;
+ el('media-test').hidden=!demo;
+ el('media-select').hidden=demo;
+ el('media-directory').hidden=!('webkitdirectory' in el('media-folder'));
+ el('media-hint').textContent=demo?
+   'В учебной папке есть один портрет. Проверьте, совпадает ли путь к нему с записью в дереве.':
+   'Если вы копировали фото из «Древа Жизни», выберите папку .files рядом с .ged. Браузер может запросить разрешение на загрузку. Сверка идёт на устройстве, без отправки и чтения содержимого. При выборе отдельных файлов сравним только имена.';
+ function forget(){
+   el('media-report').replaceChildren();
+   el('media-actions').hidden=true;el('media-md').onclick=null;
+ }
+ function check(files){
+   if(!files.length)return;
+   forget();
+   const checked=MediaFiles.compare(targets,files);
+   for(const [state,title] of Object.entries(MediaFiles.status)){
+     const list=checked.filter(r=>r.state===state);
+     if(!list.length)continue;
+     const item=append('media-report','li',title+' · '+list.length);
+     const line=document.createElement('span');
+     line.textContent=(list.length>1?'Строки ':'Строка ')+list.slice(0,5).map(r=>r.line).join(', ')+(list.length>5?'…':'');
+     item.append(line);
+   }
+   el('media-actions').hidden=false;
+   el('media-md').onclick=()=>download('Сверка вложений.md',MediaFiles.markdown(checked),'text/markdown;charset=utf-8');
+ }
+ el('media-forget').onclick=forget;
+ if(demo)el('media-test').onclick=()=>check([{name:'portrait.jpg',webkitRelativePath:'media/portrait.jpg'}]);
+ else for(const id of ['media-folder','media-pick'])el(id).onchange=e=>{
+   try{check(e.target.files)}finally{e.target.value=''}
+ };
+}
+function showMedia(rows,demo,text){
+ setupMediaFiles(rows,demo,text);
  if(!rows.length)return;
  el('media').hidden=false;
  el('media-demo').hidden=!demo;
@@ -360,7 +405,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
-   showMedia(attachments,!file&&!demo);
+   showMedia(attachments,!file&&!demo,text);
    showBranch(lineage,people,names);
    if(file||branch==='sheet')showSheet(lineage,people,names,!file);
    if(file&&!lineage.starts.length)append('warnings','p','Для схемы на А4 нужна хотя бы одна однозначная связь с родителем. Проверьте записи семьи и ребёнка в GEDCOM.');
@@ -390,6 +435,8 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('result').hidden=el('clear').hidden=false;
    if(branch==='sheet'||file&&sheetMode&&lineage.starts.length){
      el('sheet-title').focus();el('sheet-title').scrollIntoView();
+   }else if(location.hash==='#media'&&attachments.length){
+     el('media-title').focus();el('media').scrollIntoView();
    }else{
      el('status').focus();
      if(reviews.length)el('status').scrollIntoView({block:'start'});

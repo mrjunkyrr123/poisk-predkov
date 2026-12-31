@@ -89,6 +89,8 @@
 !/date-audit.md
 !/name-audit.md
 !/test-names.cjs
+!/media-files.js
+!/test-media-files.cjs
 !/reading/
 !/reading/README.md
 !/reading/index.html

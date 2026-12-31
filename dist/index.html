@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M81b8SuzvhxKXvZNqyjexqYrlZHKUfdETh6gF7XFkxY='; style-src 'sha256-/D7VERyYZuIUCgrJpc6sdA57Kqw1GGQIQtxQ6u2MP68='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rE25ryrVPM4beQmm42y2PJ5dFZbOToW8BoWXpQ8AdBI='; style-src 'sha256-H6HVD1rIXdv8jyc0Iir3y2yXmDjyJ21HWkPIlk6BYnM='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}
@@ -45,6 +45,13 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #media-list small{color:#785321;font-weight:600;margin:2px 0}
 #media-list p{margin:4px 0;font-size:16px}
 #media-save{margin-top:12px}
+#media-check{background:#e8f1e9;padding:clamp(14px,3vw,24px);border-radius:14px;margin:18px 0}
+#media-check h3{margin:0;color:#143f33;font:26px Georgia,serif}
+#media-hint{margin:10px 0 16px;font-size:16px}
+#media-report{list-style:none;padding:0;margin:0}
+#media-report li{padding-top:10px;border-top:1px solid #becfc3;font-size:16px;font-weight:600}
+#media-report span{display:block;font-size:15px;font-weight:400}
+#media-select span,#media-check label{max-width:100%}
 #crosscheck{padding:16px;background:#efe9d9;border-radius:12px;margin:12px 0 20px}
 #expected{position:static;opacity:1;width:min(100%,230px);height:auto;min-height:46px;color:#143f33;font:inherit;border:1px solid #7d9084;border-radius:8px;padding:8px 12px}
 #expected-label{display:block;font-weight:600;margin-bottom:10px}
@@ -177,9 +184,22 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 </details>
 </section>
 <section id="media" hidden>
-<h2>Что сохранить отдельно</h2>
+<h2 id="media-title" tabindex="-1">Что сохранить отдельно</h2>
 <p>Фото и документы в карточки не копируются. Найдите эти строки в файле .ged.</p>
 <div id="media-list"></div>
+<div id="media-check" hidden>
+<h3>Все ли фото на месте?</h3>
+<p id="media-hint"></p>
+<button id="media-test" class="primary">Сверить учебную папку</button>
+<div id="media-select" hidden><div class="row">
+<span id="media-directory"><input type="file" id="media-folder" webkitdirectory multiple><label for="media-folder">Выбрать папку</label></span>
+<span><input type="file" id="media-pick" multiple><label for="media-pick">Выбрать файлы</label></span>
+</div></div>
+<ul id="media-report" aria-live="polite"></ul>
+<div id="media-actions" hidden>
+<p class="muted">Совпадение пути не гарантирует, что снимок правильный и открывается. Сверьте оригинал перед переносом.</p>
+<div class="row"><button id="media-md">Скачать сверку · MD</button><button id="media-forget">Очистить сверку</button></div>
+</div></div>
 <div id="media-demo" hidden><p>Учебный пример. В нём специально пропущено одно вложение.</p><div class="row"><button id="media-own" class="primary">Выбрать свой файл .ged</button><button id="media-source">Скачать пример .ged</button></div></div>
 <button id="media-save">Список без имён и адресов · MD</button>
 <p class="muted">Считаем записи о вложениях. Один снимок может встречаться несколько раз. Ссылки не открываем.</p>
@@ -2215,6 +2235,69 @@ const CompareView=(()=>{
 })();
 ;
 'use strict';
+// A single folder selection. Do not fetch, open or copy attachments. Return line numbers only.
+const MediaFiles=(()=>{
+ const status={
+   missing:'Имя файла не найдено в выбранной папке',
+   multiple:'Несколько совпадений, сверьте вложение вручную',
+   name:'Совпало только имя файла, проверьте путь',
+   review:'Путь требует ручной проверки',
+   web:'Ссылка в интернете, проверьте отдельно',
+   exact:'Совпал относительный путь'
+ };
+ function targets(text,rows){
+   const lines=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+   return rows.map(({line,kind})=>{
+     if(kind!=='path')return {line,kind};
+     const m=/^\d+ +(?:FILE|TRAN) +(.+)$/i.exec((lines[line-1]||'').trim());
+     if(!m)return {line,kind:'review'};
+     const path=m[1].trim().replace(/\\/g,'/');
+     if(!path||path.endsWith('/')||/[\p{Cf}\p{Cc}?#]|%[0-9a-f]{2}|^file:|(?:^|\/)\.{2}(?:\/|$)|^\/\//iu.test(path))return {line,kind:'review'};
+     const parts=path.replace(/^(?:\.\/)+/,'').split('/');
+     const name=parts.at(-1);
+     if(!name||name==='.'||name==='..')return {line,kind:'review'};
+     const local=!parts.some(x=>!x||x==='.'||x.includes(':'));
+     return {line,kind,name,path:local?parts.join('/'):''};
+   });
+ }
+ function compare(rows,files){
+   const paths=new Map(),names=new Map(),fold=s=>s.normalize('NFC').toLowerCase();
+   function put(map,key,i){
+     const prev=map.get(key);
+     map.set(key,prev===undefined||prev===i?i:-1);
+   }
+   for(let i=0;i<files.length;i++){
+     const file=files[i],path=file.webkitRelativePath||'';
+     if(!file.name)continue;
+     put(names,fold(file.name),i);
+     // A GEDCOM can refer either to the selected folder or to its parent.
+     if(path.includes('/')&&path.endsWith('/'+file.name)&&!path.split('/').some(s=>!s||s==='.'||s==='..')){
+       put(paths,path,i);
+       put(paths,path.slice(path.indexOf('/')+1),i);
+     }
+   }
+   return rows.map(({line,kind,name,path})=>{
+     if(kind!=='path')return {line,state:kind};
+     const found=path?paths.get(path):undefined,similar=names.get(fold(name));
+     const state=found===-1?'multiple':found!==undefined?'exact':similar===-1?'multiple':similar!==undefined?'name':'missing';
+     return {line,state};
+   });
+ }
+ function markdown(rows){
+   const lines=['# Фотографии и документы в GEDCOM','',
+     'Сравнение путей по выбранному списку файлов. Содержимое и доступность снимков не проверялись. Одна фотография может быть упомянута несколько раз.',
+     'Откройте копию .ged в редакторе с нумерацией строк. Перед переносом проверьте оригиналы и оставьте резервную копию.',''];
+   for(const [state,title] of Object.entries(status)){
+     const selected=rows.filter(x=>x.state===state);
+     if(selected.length)lines.push('## '+title+' · '+selected.length,'',...selected.map(x=>'- [ ] Строка '+x.line),'');
+   }
+   return lines.join('\n');
+ }
+ return {targets,compare,markdown,status};
+})();
+if(typeof module!=='undefined')module.exports=MediaFiles;
+;
+'use strict';
 const el=id=>document.getElementById(id);
 // Only fixed public channels. No requests, persistent tracking, URLs or names.
 const sourceChannel=(()=>{
@@ -2247,6 +2330,7 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ clearMediaFiles();
  CompareView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
@@ -2452,7 +2536,51 @@ function showBranch(index,people,names){
  start.onchange();el('line').hidden=false;
 }
 const mediaDemo=example.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/snapshot.jpg\n1 OBJE\n2 FILE media/portrait.jpg\n1 OBJE @M1@');
-function showMedia(rows,demo){
+function clearMediaFiles(){
+ el('media-check').hidden=el('media-actions').hidden=true;
+ el('media-report').replaceChildren();
+ for(const id of ['media-pick','media-folder']){
+   el(id).value='';el(id).onchange=null;
+ }
+ for(const id of ['media-md','media-test','media-forget'])el(id).onclick=null;
+}
+function setupMediaFiles(rows,demo,text){
+ if(!rows.some(r=>r.kind==='path'))return;
+ const targets=MediaFiles.targets(text,rows);
+ el('media-check').hidden=false;
+ el('media-test').hidden=!demo;
+ el('media-select').hidden=demo;
+ el('media-directory').hidden=!('webkitdirectory' in el('media-folder'));
+ el('media-hint').textContent=demo?
+   'В учебной папке есть один портрет. Проверьте, совпадает ли путь к нему с записью в дереве.':
+   'Если вы копировали фото из «Древа Жизни», выберите папку .files рядом с .ged. Браузер может запросить разрешение на загрузку. Сверка идёт на устройстве, без отправки и чтения содержимого. При выборе отдельных файлов сравним только имена.';
+ function forget(){
+   el('media-report').replaceChildren();
+   el('media-actions').hidden=true;el('media-md').onclick=null;
+ }
+ function check(files){
+   if(!files.length)return;
+   forget();
+   const checked=MediaFiles.compare(targets,files);
+   for(const [state,title] of Object.entries(MediaFiles.status)){
+     const list=checked.filter(r=>r.state===state);
+     if(!list.length)continue;
+     const item=append('media-report','li',title+' · '+list.length);
+     const line=document.createElement('span');
+     line.textContent=(list.length>1?'Строки ':'Строка ')+list.slice(0,5).map(r=>r.line).join(', ')+(list.length>5?'…':'');
+     item.append(line);
+   }
+   el('media-actions').hidden=false;
+   el('media-md').onclick=()=>download('Сверка вложений.md',MediaFiles.markdown(checked),'text/markdown;charset=utf-8');
+ }
+ el('media-forget').onclick=forget;
+ if(demo)el('media-test').onclick=()=>check([{name:'portrait.jpg',webkitRelativePath:'media/portrait.jpg'}]);
+ else for(const id of ['media-folder','media-pick'])el(id).onchange=e=>{
+   try{check(e.target.files)}finally{e.target.value=''}
+ };
+}
+function showMedia(rows,demo,text){
+ setupMediaFiles(rows,demo,text);
  if(!rows.length)return;
  el('media').hidden=false;
  el('media-demo').hidden=!demo;
@@ -2576,7 +2704,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    for(const {profile:p,id} of people)append('preview','p',[names.get(id),marriages.has(id)?'в браке — '+marriages.get(id):'',p.dates,p.place].filter(Boolean).join(' · '));
    for(const {a,b,type} of links)append('preview','p',names.get(a)+({partner:' ↔ пара ↔ ',parent:' → родитель для → ',adoptive:' → приёмный родитель для → '})[type]+names.get(b));
    el('own-line').hidden=!!file;
-   showMedia(attachments,!file&&!demo);
+   showMedia(attachments,!file&&!demo,text);
    showBranch(lineage,people,names);
    if(file||branch==='sheet')showSheet(lineage,people,names,!file);
    if(file&&!lineage.starts.length)append('warnings','p','Для схемы на А4 нужна хотя бы одна однозначная связь с родителем. Проверьте записи семьи и ребёнка в GEDCOM.');
@@ -2606,6 +2734,8 @@ async function run(file,pair=false,branch=false,demo=false,trio=false){
    el('result').hidden=el('clear').hidden=false;
    if(branch==='sheet'||file&&sheetMode&&lineage.starts.length){
      el('sheet-title').focus();el('sheet-title').scrollIntoView();
+   }else if(location.hash==='#media'&&attachments.length){
+     el('media-title').focus();el('media').scrollIntoView();
    }else{
      el('status').focus();
      if(reviews.length)el('status').scrollIntoView({block:'start'});

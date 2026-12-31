@@ -256,28 +256,40 @@ def card_url(number):
     return PICKER + "zapis-" + slug
 
 
-def missing_surnames(book, hits, **query):
-    """Report a separate gap only when the family names or a child and date agree."""
-    if not hits or not query.get("surname", "").strip():
+def missing_surnames(book, hits, *, include_unread=False, **query):
+    """Keep the original strict search. Broader leads require independent fields."""
+    if not surname_key(query.pop("surname", "")):
         return []
-    both_parents = all(query.get(field, "").strip() for field in ("father", "mother"))
-    child_and_date = query.get("child", "").strip() and query.get("day")
-    if not (both_parents or child_and_date):
+    names = {field for field in ("child", "father", "mother") if query.get(field, "").strip()}
+    child_day = "child" in names and query.get("day")
+    if include_unread:
+        if len(names) < 2 and not child_day:
+            return []
+    elif not hits or not ({"father", "mother"} <= names or child_day):
         return []
-    query.pop("surname")
-    return [(r, why) for r, why in find_records(book, **query) if not r["father_surname"]]
+    return [(row, why) for row, why in find_records(book, **query)
+            if row["father"] and not row["father_surname"]]
 
 
 def gap_line(row):
     leaf = int(row["leaf"])
-    return (f"- {row['number']} · {row['child']} · фамилия отца не прочитана в указателе. "
-            f"[ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']})")
+    born, baptized = (date.fromisoformat(row[k]) for k in ("birth", "baptism"))
+    mother = row["mother"] or "имя не внесено"
+    return (f"- {row['number']} · {row['child']} · отец {row['father']} · мать {mother}. "
+            f"В указателе нет фамилии отца. Рождение {born:%d.%m.%Y}, крещение {baptized:%d.%m.%Y} "
+            f"по старому стилю. [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']}) · "
+            f"[Карточка и сверка записи]({card_url(row['number'])})")
+
+
+GAP_NOTE = ("Фамилия отца не заполнена в указателе. Не переносите её из запроса. "
+            "Откройте скан и проверьте графу родителей. Эти строки не входят в число совпадений по фамилии.")
 
 
 def render(hits, gaps=()):
     yield "# Верхние Серги · Введенская церковь · книга 1916 года"
     yield ""
-    yield f"Совпадений в предварительном указателе крещений — {len(hits)}. Даты в книге по старому стилю."
+    if hits:
+        yield f"Совпадений в предварительном указателе крещений — {len(hits)}. Даты в книге по старому стилю."
     yield SURNAME_SCOPE
     for row, reasons in hits:
         yield ""
@@ -296,12 +308,15 @@ def render(hits, gaps=()):
         yield f"- [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']})"
     if gaps:
         yield ""
-        yield "## Дополнительные строки по другим признакам"
+        yield "## Дополнительные строки по другим признакам" if hits else "## Строки для проверки по именам и датам"
         yield ""
-        yield "Не включены в число совпадений по фамилии. Сверьте графу родителей."
-        for row, _ in gaps:
+        yield GAP_NOTE
+        yield ""
+        for row, why in gaps:
             yield gap_line(row)
-    if hits:
+            if why:
+                yield "  - Совпадение по дате — " + " или ".join(why) + "."
+    if hits or gaps:
         yield ""
         yield "Проверьте строки по оригиналу. Совпадение имён само по себе не устанавливает родство."
 
@@ -312,7 +327,11 @@ STYLES = {"": "either", "старый": "old", "новый": "new"}
 PICKER = "https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#"
 
 
-def batch(path):
+def gap_queries(queries):
+    return ", ".join(str(n) + (" (" + " или ".join(why) + ")" if why else "") for n, why in queries)
+
+
+def batch(path, *, include_unread=False):
     if path.suffix.lower() not in (".csv", ".tsv") or not path.is_file() or path.stat().st_size > 1024*1024:
         raise ValueError("Выберите таблицу CSV или TSV до 1 МБ.")
     book, catalog = rows("sergi.tsv"), rows("sources.tsv")
@@ -355,18 +374,20 @@ def batch(path):
                 query = dict(child=child, father=father, mother=mother, day=when or None,
                              number=number, event=EVENTS[key(event)], style=STYLES[key(style)], surname=surname)
                 hits = find_records(book, **query)
-                for other, _ in missing_surnames(book, hits, **query):
-                    gaps.setdefault(other["number"], (other, []))[1].append(n)
+                for other, why in missing_surnames(book, hits, include_unread=include_unread, **query):
+                    gaps.setdefault(other["number"], (other, []))[1].append((n, why))
             except (KeyError, ValueError):
                 raise ValueError(f"Строка {n}. Сверьте номер, дату, событие и стиль с примером.") from None
             if hits:
                 counts[n] = len(hits)
             for record, reasons in hits:
                 records.setdefault(record["number"], (record, []))[1].append((n, reasons))
-    if not (records or resources):
+    if not (records or resources or gaps):
         return ""
     out = ["# Находки по списку", "",
            "Запросы пронумерованы по строкам исходной таблицы после заголовка. Показаны только совпадения.", ""]
+    if gaps:
+        out[2] = "Номер запроса — строка таблицы после заголовка. Для запросов с фамилией отдельно отмечены строки, где она не прочитана."
     if records:
         spreads = {}
         for record, matches in records.values():
@@ -394,12 +415,20 @@ def batch(path):
                         out.append(f"- {role} — {row[col]}.")
                 if row["father_surname"]:
                     out.append(f"- Фамилия отца по указателю — {row['father_surname']}.")
+                if number in gaps:
+                    _, queries = gaps.pop(number)
+                    out.append("- По другим признакам для запросов " + gap_queries(queries) + ". " + GAP_NOTE)
                 out.append("- [ ] Сверено с рукописью")
         out.extend(["", SURNAME_SCOPE])
-        if gaps:
-            out.extend(["", "### Дополнительно по другим признакам, вне подсчёта по фамилии", ""])
-            for other, numbers in gaps.values():
-                out.append(gap_line(other) + " · запросы " + ", ".join(map(str, numbers)))
+    if gaps:
+        if not records:
+            out.extend(["## Верхние Серги · Введенская церковь · 1916 год", "", SURNAME_SCOPE])
+        out.extend(["", "### Дополнительно по другим признакам, вне подсчёта по фамилии" if records
+                    else "### Строки для проверки по именам и датам", "", GAP_NOTE, ""])
+        for other, queries in gaps.values():
+            out.append(gap_line(other))
+            out.append("  - Запросы — " + gap_queries(queries))
+    if records or gaps:
         out.extend(["", "Если сомневаетесь в чтении, откройте карточку по номеру и выберите «Узнать цену сверки этой записи». Стоимость и срок согласуются отдельно."])
     if resources:
         out.extend(["", "## Куда обратиться", "", "Совпадения по названиям ресурсов. Проверьте территорию и период по описи.", ""])
@@ -439,6 +468,9 @@ def main():
     many = actions.add_parser("list", help="Сводка по списку запросов из CSV или TSV")
     many.add_argument("table", type=Path)
     many.add_argument("--save", type=Path, help="Сохранить находки в новый файл Markdown")
+    for action in (sergi, many):
+        action.add_argument("--include-unread", action="store_true",
+                            help="При поиске по фамилии отдельно показать строки без неё по двум именам или имени ребёнка и дате.")
     args = parser.parse_args()
     if args.action == "places":
         try:
@@ -463,7 +495,7 @@ def main():
         try:
             if args.save and args.save.suffix.lower() != ".md":
                 raise ValueError("Для сводки укажите новое имя файла с расширением .md.")
-            report = batch(args.table)
+            report = batch(args.table, include_unread=args.include_unread)
             if report:
                 if args.save:
                     with args.save.open("x", encoding="utf-8", newline="") as dst:
@@ -495,8 +527,9 @@ def main():
         query = dict(number=args.number, child=args.child, father=args.father, surname=args.surname,
                      mother=args.mother, day=args.date, event=args.event, style=args.style)
         hits = find_records(book, **query)
-        if hits:
-            report = "\n".join(render(hits, missing_surnames(book, hits, **query))) + "\n"
+        gaps = missing_surnames(book, hits, include_unread=args.include_unread, **query)
+        if hits or gaps:
+            report = "\n".join(render(hits, gaps)) + "\n"
             if args.save:
                 if args.save.suffix.lower() != ".md":
                     raise ValueError("Выберите новое имя файла Markdown с расширением .md.")

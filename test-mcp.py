@@ -329,6 +329,98 @@ class Search(unittest.TestCase):
                 with self.assertRaises(subprocess.CalledProcessError):
                     execute('find.py', 'list', str(table))
 
+    def test_unread_only(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        tool = 'sergi_baptisms'
+        names = dict(child='Зоя', father='Иван', mother='Анна', surname='Рукавишников')
+        q = dict(names, day='1916-12-17', event='birth', style='old')
+        empty = dict(total=0, items=[])
+        self.assertEqual(lookup(tool, q), empty)
+        self.assertEqual(lookup(tool, dict(q, include_unread=False)), empty)
+        extra = dict(q, include_unread=True)
+        for modify in ({'offset': 1}, {'number': 'Ж33'}, {'event': 'baptism'}, {'style': 'new'}):
+            self.assertEqual(lookup(tool, dict(extra, **modify)), empty)
+        for bad in (0, 1, None, 'true', [], {}):
+            with self.assertRaises(ValueError):
+                lookup(tool, dict(q, include_unread=bad))
+        for criteria in (dict(child='Зоя'), dict(father='Иван'), dict(child='Анатолий', mother='Зоя', number='М27')):
+            self.assertEqual(lookup(tool, dict(criteria, surname='Версия', include_unread=True)), empty)
+        for modify, why in [({}, 'рождение по старому стилю'),
+                            ({'day': '1916-12-30', 'style': 'new'}, 'рождение по новому стилю'),
+                            ({'day': '1916-12-18', 'event': 'baptism'}, 'крещение по старому стилю')]:
+            result = lookup(tool, dict(extra, **modify))
+            self.assertEqual(result['total'], 0)
+            self.assertEqual(result['items'], [])
+            (lead,) = result['unread_surnames']
+            self.assertEqual(lead['number'], 'Ж177')
+            self.assertEqual(lead['scan'], 'https://metriki.gaso-ural.ru/show/images/1343920/')
+            self.assertEqual(lead['card'], URL + 'zapis-zh177')
+            self.assertEqual(lead['date_matches'], [why])
+            self.assertIsNone(lead['father_surname'])
+        pair = lookup(tool, dict(child='Зоя', father='Иван', surname='Рукавишников', include_unread=True))
+        self.assertEqual([r['number'] for r in pair['items']], ['Ж33'])
+        self.assertEqual([r['number'] for r in pair['unread_surnames']], ['Ж177'])
+
+    def test_unread_matrix(self):
+        api = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
+        book = api['book']
+        checks = 0
+        queries, recovered = set(), set()
+        for row in book:
+            for keys in (('child','father'), ('child','mother'), ('father','mother'), ('child','father','mother')):
+                if not all(row[k] for k in keys):
+                    continue
+                args = {k: row[k] for k in keys}
+                out = api['lookup']('sergi_baptisms', dict(args, surname='Версия', include_unread=True))
+                self.assertEqual(out['total'], 0)
+                leads = out.get('unread_surnames', [])
+                self.assertTrue(all(entry['father'] and entry['father_surname'] is None for entry in leads))
+                self.assertEqual(row['number'] in {entry['number'] for entry in leads},
+                                 bool(row['father'] and not row['father_surname']))
+                queries.add(tuple(args.items()))
+                recovered.update(entry['number'] for entry in leads)
+                checks += 1
+        self.assertEqual((checks, len(queries)), (1395, 1032))
+        self.assertEqual(len(recovered), 221)
+        self.assertEqual(recovered, {r['number'] for r in book if r['father'] and not r['father_surname']})
+
+    def test_unread_files(self):
+        args = ('sergi','--child','Зоя','--surname','Рукавишников','--date','1916-12-17','--style','old','--event','birth')
+        with tempfile.TemporaryDirectory() as td:
+            dest = Path(td)/'Зоя.md'
+            save = ('--save', str(dest))
+            self.assertEqual(execute('find.py', *args, *save), '')
+            self.assertFalse(dest.exists())
+            self.assertEqual(execute('find.py', *args, '--include-unread', *save), '')
+            doc = dest.read_text('utf-8')
+            self.assertIn('Ж177', doc)
+            self.assertIn('17.12.1916', doc)
+            self.assertIn('18.12.1916', doc)
+            self.assertIn(URL+'zapis-zh177', doc)
+            self.assertNotIn('Рукавишников', doc)
+            self.assertNotIn('Ж33', doc)
+            with self.assertRaises(subprocess.CalledProcessError):
+                execute('find.py', *args, '--include-unread', *save)
+            self.assertEqual(dest.read_text('utf-8'), doc)
+            header = (REF/'primer.csv').read_text('utf-8-sig').splitlines()[0] + ';Фамилия отца\n'
+            rows = ';Зоя;Иван;Анна;17.12.1916;рождение;старый;;Версия\n;Зоя;Иван;Анна;1916-12-31;крещение;новый;;Версия\n'
+            for ext, sep in [('csv',';'), ('tsv','\t')]:
+                table = Path(td)/('data.'+ext)
+                table.write_text((header+rows).replace(';',sep),'utf-8')
+                self.assertEqual(execute('find.py','list',str(table)), '')
+                for suffix in ('', ';;;;;;;Ж177;\n'):
+                    table.write_text((header+rows+suffix).replace(';',sep),'utf-8')
+                    report = execute('find.py','list',str(table),'--include-unread')
+                    self.assertEqual(report.count('Ж177'), 1)
+                    self.assertEqual(report.count('1343920/'), 1)
+                    self.assertIn('1 (рождение по старому стилю), 2 (крещение по новому стилю)', report)
+                    self.assertNotIn('Версия',report)
+                    self.assertNotIn('\n| 1 |', report)
+                    self.assertEqual('\n| 3 | 1 |' in report, bool(suffix))
+            empty = Path(td)/'empty.md'
+            self.assertEqual(execute('find.py', *args,'--number','Ж33','--include-unread','--save',str(empty)), '')
+            self.assertFalse(empty.exists())
+
     def test_cards(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
         with (REF / 'sergi.tsv').open(encoding='utf-8-sig') as f:

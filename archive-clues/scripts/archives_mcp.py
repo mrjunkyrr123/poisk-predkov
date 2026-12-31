@@ -16,7 +16,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.4.0"}
+info = {"name": "archive-clues", "version": "1.5.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -64,6 +64,9 @@ tools = [
           "child": text("Личное имя ребёнка, именительный падеж."),
           "surname": text("Только фамилия отца, например Округин. Пустые фамилии не засчитываются."),
           "father": text("Личное имя отца."), "mother": text("Личное имя матери."),
+          "include_unread": {"type": "boolean", "default": False,
+                             "description": "Для фамилии и двух имён или имени ребёнка с датой отдельно показать "
+                                            "unread_surnames, даже если total равен нулю. Не подставляй фамилию."},
           "day": text("Дата ГГГГ-ММ-ДД.", pattern=r"^\d{4}-\d{2}-\d{2}$"),
           "event": text("Рождение, крещение или оба варианта.", enum=["birth", "baptism", "either"]),
           "style": text("Старый, новый или оба стиля.", enum=["old", "new", "either"])})
@@ -76,7 +79,10 @@ def unpack(schema, args):
     data = {}
     for key, value in args.items():
         spec = schema["properties"][key]
-        if key == "year":
+        if spec["type"] == "boolean":
+            if type(value) is not bool:
+                raise ValueError("Для include_unread передайте true или false.")
+        elif key == "year":
             if type(value) is not int or not spec["minimum"] <= value <= spec["maximum"]:
                 raise ValueError(f"Год укажите целым числом от {spec['minimum']} до {spec['maximum']}.")
         elif key == "offset":
@@ -142,21 +148,23 @@ def lookup(name, args):
                 raise ValueError("Проверьте дату в формате ГГГГ-ММ-ДД.") from None
         elif "style" in data or "event" in data:
             raise ValueError("Для фильтра по календарю или событию укажите день.")
+        include_unread = data.pop("include_unread", False)
         hits = find["find_records"](book, **data)
         note = ("Верхние Серги, Введенская церковь, книга 1916 года. Предварительный указатель. "
                 "Пустое имя означает пробел в указателе. Сверьте каждый номер по скану. "
                 "Совпадение имён само по себе не подтверждает родство.")
         page = [record(row, why) for row, why in hits[start:start+size]]
     result = {"total": len(hits), "items": page}
-    if page:
+    gaps = []
+    if name == "sergi_baptisms" and start == 0:
+        gaps = find["missing_surnames"](book, hits, include_unread=include_unread, **data)
+    if page or gaps:
         result["scope"] = note
         if name == "sergi_baptisms":
             result["scope"] += " " + find["SURNAME_SCOPE"]
-            if start == 0:
-                gaps = find["missing_surnames"](book, hits, **data)
-                if gaps:
-                    result["unread_surnames"] = [record(r, why) for r, why in gaps]
-                    result["scope"] += " В unread_surnames отдельно показаны строки по другим признакам. В total они не входят."
+        if gaps:
+            result["unread_surnames"] = [record(r, why) for r, why in gaps]
+            result["scope"] += " В unread_surnames приведены отдельные строки вне total. " + find["GAP_NOTE"]
         if start + size < len(hits):
             result["next_offset"] = start + size
     return result

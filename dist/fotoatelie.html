@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Как узнать город по старой фотографии · Поиск фотоателье по фамилии</title>
-<meta name="description" content="Как определить город по старой фотографии. Поиск по фамилии фотографа и адресу в нескольких губерниях, 16 примеров надписей и сверка по справочнику.">
+<meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. 16 снимков и поиск по справочнику.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
@@ -56,6 +56,24 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #find-mark:hover,#save-mark:hover{background:#0b3329}
 .trials{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
 .trials button{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:8px 0;font-weight:500;min-height:44px}
+#marks-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+#marks-fields label{margin:0;min-width:0;font-size:16px}
+#marks-fields input{min-height:46px}
+#dve-familii{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:10px 0 16px;padding:12px 14px;background:#e6ede1;border-radius:12px}
+#dve-familii span{font-size:16px}
+#pair-demo{background:#fffcf4;min-height:44px}
+#pair-tools[hidden],#pair-fallback[hidden],#pair-status:empty,#match-count:empty{display:none}
+#pair-tools{margin:10px 0 12px}
+#pair-streets{display:flex;flex-wrap:wrap;gap:7px}
+#pair-streets button{padding:9px 10px;min-height:44px;font-size:15px}
+#pair-streets button[aria-pressed=true]{background:#154c3f;color:white}
+#copy-pair{background:none;color:#165342;min-height:44px;padding:8px 0;border:none;text-decoration:underline;text-underline-offset:4px;text-align:left}
+#pair-status{margin:0 0 10px;overflow-wrap:anywhere}
+#match-count{scroll-margin:18px}
+#mounts .match-roles{font-size:16px;padding-left:12px;border-left:3px solid #bc9259;margin:10px 0}
+#mounts .match-roles p{margin:6px 0}
+@media(max-width:820px){#marks-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#marks-fields label:last-child{grid-column:1/-1}}
+@media(max-width:540px){#marks-fields{grid-template-columns:minmax(0,1fr);gap:10px}#check-photo .actions{gap:7px}#check-photo .actions button{padding:11px 9px}#dve-familii{padding:10px 12px}#dve-familii span{font-size:15px}}
 #mounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
 #mounts>section{min-width:0}#mounts>section:only-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
 #mounts>section:not(:only-child) article{margin-top:12px}
@@ -86,14 +104,30 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <section class="info" id="check-photo" aria-labelledby="finder-title">
 <span class="tag">16 снимков · 9 городов</span>
 <h2 id="finder-title">Чья фамилия на обороте?</h2>
-<p>Введите одну фамилию с инициалами или часть адреса. Сравним с подписями на старых фотографиях. Снимок загружать не нужно. Если часть слова не читается, укажите начало названия улицы.</p>
-<div class="pair"><label>Фамилия на снимке<input id="mark" placeholder="Например, Орловъ" maxlength="85" autocomplete="off" spellcheck="false"></label><label>Адрес ателье, если виден<input id="street" placeholder="Улица или название дома" maxlength="80" autocomplete="off" spellcheck="false"></label></div>
-<div class="actions"><button type="button" id="find-mark">Сравнить надпись</button><button type="button" id="reset-mark">Очистить</button></div>
+<p>Введите фамилию или часть адреса. Если видны две фамилии, найдём снимки, на которых встречаются обе. Фото загружать не нужно.</p>
+<div id="marks-fields">
+<label>Фамилия на снимке<input id="mark" placeholder="Например, Орловъ" maxlength="85" autocomplete="off" spellcheck="false"></label>
+<label>Вторая, если видна<input id="mark-two" placeholder="Например, Покорного" maxlength="85" autocomplete="off" spellcheck="false"></label>
+<label>Адрес ателье, если виден<input id="street" placeholder="Улица или название дома" maxlength="80" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="actions"><button type="button" id="find-mark">Сравнить надписи</button><button type="button" id="reset-mark">Очистить</button></div>
 <div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Дьяговченко</button></div>
-<p role="status" id="match-count"></p><div id="mounts"></div>
+<div id="dve-familii"><button id="pair-demo" type="button">Орлов и Покорный</button><span>Чьё ателье на Миллионной улице?</span></div>
+<p role="status" id="match-count"></p>
+<div id="pair-tools" hidden>
+ <div id="pair-streets" role="group" aria-label="Проверить адрес в примере">
+ <button data-street="Миллионная" type="button">Миллионная</button>
+ <button data-street="Губченко" type="button">Дом Губченко</button>
+ <button data-street="" type="button">Оба адреса</button>
+ </div>
+ <button id="copy-pair" type="button">Скопировать задачу для чата</button>
+ <small id="pair-status" role="status"></small>
+ <textarea id="pair-fallback" rows="5" readonly hidden aria-label="Текст задачи для копирования"></textarea>
+</div>
+<div id="mounts"></div>
 <div id="match-actions" hidden><button type="button" id="save-mark">Скачать сверку · MD</button> <a href="#offer">Узнать цену ручной сверки ↓</a></div>
 <small>Поля остаются в браузере. В подборке указаны адреса и роли по описаниям снимков из коллекции «История России в документах». Город ателье сам по себе не доказывает, где жила семья.</small>
-<div class="go-directory"><a href="#manual" id="to-directory">Найти фотографа по справочнику ↓</a><small>Можно искать сразу по нескольким губерниям. Фамилию и адрес перенесём в пустые поля.</small></div>
+<div class="go-directory"><a href="#manual" id="to-directory">Найти фотографа по справочнику ↓</a><small>Можно искать сразу по нескольким губерниям. Для одной фамилии перенесём её и адрес в пустые поля. Если фамилий две, укажите в справочнике фотографа.</small></div>
 </section>
 <div class="work">
 <section class="panel"><span class="tag">Разбор паспарту</span><h2>Два города на картоне</h2>
@@ -144,77 +178,107 @@ const clean=s=>s.replace(/[\u0000-\u001f\u007f\u2028-\u202e\u2066-\u2069]/g,' ')
 const tokens=s=>clean(s).normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/ѣ/g,'е').replace(/і/g,'и').replace(/ѳ/g,'ф').replace(/ъ(?!\p{L})/gu,'').match(/[\p{L}\d]+/gu)||[];
 // Short lookup keys derived from the inscriptions linked below, no images or directory text.
 const mounts=[
- [23188,'Тверь','Д. И. Орлов','Орлов|Орлова','ДИ','Трёхсвятская, угол Мироносенского бульвара · дом Губченко','Москва указана у литографии.',[['И. Покорный','Покорный|Покорного|Покорнаго','И','Литография · Москва']]],
- [21994,'Шуя','И. Боруцкий','Боруцкий|Боруцкого|Боруцкаго','И','Миллионная улица','В названии ателье есть слово «Московская». Сверьте город рядом с адресом.',[['М. Орлов','Орлов|Орлова','М','Дарственная надпись · подпись дарителя'],['И. Покорный','Покорный|Покорного|Покорнаго','И','Литография · Москва']]],
- [24626,'Тверь','С. Кринский','Кринский|Кринского|Кринскаго','С','Косая и Трёхсвятская · дом Панова','Сверьте перекрёсток. На Трёхсвятской работали разные фотографы.'],
- [21894,'Тверь','И. А. Тачалов','Тачалов|Тачалова','ИА','Трёхсвятская · дом Пановых','Сравните с адресом С. Кринского.'],
- [24769,'Москва','К. А. Фишер','Фишер|Фишера','КА','Кузнецкий Мост, 11','Слово «бывшая» относится к прежнему ателье.',[['И. Дьяговченко','Дьяговченко','И','Прежнее ателье · указано после «бывшая»']]],
- [22485,'Москва','И. Дьяговченко','Дьяговченко','И','Кузнецкий Мост · дом Тверского подворья','Сравните с бланком К. А. Фишера, где эта фамилия обозначает прежнее ателье.'],
- [20307,'Москва','Шерер, Набгольц и Ко','Шерер|Набгольц|Шерер Набгольц|Шерер Набгольц и Ко','','Кузнецкий переулок · дом Сокол','Проверьте полное название фирмы.'],
- [24544,'Санкт-Петербург','К. К. Булла','Булла','КК','Невский, 48 · Пассаж','Ещё один признак на бланке — телефон 1700.'],
- [23349,'Санкт-Петербург','Левицкий','Левицкий|Левицкого|Левицкаго','','Казанская, 3 · напротив собора','На бланке есть и фамилия Скамони. Проверьте подпись фотографа.'],
- [21016,'Санкт-Петербург','Ю. Вейденбаум','Вейденбаум|Вейденбаума','Ю','Выборгская сторона · Нижегородская, 15-1','Маргелан упомянут в надписи на снимке.',[['Ф. Брунс','Брунс|Брунса','Ф','Литография · Санкт-Петербург']]],
- [25110,'Казань','Г. Ф. Локке','Локке','ГФ','','Обратите внимание на слова «Фотографический институт».'],
- [22389,'Киев','Г. Лазовский','Лазовский|Лазовского|Лазовскаго','Г','Крещатик, 28 · угол Прорезной','Одесса указана у литографии.',[['И. Покорный','Покорный|Покорного|Покорнаго','И','Литография · Одесса']]],
- [22352,'Киев','Д. Марков','Марков|Маркова','Д','Крещатик, 6 · дом Кейла','На той же улице был и другой фотограф. Сверьте номер дома.'],
- [24679,'Нижний Новгород','М. Дмитриев','Дмитриев|Дмитриева','М','Осыпная · дом Пальцевой','Сверьте название улицы и фамилию владелицы дома.',[['Волокитин','Волокитин|Волокитина','','Литография']]],
- [25170,'Самара','Г. Ман','Ман|Мана|Mahn','Г|G','','Встречается также подпись G. Mahn. Город указан вместе с датой.'],
- [19043,'Харьков','М. Овчинников','Овчинников|Овчинникова','М','','Москва и Одесса упомянуты в связи с выставкой.']
+ [23188,"Тверь","Трёхсвятская, угол Мироносенского бульвара · дом Губченко","Москва указана у литографии.",[["Д. И. Орлов","Орлов|Орлова","ДИ","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [21994,"Шуя","Миллионная улица","В названии ателье есть слово «Московская». Сверьте город рядом с адресом.",[["И. Боруцкий","Боруцкий|Боруцкого|Боруцкаго","И","Ателье"],["М. Орлов","Орлов|Орлова","М","Дарственная надпись · подпись дарителя"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [24626,"Тверь","Косая и Трёхсвятская · дом Панова","Сверьте перекрёсток. На Трёхсвятской работали разные фотографы.",[["С. Кринский","Кринский|Кринского|Кринскаго","С","Ателье"]]],
+ [21894,"Тверь","Трёхсвятская · дом Пановых","Сравните с адресом С. Кринского.",[["И. А. Тачалов","Тачалов|Тачалова","ИА","Ателье"]]],
+ [24769,"Москва","Кузнецкий Мост, 11","Слово «бывшая» относится к прежнему ателье.",[["К. А. Фишер","Фишер|Фишера","КА","Ателье"],["И. Дьяговченко","Дьяговченко","И","Прежнее ателье · указано после «бывшая»"]]],
+ [22485,"Москва","Кузнецкий Мост · дом Тверского подворья","Сравните с бланком К. А. Фишера, где эта фамилия обозначает прежнее ателье.",[["И. Дьяговченко","Дьяговченко","И","Ателье"],["К. Эргот","Эргот|Эргота","К","Литография"]]],
+ [20307,"Москва","Кузнецкий переулок · дом Сокол","Проверьте полное название фирмы.",[["Шерер, Набгольц и Ко","Шерер|Набгольц|Шерер Набгольц|Шерер Набгольц и Ко","","Ателье"]]],
+ [24544,"Санкт-Петербург","Невский, 48 · Пассаж","Ещё один признак на бланке — телефон 1700.",[["К. К. Булла","Булла","КК","Ателье"],["Скамони","Скамони","","Упоминание · роль требует проверки"]]],
+ [23349,"Санкт-Петербург","Казанская, 3 · напротив собора","На бланке есть и фамилия Скамони. Проверьте подпись фотографа.",[["Левицкий","Левицкий|Левицкого|Левицкаго","","Ателье"],["И. Скамони","Скамони","И","Упоминание · роль требует проверки"]]],
+ [21016,"Санкт-Петербург","Выборгская сторона · Нижегородская, 15-1","Маргелан упомянут в надписи на снимке.",[["Ю. Вейденбаум","Вейденбаум|Вейденбаума","Ю","Ателье"],["Ф. Брунс","Брунс|Брунса","Ф","Литография · Санкт-Петербург"]]],
+ [25110,"Казань","","Обратите внимание на слова «Фотографический институт».",[["Г. Ф. Локке","Локке","ГФ","Ателье"]]],
+ [22389,"Киев","Крещатик, 28 · угол Прорезной","Одесса указана у литографии.",[["Г. Лазовский","Лазовский|Лазовского|Лазовскаго","Г","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Одесса"]]],
+ [22352,"Киев","Крещатик, 6 · дом Кейла","На той же улице был и другой фотограф. Сверьте номер дома.",[["Д. Марков","Марков|Маркова","Д","Ателье"]]],
+ [24679,"Нижний Новгород","Осыпная · дом Пальцевой","Сверьте название улицы и фамилию владелицы дома.",[["М. Дмитриев","Дмитриев|Дмитриева","М","Ателье"],["Волокитин","Волокитин|Волокитина","","Литография"]]],
+ [25170,"Самара","","Встречается также подпись G. Mahn. Город указан вместе с датой.",[["Г. Ман","Ман|Мана|Mahn","Г|G","Ателье"]]],
+ [19043,"Харьков","","Москва и Одесса упомянуты в связи с выставкой.",[["М. Овчинников","Овчинников|Овчинникова","М","Ателье"]]]
 ];
-function matchMounts(label,street){
- const words=tokens(label),addr=tokens(street).filter(t=>!['ул','улица','дом','д','пл','г'].includes(t));
+function markClue(label){
+ const words=tokens(label);
  let kind='',initials='';
- if(['фотограф','фотография','фотографа','ателье','фотоателье'].includes(words[0])){kind='studio';words.shift()}
+ if(['фотограф','фотография','фотографа','ателье','фотоателье'].includes(words[0])){kind='Ателье';words.shift()}
  else if(['литография','лит','от','бывшая','быв'].includes(words[0])){
   kind=({от:'Дарственная',быв:'Прежнее',бывшая:'Прежнее'})[words.shift()]||'Литография';
  }
  while(words.length&&/^\p{L}$/u.test(words[0]))initials+=words.shift();
  if(!initials)while(words.length&&/^\p{L}$/u.test(words.at(-1)))initials=words.pop()+initials;
  const surname=words.join(' ');
- if((label&&(!surname||initials.length>2||words.some(t=>/\d/u.test(t))))||
-    (street&&(!addr.length||addr.some(t=>t.length===1&&!/^\d$/.test(t))))||
-    (!surname&&!addr.some(t=>t.length>=4&&/^\p{L}+$/u.test(t)))){
-  return {message:'Укажите одну фамилию, например «Д. И. Орлов», или хотя бы четыре буквы адреса.'};
+ if(!surname||initials.length>2||words.some(t=>/\d/u.test(t)))return null;
+ return {kind,initials,surname};
+}
+function labelFits({kind,initials,surname},[,aliases,letters,role]){
+ return role.startsWith(kind)&&aliases.split('|').some(a=>tokens(a).join(' ')===surname)&&
+   (!initials||letters.split('|').some(a=>tokens(a).join('').startsWith(initials)));
+}
+function matchMounts(label,street,second=''){
+ const clues=[label,second].filter(Boolean).map(markClue);
+ if(second&&!label)return {message:'Перенесите фамилию в первое поле или укажите обе.'};
+ if(clues.some(c=>!c))return {message:'В каждое поле впишите одну фамилию. Можно добавить инициалы, например «Д. И. Орлов».'};
+ if(second&&JSON.stringify(clues[0])===JSON.stringify(clues[1]))return {message:'Оставьте одну фамилию или введите другую во второе поле.'};
+ const keys=tokens(street).filter(t=>!['ул','улица','дом','д','пл','г'].includes(t)).map(stem);
+ function stem(t){return t.replace(/(ск|н)(ая|ой|ую)$/u,'$1')}
+ if(street&&(!keys.length||keys.some(t=>t.length===1&&!/^\d$/.test(t)))||
+    !label&&!keys.some(t=>t.length>=4&&/^\p{L}+$/u.test(t))){
+  return {message:'Укажите фамилию или хотя бы четыре буквы адреса ателье.'};
  }
  const hits=[];
- for(const [id,city,studio,names,ini,place,hint,more=[]] of mounts){
-  const address=tokens(place).map(t=>t.replace(/(ск|н)(ая|ой|ую)$/u,'$1'));
-  const keys=addr.map(t=>t.replace(/(ск|н)(ая|ой|ую)$/u,'$1'));
-  if(!keys.every(key=>address.some(t=>/\d/.test(key)?key===t:t.startsWith(key))))continue;
-  for(const [name,aliases,letters,role] of [[studio,names,ini,'Ателье'],...more]){
-   const main=role==='Ателье';
-   if(kind&&(kind==='studio'?!main:!role.startsWith(kind)))continue;
-   if(!surname&&!main)continue;
-   if(surname&&!aliases.split('|').some(a=>tokens(a).join(' ')===surname))continue;
-   if(initials&&!letters.split('|').some(a=>a.toLowerCase().startsWith(initials)))continue;
+ for(const [id,city,place,hint,rows] of mounts){
+  const address=tokens(place).map(stem);
+  if(!keys.every(k=>address.some(t=>/\d/.test(k)?k===t:t.startsWith(k))))continue;
+  const [studio]=rows[0],url='https://www.hisdoc.ru/photos/'+id+'/';
+  if(second){
+   const first=rows.findIndex(row=>labelFits(clues[0],row)),next=rows.findIndex(row=>labelFits(clues[1],row));
+   if(first<0||next<0||first===next)continue;
+   const roles=rows.filter((_,i)=>i===first||i===next).map(([name,,,role])=>name+' · '+role);
+   hits.push({main:true,title:city+' · '+studio,roles,detail:place,hint,id,url});
+   continue;
+  }
+  for(const entry of rows){
+   const [name,,,role]=entry,main=role==='Ателье';
+   if(label?!labelFits(clues[0],entry):!main)continue;
    const title=main?city+' · '+studio:name+' · '+role;
    const detail=(main?'':'Ателье на этом снимке — '+studio+', '+city+'. ')+(place||'');
-   hits.push({main,title,detail,hint,id,url:'https://www.hisdoc.ru/photos/'+id+'/'});
+   hits.push({main,title,detail,hint,id,url});
   }
  }
  return {hits};
 }
 const groups=['Ателье и фотографы','Другие роли на снимке'];
+const pairURL='https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html#dve-familii';
+const invitation='На старом фото две фамилии, Орлов и Покорный. Чьё ателье находилось на Миллионной улице? Подсказка на обороте. Проверьте два снимка и выберите улицу.\n'+pairURL;
+const nextOffer=by('match-actions').querySelector('a');
+let pairExample=false,pairOrder=false,taskVersion=0;
 function clearMatches(){
+ taskVersion++;pairExample=false;pairOrder=false;
  by('mounts').replaceChildren();by('match-count').textContent='';
+ by('pair-status').textContent='';by('pair-tools').hidden=by('pair-fallback').hidden=true;
  by('match-actions').hidden=true;by('save-mark').onclick=null;
+ nextOffer.href='#offer';nextOffer.textContent='Узнать цену ручной сверки ↓';
 }
-function findMark(demo=false){
+function findMark(demo=false,stay=false){
  clearMatches();
- const mark=clean(by('mark').value),street=clean(by('street').value);
- const {message,hits}=matchMounts(mark,street);
+ const mark=clean(by('mark').value),second=clean(by('mark-two').value),street=clean(by('street').value);
+ const {message,hits}=matchMounts(mark,street,second);
  const note=by('match-count');
  if(message){note.textContent=message;return}
- if(!demo)count('ph_check');
+ if(!demo){count('ph_check');if(second)count('ph_pair')}
  if(!hits.length){
-  note.textContent='Попробуйте одну фамилию без инициалов или откройте справочник ниже.';
+  note.textContent=second?'Уберите адрес или проверьте фамилии по одной. Ниже есть справочник по губерниям.':'Попробуйте одну фамилию без инициалов или откройте справочник ниже.';
   return;
  }
- note.textContent='Снимков для сравнения — '+hits.length+'. Проверьте форму фамилии, инициалы и роль в каждом источнике.';
+ if(second&&!demo)count('ph_pair_hit');
+ if(second&&demo){
+  pairExample=true;
+  by('pair-tools').hidden=false;
+  for(const button of by('pair-streets').querySelectorAll('button'))button.setAttribute('aria-pressed',String(street===button.dataset.street));
+  note.textContent=street==='Миллионная'?'Шуя. На Миллионной улице находилось ателье И. Боруцкого. М. Орлов подписал подарок.':street?'Тверь. В доме Губченко работал фотограф Д. И. Орлов. Покорный указан у литографии.':'Обе фамилии есть на двух снимках. Выберите Миллионную улицу и проверьте, кем был Орлов.';
+ }else note.textContent=second?'Снимков с обеими фамилиями — '+hits.length+'. Сравните роли и адрес.':'Снимков для сравнения — '+hits.length+'. Проверьте форму фамилии, инициалы и роль в каждом источнике.';
  const box=by('mounts');
- const out=['# Надпись на старой фотографии','','    Фамилия — '+(mark||'—'),'    Адрес — '+(street||'—'),'',
+ const out=['# Надпись на старой фотографии','','    Фамилия — '+(mark||'—'),...(second?['    Вторая фамилия — '+second]:[]),'    Адрес — '+(street||'—'),'',
  'Подборка для сравнения содержит 16 снимков из коллекции «История России в документах». В поиске учтены варианты написания фамилий. Совпадение не устанавливает личность и место жительства семьи.'];
- for(const [i,group] of groups.entries()){
+ for(const [i,group] of (second?['Обе надписи на одном снимке']:groups).entries()){
   const items=hits.filter(h=>h.main===(i===0));
   if(!items.length)continue;
   const section=document.createElement('section'),h=document.createElement('h3');
@@ -226,29 +290,62 @@ function findMark(demo=false){
     if(!text)continue;
     const node=document.createElement(tag);node.textContent=text;card.append(node);
    }
+   if(item.roles){
+    const roles=document.createElement('div');roles.className='match-roles';
+    for(const text of item.roles){const p=document.createElement('p');p.textContent=text;roles.append(p)}
+    card.querySelector('small').before(roles);
+   }
    const a=document.createElement('a');
    a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Снимок № '+item.id+' и описание ↗';
    card.append(a);section.append(card);
-   out.push('','### '+item.title,'',...([item.detail,item.hint].filter(Boolean)), '', '[Снимок № '+item.id+' и описание]('+item.url+')');
+   out.push('','### '+item.title,'',...([item.detail,...(item.roles||[]).map(t=>'- '+t),'',item.hint].filter(Boolean)), '', '[Снимок № '+item.id+' и описание]('+item.url+')');
   }
  }
- out.push('','## Задание для ИИ','','Сравни фотографии по надписям. Отдели название ателье от литографии, прежнего владельца и дарителя. Для каждого вывода процитируй слова, которые действительно читаются. Укажи сомнительные буквы. Не переноси на мой снимок даты и имена людей с образца.','');
+ out.push('','## Задание для ИИ','','Сравни фотографии по надписям. Отдели название ателье от литографии, прежнего владельца и дарителя. Для каждого вывода процитируй слова, которые действительно читаются. Укажи сомнительные буквы. Не переноси на мой снимок даты и имена людей с образца.');
+ if(second){
+  pairOrder=!demo;
+  nextOffer.href=by('price').href;nextOffer.textContent='Узнать цену сверки своей надписи ↗';
+  out.push('','[Узнать цену сверки своей надписи]('+by('price').href+')');
+ }
  by('match-actions').hidden=false;
- if(note.getBoundingClientRect().bottom+210>innerHeight)note.scrollIntoView({block:'start'});
+ if(!stay&&note.getBoundingClientRect().bottom+210>innerHeight)note.scrollIntoView({block:'start'});
  by('save-mark').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/markdown;charset=utf-8'}));
   a.download='Сравнение надписей.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);if(!demo)count('ph_save');
  };
 }
-for(const id of ['mark','street']){
+nextOffer.addEventListener('click',()=>{if(nextOffer.hash==='#sverka'){count('ph_price');if(pairOrder)count('ph_pair_price')}});
+for(const id of ['mark','mark-two','street']){
  by(id).oninput=clearMatches;
- by(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findMark()}};
+ by(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findMark(pairExample)}};
 }
-by('find-mark').onclick=()=>findMark();
-by('reset-mark').onclick=()=>{clearMatches();by('mark').value=by('street').value='';by('mark').focus()};
+by('find-mark').onclick=()=>findMark(pairExample);
+by('reset-mark').onclick=()=>{clearMatches();by('mark').value=by('mark-two').value=by('street').value='';by('mark').focus()};
 for(const b of document.querySelectorAll('.trials button'))b.onclick=()=>{
- by('mark').value=b.textContent;by('street').value='';findMark(true);
+ by('mark').value=b.textContent;by('mark-two').value=by('street').value='';findMark(true);
 };
+function showPair(street='',stay=false){
+ by('mark').value='Орловъ';by('mark-two').value='И. Покорного';by('street').value=street;
+ findMark(true,stay);count('ph_pair_demo');
+}
+by('pair-demo').onclick=()=>showPair();
+for(const b of by('pair-streets').querySelectorAll('button'))b.onclick=()=>showPair(b.dataset.street,true);
+by('copy-pair').onclick=async()=>{
+ if(!pairExample)return;
+ const version=taskVersion;
+ try{
+  await navigator.clipboard.writeText(invitation);
+  count('ph_pair_copy');
+  if(version===taskVersion)by('pair-status').textContent='Скопированы вопрос и ссылка на пример. Ответ в тексте не раскрыт.';
+ }catch{
+  if(version!==taskVersion)return;
+  const t=by('pair-fallback');t.hidden=false;t.value=invitation;t.select();
+  by('pair-status').textContent='Скопируйте выделенный вопрос и ссылку.';
+ }
+};
+if(location.hash==='#dve-familii'&&['mark','mark-two','street'].every(id=>!by(id).value)){
+ showPair('',true);count('ph_pair_link');
+}
 const examples=['Орлов Валериан Логинович · Никольская','Орлов Дмитрий Иванович · дом Губченко / Почтовая площадь','Орлов Логин Васильевич · Почтовая площадь / Миллионная'];
 // Match a complete word or hyphenated name. Read initials before or after a surname.
 // These are references to text, not identities or a date of exposure.
@@ -258,6 +355,7 @@ function directoryHeading(line){
  return line.toLowerCase().replace(/(^|[-(])([а-яё])/gu,(_,p,c)=>p+c.toUpperCase());
 }
 function transferHints(){
+ if(clean(by('mark-two').value))return;
  if(['name','initials','address'].some(id=>by(id).value.trim()))return;
  const mark=clean(by('mark').value);
  const parts=mark.replace(/^(?:фотограф(?:ия|а)?|ателье|фотоателье)\s+/iu,'').trim().split(/[\s.]+/u).filter(Boolean);

@@ -81,7 +81,7 @@ function run(args){
   return json?JSON.stringify(s,null,2):['# Поиск по '+s.pages+' разворотам','',
     'Сочетаний фамилии и разворота — '+s.checks+'. Отметок — '+s.total+'.',
     'Из '+s.controls+' контрольных пар отмечено '+s.pairs+'. На строке отца в нужной записи — '+s.located+'.',
-    'Других отметок для проверки — '+s.other+'.'].join('\n');
+    'Вне контроля просмотрено слева — '+s.reviewed+'. Дополнений — '+s.added+', спорных — '+s.unclear+'. Справа остаётся проверить '+(s.other-s.reviewed)+' отметки.'].join('\n');
  }
  if(cmd.length===2&&cmd[0]==='--scans'){
   const data=require('./scan-results.json'),result=scanSummary(data,cmd[1]);

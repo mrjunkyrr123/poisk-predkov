@@ -158,8 +158,10 @@ footer{display:block}footer a{display:block}h1{margin-top:10px}}
 </div>
 </div>
 </div>
-<h3>Проверьте другие отметки в этой книге</h3>
-<p>Программа проверила 11 фамилий на 70 разворотах. Здесь можно посмотреть готовые результаты. Своё фото загружать не нужно.</p>
+<h3>Найдите запись по фамилии отца</h3>
+<p>На 70 разворотах проверили 11 фамилий. В девяти записях удалось прочитать фамилию отца там, где в указателе был пробел. Выберите фамилию и откройте нужный лист в архиве.</p>
+<p><strong>Как проверить имя ребёнка?</strong> В записи Ж168 в указателе стоит Пелагия. На <a id="deep-example" href="https://metriki.gaso-ural.ru/show/images/1344000/" target="_blank" rel="noopener noreferrer">обороте листа 67 ↗</a> читается Клавдия. Имя повторяется в подписи под ним. Проверьте первую строку над Александрой.</p>
+<p class="small">М и Ж обозначают столбцы нумерации мальчиков и девочек. Даты крещения приведены по старому стилю.</p>
 <label for="deep-name">Фамилия для сверки</label>
 <select id="deep-name"></select>
 <p id="deep-summary" aria-live="polite"></p>
@@ -301,7 +303,7 @@ function setupDeep(){
  const data=__DEEP__;
  const stats=scanStats(data);
  const select=el('deep-name'),list=el('deep-list');
- el('deep-counts').textContent='Из '+stats.controls+' известных сочетаний фамилии и разворота программа отметила '+stats.pairs+'. Когда мы посмотрели, куда попала рамка, в '+stats.located+' случаях она оказалась на строке отца в нужной записи. Ещё '+stats.other+' отметок по другим сочетаниям требуют отдельной проверки. Они могут относиться к другим людям или к непроиндексированным записям.';
+ el('deep-counts').textContent='Из '+stats.controls+' известных сочетаний фамилии и разворота программа отметила '+stats.pairs+'. Когда мы посмотрели, куда попала рамка, в '+stats.located+' случаях она оказалась на строке отца в нужной записи. После опыта проверили ещё '+stats.reviewed+' отметки слева. В '+stats.added+' строках прочитали фамилию отца. Спорных чтений — '+stats.unclear+'. Ещё '+(stats.reviewed-stats.added-stats.unclear)+' отметок слева исключили, в том числе отчества и подписи. Справа осталось проверить '+(stats.other-stats.reviewed)+' отметки.';
  function reply(key){
   el('deep-answer').hidden=false;
   el('deep-reply').textContent=(key==='a'?'Верно. ':'')+'Михаил Округин — отец Евдокии.';
@@ -312,25 +314,30 @@ function setupDeep(){
  el('deep-skip').onclick=()=>reply('skip');
  for(const name of data.names.slice().sort((a,b)=>a.localeCompare(b,'ru'))){
   const item=scanSummary(data,name);
-  if(item.candidates.length)select.add(new Option(name,name));
+  const n=scanPicks(item).filter(r=>r.number).length;
+  if(scanPicks(item).length)select.add(new Option(name+(n?' · '+n:' · для сверки'),name));
  }
  select.value='Округин';
  function updateList(){
   const s=scanSummary(data,select.value);
-  const items=s.candidates.slice().sort((a,b)=>Number(!!b.number)-Number(!!a.number)||a.leaf-b.leaf);
+  const items=scanPicks(s);
   list.replaceChildren();
-  el('deep-summary').textContent='Разворотов с отметками — '+items.length+'. Проценты показывают расстояние от верхнего края скана.';
+  const added=items.filter(r=>r.review==='added').length;
+  const known=items.filter(r=>r.number).length;
+  el('deep-summary').textContent=(known?'Записей по фамилии отца — '+known+'. '+(added?'Из них в дополнении — '+added+'. ':''):'Отметки в правой части требуют проверки по графе восприемников. ' )+'Проценты показывают расстояние от верхнего края скана.';
   const extra=node('details','');
-  extra.append(node('summary','Остальные отметки · '+(items.length-4)));
-  items.forEach((r,i)=>{
+  extra.append(node('summary','Отметки справа для сверки · '+items.filter(r=>!r.number).length));
+  items.forEach(r=>{
    const card=node('div',''),a=node('a','Лист '+r.leaf+' об. ↗');
    card.className='reading';a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
    a.onclick=()=>{};
    const where=node('div','');where.append(a,node('small',r.side+' · '+r.percent+'% сверху'));
    card.append(where,node('span',scanLabel(r)));
-   (i<4?list:extra).append(card);
+   (r.number||!known?list:extra).append(card);
   });
-  if(items.length>4)list.append(extra);
+  if(extra.childElementCount>1){
+   list.append(extra);
+  }
   el('deep-md').onclick=()=>{
    const a=node('a','');
    a.href=URL.createObjectURL(new Blob([scanMarkdown(data,s)],{type:'text/markdown;charset=utf-8'}));
@@ -339,6 +346,7 @@ function setupDeep(){
   };
  }
  select.onchange=()=>{updateList();};
+ el('deep-example').onclick=()=>{};
  el('deep-original').onclick=()=>{};
  el('deep-tool').onclick=()=>{};
  el('deep-offer').onclick=()=>{};

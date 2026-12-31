@@ -51,7 +51,7 @@ assert.equal(new Set(scanNames).size,11);
 assert.equal(new Set(scans.pages.map(p=>p.scan)).size,70);
 assert(!scans.pages.some(s=>pages.some(p=>s.leaf===p.leaf)));
 const tally=JSON.parse(run(['--scan-stats','--json']));
-assert.deepEqual(tally,{"pages":70,"names":11,"checks":770,"total":133,"controls":27,"pairs":27,"located":23,"other":106,"high":78,"highPairs":26,"highLocated":22});
+assert.deepEqual(tally,{"pages":70,"names":11,"checks":770,"total":133,"controls":27,"pairs":27,"located":23,"other":106,"reviewed":43,"added":9,"unclear":5,"high":78,"highPairs":26,"highLocated":22});
 for(const n of scanNames){
  const result=JSON.parse(run(['--scans',n.toUpperCase(),'--json']));
  assert.equal(n,result.name);assert(result.candidates.length);
@@ -62,6 +62,20 @@ for(const n of scanNames){
  }
 }
 assert.match(run(['--scans','Назаров']),/Ж116/);
+const supplements=[];
+for(const name of scanNames){
+ const matches=JSON.parse(run(['--scans',name,'--json']));
+ const md=run(['--scans',name]);
+ for(const x of matches.candidates){
+  if(x.review==='added'){
+   assert.equal(x.side,'слева');assert.equal(x.level,'высокий');assert(!x.check);
+   assert(md.includes(x.url)&&md.includes(x.baptism)&&md.includes(x.number));
+   supplements.push(x.number);
+  }else if(x.review)assert(!md.includes(x.url));
+ }
+}
+assert.deepEqual(supplements.sort(),'М6 Ж55 Ж64 М46 М60 М121 Ж145 Ж168 М161'.split(' ').sort());
+assert.match(run(['--scans','Гаврилов']),/Ж168.+Клавдия.+Пелагия/);
 assert.match(run(['--scans','Округин']),/1343937.*справа.*Ж39.*восприемников/);
 assert.throws(()=>run(['--scans','ЛичнаяФамилия']),e=>/--scan-names/.test(e.message)&&!e.message.includes('ЛичнаяФамилия'));
 assert(!read('index.html').includes('__DEEP__'));console.log('PASS DeepHoard 70 pages, 770 checks, 27 references and 23 father lines');

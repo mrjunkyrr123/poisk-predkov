@@ -88,6 +88,11 @@ function scanSummary(data,name){
    row.side=side==='L'?'слева':side==='R'?'справа':'на листе';
    row.percent=y;row.score=score;
    row.level=score>=thresholds.t2?'высокий':'возможный';
+   const note=p.review?.find(c=>c[0]===idx);
+   if(note){
+    row.review=note[1];
+    if(row.review==='added'){row.number=note[2];row.baptism=note[3]}
+   }
    candidates.push(row);
    if(control)pairIds.add(p.scan);
   }
@@ -104,11 +109,23 @@ function scanStats(data){
  return {pages:data.pages.length,names:rows.length,checks:data.pages.length*rows.length,
    total:sum(r=>r.candidates.length),controls:sum(r=>r.references.length),
    pairs:sum(r=>r.pairs),located:sum(r=>r.located),other:sum(r=>r.candidates.length-r.pairs),
+   reviewed:sum(r=>r.candidates.filter(x=>x.review).length),
+   added:sum(r=>r.candidates.filter(x=>x.review==='added').length),
+   unclear:sum(r=>r.candidates.filter(x=>x.review==='unclear').length),
    high:sum(r=>r.candidates.filter(x=>x.level==='высокий').length),
-   highPairs:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.number).length),
+   highPairs:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.check).length),
    highLocated:sum(r=>r.candidates.filter(x=>x.level==='высокий'&&x.check==='father').length)};
 }
+function scanPicks(s){
+ // Keep every original score in JSON. Rejected and unclear rows are not search results.
+ return s.candidates.filter(r=>!r.review||r.review==='added').sort((a,b)=>
+   Number(b.review==='added')-Number(a.review==='added')||Number(!!b.number)-Number(!!a.number)||a.leaf-b.leaf);
+}
 function scanLabel(row){
+ if(row.review==='added'){
+  const caution=row.number==='Ж168'?' На скане читается Клавдия, в указателе — Пелагия.':row.number==='М6'||row.number==='Ж64'?' Имя матери требует сверки.':'';
+  return 'Дополнение · '+row.number+'. Крещение '+row.baptism+'. Фамилия прочитана в строке отца.'+caution;
+ }
  if(row.check==='father')return 'Рамка на строке отца в '+row.number+'.';
  if(row.check==='godparent')return 'В указателе '+row.number+', рамка у восприемников.';
  if(row.check==='other')return 'В указателе '+row.number+', рамка в другом месте.';
@@ -119,7 +136,8 @@ function scanMarkdown(data,s){
  const out=['# '+s.name+' · поиск по сканам, Верхние Серги, 1916','',
   'ГАСО, ф. 6, оп. 11, д. 403. Сверка готового прогона DeepHoard по '+data.pages.length+' разворотам. Для каждого разворота оставлено одно место с наибольшим баллом по этой фамилии, если оно достигло нижнего порога.','',
   'Процент показывает расстояние от верхнего края. Рамка может попасть на другую запись. Фамилии в указателе заполнены частично. Отсутствие отметки не исключает человека.',''];
- for(const r of s.candidates)out.push('- [ ] [Лист '+r.leaf+' об.]('+r.url+') · '+r.side+', около '+r.percent+'% сверху. '+scanLabel(r));
+ out.push('Крещение указано по старому стилю. Дополнения получены после проверки и не входят в исходный контроль.','');
+ for(const r of scanPicks(s))out.push('- [ ] [Лист '+r.leaf+' об.]('+r.url+') · '+r.side+', около '+r.percent+'% сверху. '+scanLabel(r));
  const misses=s.references.filter(r=>r.check==='miss');
  if(misses.length){
   out.push('','## Дополнительно сверить по указателю','');

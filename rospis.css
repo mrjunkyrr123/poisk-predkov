@@ -68,3 +68,27 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 @media(max-width:600px){.common-next .button{width:100%;text-align:center;padding:12px 9px}}
 #common-demo{font-size:16px;color:#185741;text-decoration:underline;text-underline-offset:4px;padding:8px 0;background:none;border:0;text-align:left}
 @media(max-width:600px){.common-grid{grid-template-columns:1fr}}
+#branch-totals:not(:empty){border-top:1px solid #d5c7ac;padding-top:16px;margin-top:16px}
+.bt-head,.bt-numbers{display:flex;gap:8px;align-items:center}
+.bt-head{justify-content:space-between;flex-wrap:wrap;font-size:16px}
+.bt-head strong{font:normal 27px Georgia}.bt-head span{font-weight:600}
+.bt-numbers{margin:12px 0}
+.bt-numbers div{flex:1;background:#e6eee4;text-align:center;padding:10px 2px;border-radius:9px;font-size:15px}
+.bt-numbers div:nth-child(2){background:#f5e6ca;color:#69421f}
+.bt-numbers div:last-child{background:#154738;color:#fffdf6}
+.bt-numbers b{display:block;font:normal 29px Georgia}
+#branch-totals table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+#branch-totals caption{text-align:left;font:normal 23px/1.2 Georgia;margin:5px 0 12px}
+#branch-totals th,#branch-totals td{padding:9px 2px;text-align:right;border-bottom:1px solid #dbd3bd}
+#branch-totals th:first-child{text-align:left;width:46%}
+#branch-totals th:nth-child(4){width:24%}
+#branch-totals thead button,#branch-totals .bt-more{font:600 16px/1.3 system-ui;background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#branch-totals thead button{width:100%;text-align:right}
+#branch-totals thead button[aria-pressed=true]{color:#8e501f;text-decoration-thickness:3px}
+#branch-totals thead th{padding-top:0;padding-bottom:0}
+#branch-totals details{border:none;padding:0}
+#branch-totals summary{padding:5px 0;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+#branch-totals th span{display:block;font-weight:400;font-size:15px;padding:4px 0}
+#branch-totals .buttons{margin-top:12px}
+#branch-totals .buttons button{padding:11px 14px}
+@media(max-width:500px){#branch-totals .buttons button{width:100%}.bt-numbers span{font-size:14px}}

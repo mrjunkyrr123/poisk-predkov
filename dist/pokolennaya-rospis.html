@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UC/mE399/fFvv49IoWSUJHSe88t+0qz+4KcBqYF1Ufw='; style-src 'sha256-i7bZu4rkZGV2ubEqk18LhhoXFQa5JogNV91rPdIpRto='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QDeMDsxNIrnA/mf3hlHTJAoMSuoc5o2VD76usdoOU8I='; style-src 'sha256-LvriojugixsaMgO0JHCuVrY3YspbgZGRjNgiLDLcJgc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
-<meta name="description" content="Постройте веерное дерево из GEDCOM. Найдите общего предка двух человек. Скачайте схему в SVG или ветки в Markdown. Файл остаётся на устройстве.">
+<meta name="description" content="Постройте веерное дерево из GEDCOM. Сравните две ветки, повторяющиеся имена и общих предков. Скачайте схему в SVG или ветки в Markdown. Файл остаётся на устройстве.">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
 <meta property="og:url" content="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
 <meta property="og:title" content="Веер предков и поколенная роспись">
@@ -83,7 +83,31 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 .common-next small{display:block;font:15px/1.45 system-ui;color:#465c52}
 @media(max-width:600px){.common-next .button{width:100%;text-align:center;padding:12px 9px}}
 #common-demo{font-size:16px;color:#185741;text-decoration:underline;text-underline-offset:4px;padding:8px 0;background:none;border:0;text-align:left}
-@media(max-width:600px){.common-grid{grid-template-columns:1fr}}</style></head>
+@media(max-width:600px){.common-grid{grid-template-columns:1fr}}
+#branch-totals:not(:empty){border-top:1px solid #d5c7ac;padding-top:16px;margin-top:16px}
+.bt-head,.bt-numbers{display:flex;gap:8px;align-items:center}
+.bt-head{justify-content:space-between;flex-wrap:wrap;font-size:16px}
+.bt-head strong{font:normal 27px Georgia}.bt-head span{font-weight:600}
+.bt-numbers{margin:12px 0}
+.bt-numbers div{flex:1;background:#e6eee4;text-align:center;padding:10px 2px;border-radius:9px;font-size:15px}
+.bt-numbers div:nth-child(2){background:#f5e6ca;color:#69421f}
+.bt-numbers div:last-child{background:#154738;color:#fffdf6}
+.bt-numbers b{display:block;font:normal 29px Georgia}
+#branch-totals table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+#branch-totals caption{text-align:left;font:normal 23px/1.2 Georgia;margin:5px 0 12px}
+#branch-totals th,#branch-totals td{padding:9px 2px;text-align:right;border-bottom:1px solid #dbd3bd}
+#branch-totals th:first-child{text-align:left;width:46%}
+#branch-totals th:nth-child(4){width:24%}
+#branch-totals thead button,#branch-totals .bt-more{font:600 16px/1.3 system-ui;background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#branch-totals thead button{width:100%;text-align:right}
+#branch-totals thead button[aria-pressed=true]{color:#8e501f;text-decoration-thickness:3px}
+#branch-totals thead th{padding-top:0;padding-bottom:0}
+#branch-totals details{border:none;padding:0}
+#branch-totals summary{padding:5px 0;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+#branch-totals th span{display:block;font-weight:400;font-size:15px;padding:4px 0}
+#branch-totals .buttons{margin-top:12px}
+#branch-totals .buttons button{padding:11px 14px}
+@media(max-width:500px){#branch-totals .buttons button{width:100%}.bt-numbers span{font-size:14px}}</style></head>
 <body>
 <header><nav><a href="https://moya-rodoslovnaya.ru/">Моя родословная</a><a href="#how">Как это работает</a></nav></header>
 <main>
@@ -93,7 +117,7 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <p>Откройте дерево из GEDCOM. Посмотрите, сколько поколений в каждой ветке и у каких связей стоит проверить документы. Скачайте схему или список родственников.</p>
 <div class="buttons"><input id="file" type="file" accept=".ged,.gedcom"><label for="file" class="button primary">Выбрать файл .ged</label><button id="demo">Открыть пример</button></div>
 <p class="fine">До 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
-<button type="button" id="common-demo">Есть ли у нас общая прапрабабушка? Разобрать пример →</button>
+<button type="button" id="common-demo">Сравнить две ветки и найти общую прапрабабушку →</button>
 <p class="fine">Ещё нет файла? <a href="https://moya-rodoslovnaya.ru/#sketch" id="start-sketch" target="_blank" rel="noopener noreferrer">Составить дерево на три поколения</a>. Укажите хотя бы одного родителя и скачайте GEDCOM.</p>
 <button id="clear" hidden>Очистить данные</button><div role="alert" id="err"></div>
 </div>
@@ -117,7 +141,7 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 </div>
 <p id="warnings" role="status"></p>
 <details id="common">
-<summary>Найти общего предка двух человек</summary>
+<summary>Найти общего предка двух человек и сравнить ветки</summary>
 <div id="common-source" hidden><b>Верхние Серги · 1916 год · М148</b>
 <p>Крёстные Павел и Антонина названы детьми родителей Михаила. Отсюда две общие карточки. Ссылка у крещения Михаила относится к одной записи. Для Павла и Антонины отдельно ищем их собственные записи о рождении.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://metriki.gaso-ural.ru/show/images/1344012/">Лист 68 об. — 69 ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/assets/record-148.pdf">Чтение записи · PDF ↗</a></p>
@@ -128,6 +152,7 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <label class="adopt"><input type="checkbox" id="common-adopt">Учитывать приёмных родителей</label>
 <p class="fine">Первого человека можно сменить в поле «С кого начать». Сравниваем номера карточек в одном файле. Показываем общих предков, ниже которых нет другой общей карточки. Неполные и спорные связи могут быть пропущены.</p>
 <label hidden>Есть несколько общих предков. Выберите карточку<select id="common-pick"></select></label>
+<section tabindex="-1" id="branch-totals" aria-label="Сравнение веток"></section>
 <div aria-live="polite" id="common-result"></div>
 </details>
 <div class="buttons"><button id="save" class="primary">Скачать роспись · MD</button><button id="names" aria-pressed="false">Показать имена и даты</button></div>
@@ -159,7 +184,8 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <section id="how">
 <h2>Что такое поколенная роспись?</h2>
 <p>Это нумерованный список родственников по поколениям. В восходящей росписи после выбранного человека идут его родители, затем бабушки и дедушки. В нисходящей идут дети, внуки и правнуки.</p>
-<details><summary>Как найти общего предка и проверить родство после ДНК-теста?</summary><p>Откройте один GEDCOM с обеими ветками. Укажите первого человека и разверните «Найти общего предка двух человек». Выберите второго. Если к одной прапрабабушке от каждого идут четыре шага через разных детей, это версия четвероюродного родства.</p><p>Программа не читает результаты тестов. Совпадение фамилий и генетическая подсказка сами по себе не устанавливают личность предка. Пройдите обе цепочки по документам. В каждой записи сверьте ребёнка, родителей, дату и место. Номера в отчёте действуют в пределах исходного файла.</p></details>
+<details><summary>Как найти общего предка и проверить родство после ДНК-теста?</summary><p>Откройте один GEDCOM с обеими ветками. Укажите первого человека и разверните «Найти общего предка двух человек и сравнить ветки». Выберите второго. Если к одной прапрабабушке от каждого идут четыре шага через разных детей, это версия четвероюродного родства.</p><p>Программа не читает результаты тестов. Совпадение фамилий и генетическая подсказка сами по себе не устанавливают личность предка. Пройдите обе цепочки по документам. В каждой записи сверьте ребёнка, родителей, дату и место. Номера в отчёте действуют в пределах исходного файла.</p></details>
+<details><summary>Какие имена повторяются в двух ветках?</summary><p>Выберите двух человек из одного GEDCOM. В каждой ветке учитываем самого человека и его предков, даже когда в основной росписи выбраны потомки. Одну карточку на разных путях считаем один раз. У тёзок с разными номерами останутся отдельные карточки. В сравнении имена можно открыть отдельно. В файле итогов останутся только номера, количество и подсказки для проверки.</p><a id="example-totals" href="?example=names#branches">Три Анны в двух ветках · открыть пример</a></details>
 <details><summary>Как проверить, что в дереве 19 поколений?</summary><p>Если считать себя первым поколением, до девятнадцатого нужно пройти 18 связей. Столько может быть в одной ветке, даже когда в остальных неизвестны уже бабушки и дедушки. Скачайте самую длинную ветку в Markdown. Проверьте каждую пару по документам.</p><p>Веер показывает до шести поколений одновременно. Чтобы продолжить, выберите предка и поставьте его в центр. В списке один человек учтён в ближайшем поколении. Веер показывает каждое его место, поэтому длина отдельных цепочек может отличаться.</p></details>
 <details><summary>Могут ли крёстные оказаться братом и сестрой?</summary><p>В записи о крещении Михаила в 1916 году указано, чьи дети Павел и Антонина. Откройте обе ветки и переключитесь с отца на мать. Проверьте формулировку по снимку книги. В другом документе роль крёстного сама по себе родства не доказывает.</p><a href="?example=book#m148" target="_blank" rel="noopener noreferrer">Открыть пример из Верхних Серёг ↗</a></details>
 <details><summary>Как проверить пример с Анной?</summary><p>Откройте пример с Еленой. У Анны под № 3 в учебном файле указаны родители № 6 и № 7, но нет ссылки на запись о её рождении. Разверните третье поколение. Обе связи отмечены для сверки. Теперь выберите Михаила под № 6 и переключитесь на потомков. Увидите Анну и её дочь Елену. Имена вымышлены.</p></details>
@@ -1043,25 +1069,30 @@ const SharedRoots=(()=>{
 1 CHAR UTF-8
 0 @I1@ INDI
 1 NAME Михаил
+2 GIVN Михаил
 1 FAMC @F1@
 1 CHR
 2 SOUR @D1@
 3 PAGE М148, родители и восприемники
 0 @I2@ INDI
 1 NAME Никифор Максимов /Скачков/
+2 GIVN Никифор
 1 SEX M
 1 FAMS @F1@
 0 @I3@ INDI
 1 NAME Параскева Алексеева
+2 GIVN Параскева
 1 SEX F
 1 FAMS @F1@
 0 @I4@ INDI
 1 NAME Павел
+2 GIVN Павел
 1 FAMC @F1@
 1 SOUR @D1@
 2 PAGE М148, графа восприемников
 0 @I5@ INDI
 1 NAME Антонина
+2 GIVN Антонина
 1 FAMC @F1@
 1 SOUR @D1@
 2 PAGE М148, графа восприемников
@@ -1099,6 +1130,147 @@ const SharedRoots=(()=>{
 if(typeof module!=='undefined')module.exports=SharedRoots;
 ;
 'use strict';
+// A and B are two starting cards in one file. No identity matching by name.
+const BranchTotals=(()=>{
+ const Shared=typeof module!=='undefined'&&module.exports?require('./common.js'):SharedRoots;
+ function given(record){
+   const names=record.kids.filter(t=>t.tag==='NAME');
+   if(!names.length)return '';
+   const n=names[0],parts=n.kids.filter(t=>t.tag==='GIVN');
+   if(parts.length>1)return '';
+   const raw=parts.length?parts[0].value:/^([^/]*)\/[^/]*\//.exec(n.value)?.[1];
+   if(!raw)return '';
+   const word=raw.normalize('NFC').trim().split(/\s+/)[0];
+   if(!/^\p{L}[\p{L}\p{M}]*(?:[-’']\p{L}[\p{L}\p{M}]*)*$/u.test(word)||
+      word.length<2||word.length>60||/^(?:неизвестн\p{L}*|без|имя|нет|скрыт\p{L}*|unknown|private|living|nn|нн|infant|mr|mrs|господин|отец|мать|сын|дочь)$/iu.test(word))return '';
+   return word;
+ }
+ function count(edges,a,b,labels,adopt=false){
+   const up=new Map();
+   for(const e of edges){
+     if(!adopt&&e.adopted)continue;
+     if(!up.has(e.child))up.set(e.child,[]);
+     up.get(e.child).push(e);
+   }
+   function walk(start){
+     const ids=new Set([start]);
+     let firstGap=null;
+     for(const id of ids)for(const edge of up.get(id)||[]){
+       if(edge.review&&!firstGap)firstGap=edge;
+       ids.add(edge.parent);
+     }
+     return {ids,firstGap};
+   }
+   const x=walk(a),y=walk(b),both=new Set([...x.ids,...y.ids]);
+   const rows=new Map(),unread=[];
+   for(const id of both){
+     const name=labels[id-1];
+     if(!name){unread.push(id);continue}
+     const key=name.toLowerCase();
+     if(!rows.has(key))rows.set(key,{name,a:0,b:0,cards:[]});
+     const row=rows.get(key);
+     if(x.ids.has(id))row.a++;
+     if(y.ids.has(id))row.b++;
+     row.cards.push(id);
+   }
+   const repeats=Array.from(rows.values()).filter(r=>r.cards.length>1)
+     .sort((l,r)=>r.cards.length-l.cards.length||l.name.localeCompare(r.name,'ru'));
+   return {a,b,left:x.ids.size,right:y.ids.size,total:both.size,shared:x.ids.size+y.ids.size-both.size,
+           recognized:both.size-unread.length,unread,repeats,adopt,gaps:[...new Set([x.firstGap,y.firstGap].filter(Boolean))]};
+ }
+ function markdown(t,demo){
+   const text=['# Сравнение двух веток','',demo?'Учебный пример.':'По данным одного файла GEDCOM.',
+     'В каждой ветке учтены выбранная карточка и её предки. Повторные пути к одной карточке не увеличивают счёт.',
+     t.adopt?'Включены приёмные связи.':'Явно указанные приёмные связи исключены.','',
+     '- Ветка А от № '+t.a+' — '+t.left,'- Ветка Б от № '+t.b+' — '+t.right,
+     '- Общих карточек — '+t.shared,'- Разных карточек — '+t.total,'',
+     'Для сравнения имён подходят '+t.recognized+' из '+t.total+' карточек. Берём первое слово из GIVN или перед фамилией в косых чертах. Сходство имён не доказывает родство. Имена в файл не включены.'];
+   if(t.repeats.length){
+     text.push('','## Повторяющиеся имена','','| Группа | А | Б | Разных карточек | Номера |','|---|---:|---:|---:|---|');
+     t.repeats.forEach((r,i)=>text.push('| '+(i+1)+' | '+r.a+' | '+r.b+' | '+r.cards.length+' | '+r.cards.join(', ')+' |'));
+   }
+   if(t.unread.length)text.push('','Проверьте поле имени в карточках № '+t.unread.join(', ')+'.');
+   if(t.gaps.length){
+     text.push('','## Первые связи для проверки','');
+     for(const edge of t.gaps)text.push('- [ ] '+Shared.hint(edge));
+   }
+   text.push('','## Задание для ИИ','',
+     'Работай только с переданными фрагментами документов. Для каждой связи найди дословное указание родства, назови источник, лист и графу. Сравни место, возраст и членов семьи у тёзок. Не объединяй людей по имени. Если данных мало, перечисли недостающие записи.','');
+   return text.join('\n');
+ }
+ function show(t,box,named,demo){
+   const el=(parent,tag,text,cls)=>{
+     const node=document.createElement(tag);node.textContent=text;
+     if(cls)node.className=cls;parent.append(node);return node;
+   };
+   const head=el(box,'div','','bt-head');
+   el(head,'strong','Две ветки');
+   el(head,'span','Разных карточек · '+t.total);
+   const nums=el(box,'div','','bt-numbers');
+   for(const [caption,n] of [['Ветка А',t.left],['Ветка Б',t.right],['Общих',t.shared]]){
+     const part=el(nums,'div','');el(part,'b',n);el(part,'span',caption);
+   }
+   el(box,'p','В каждой ветке считаем выбранного человека и его предков. В общем итоге каждая карточка учтена один раз.','fine');
+   if(t.repeats.length){
+     const table=el(box,'table','');
+     el(table,'caption','Какие имена повторяются');
+     const top=el(el(table,'thead',''),'tr','');
+     const buttons=[];
+     let sort='cards',all=false;
+     const rowId=new Map(t.repeats.map((r,i)=>[r,i+1]));
+     el(top,'th',named?'Имя':'Группа').scope='col';
+     for(const [text,field,title] of [['А','a','ветке А'],['Б','b','ветке Б'],['Всего','cards','обеим веткам']]){
+       const th=el(top,'th','');th.scope='col';
+       const button=el(th,'button',text);
+       button.type='button';button.title='Сортировать по '+title;
+       button.setAttribute('aria-label',button.title);
+       buttons.push({button,field});
+       button.onclick=()=>{sort=field;draw()};
+     }
+     const body=el(table,'tbody','');
+     const more=t.repeats.length>5?el(box,'button','','bt-more'):null;
+     if(more){more.type='button';more.onclick=()=>{all=!all;draw()}}
+     function draw(){
+       for(const {button,field} of buttons)button.setAttribute('aria-pressed',String(field===sort));
+       const ordered=sort==='cards'?t.repeats:[...t.repeats].sort((a,b)=>b[sort]-a[sort]);
+       body.replaceChildren();
+       for(const r of all?ordered:ordered.slice(0,5)){
+         const tr=el(body,'tr','');
+         const cell=el(tr,'th','');cell.scope='row';
+         const open=el(cell,'details','');el(open,'summary',named?r.name:'№ '+rowId.get(r));
+         el(open,'span','Карточки № '+r.cards.join(', '));
+         for(const n of [r.a,r.b,r.cards.length])el(tr,'td',n);
+       }
+       if(more){
+         more.textContent=all?'Показать первые пять':'Все группы · '+t.repeats.length;
+         more.setAttribute('aria-expanded',String(all));
+       }
+     }
+     draw();
+     el(box,'p','Нажмите на заголовок, чтобы сравнить частоту по ветке. Раскройте '+(named?'имя':'группу')+', чтобы увидеть номера карточек. Тёзки остаются разными людьми.','fine');
+   }
+   const info=el(box,'details','');
+   el(info,'summary','Как прочитаны имена · '+t.recognized+' из '+t.total);
+   el(info,'p','Берём первое слово из GIVN или перед фамилией в косых чертах у первого NAME. Пропускаем неясные и недостающие значения. Регистр не важен, но «ё» и «е», Иван и Иоанн остаются разными. Для составных имён и титулов проверьте оригинал.','fine');
+   if(t.unread.length)el(info,'p','Без разбора имени · № '+t.unread.join(', '),'fine');
+   const actions=el(box,'div','','buttons');
+   const save=el(actions,'button','Итоги без имён · MD');save.id='totals-save';save.type='button';
+   save.onclick=()=>{
+     const a=document.createElement('a');
+     a.href=URL.createObjectURL(new Blob([markdown(t,demo)],{type:'text/markdown;charset=utf-8'}));
+     a.download='Сравнение веток без имён.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+   };
+   if(t.repeats.length){
+     const toggle=el(actions,'button',named?'Скрыть имена':'Показать имена');toggle.type='button';
+     toggle.id='totals-names';toggle.setAttribute('aria-pressed',String(named));
+     toggle.onclick=()=>{box.replaceChildren();show(t,box,!named,demo);box.querySelector('#totals-names').focus({preventScroll:true})};
+   }
+ }
+ return {given,count,markdown,show};
+})();
+if(typeof module!=='undefined')module.exports=BranchTotals;
+;
+'use strict';
 const byId=id=>document.getElementById(id);
 const originTag=new URLSearchParams(location.search).get('from');
 const viaCatalog=originTag==='patronim'||(!originTag&&/^https?:\/\/(?:www\.)?patronim\.ru\//i.test(document.referrer));
@@ -1108,9 +1280,9 @@ byId('ask-document').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from=
 let serial=0;
 function reset(){
  ++serial;FanView.clear();
- byId('common-source').hidden=true;
+ byId('common-source').hidden=true;byId('example-totals').hidden=false;
  byId('common').ontoggle=null;byId('common').open=false;
- for(const id of ['common-second','common-pick','common-first','common-result'])byId(id).replaceChildren();
+ for(const id of ['common-second','common-pick','common-first','common-result','branch-totals'])byId(id).replaceChildren();
  for(const id of ['common-second','common-pick','common-adopt'])byId(id).onchange=null;
  byId('common-search').oninput=null;byId('common-search').value='';
  byId('common-adopt').checked=false;byId('common-demo').hidden=false;
@@ -1132,9 +1304,14 @@ async function run(file,shared=false){
  try{
    if(file&&file.size>Transfer.MAX)throw Error('Выберите файл до 6 МБ.');
    const record=shared==='m148';
-   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared?SharedRoots.example():FamilySheet.example();
+   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared==='branches'?
+     SharedRoots.example().replace('Нина','Анна').replace('Мария','Анна'):shared?SharedRoots.example():FamilySheet.example();
    if(seq!==serial)return;
-   const {lineage,changes:{people,links},warnings,reviews}=await Transfer.convert(raw,Lineage.index);
+   let names=[];
+   const {lineage,changes:{people,links},warnings,reviews}=await Transfer.convert(raw,source=>{
+     names=source.people.map(BranchTotals.given);
+     return Lineage.index(source);
+   });
    if(seq!==serial)return;
    if(!lineage.starts.length)throw Error(reviews.length?reviews[0].message+' Для росписи нужна хотя бы одна однозначная связь.':'Для росписи нужна хотя бы одна однозначная связь ребёнка с родителем. Проверьте разделы семьи и ребёнка в файле.');
    const first=byId('first'),way=byId('way'),groups=byId('groups');
@@ -1162,8 +1339,21 @@ async function run(file,shared=false){
    const second=byId('common-second'),pick=byId('common-pick'),adopt=byId('common-adopt');
    const result=byId('common-result'),compare=byId('common'),search=byId('common-search');
    const allEdges=lineage.relations();
+   function suggest(){
+       const next=add(result,'div','');next.className='common-next';
+       add(next,'strong','Как проверить родство по документам');
+       add(next,'p','Пока нет записи? Подберите архив по месту и году. Если есть фото, ссылка или архивный шифр, можно запросить платную сверку одной записи. Укажем, кто назван родителем и что остаётся под вопросом.');
+       const links=add(next,'div','');links.className='buttons';
+       for(const [id,title,action] of [['free','Подобрать архив бесплатно','commonfree#route-guide'],['price','Узнать цену сверки','common#sverka']]){
+         const link=add(links,'a',title+' ↗');link.id='common-'+id;link.className=id==='free'?'button primary':'button';
+         link.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via='+action;
+         link.target='_blank';link.rel='noopener noreferrer';
+       }
+       add(next,'small','Цену и срок согласуем до работы. Проверка обеих веток целиком сюда не входит. Дерево остаётся в этой вкладке.');
+   }
    function renderPair(){
      result.replaceChildren();
+     const totals=byId('branch-totals');totals.replaceChildren();
      const choice=options.find(o=>o.id===second.value);
      const start=options.find(o=>o.id===first.value);
      byId('common-first').textContent='А · '+start.text;
@@ -1171,8 +1361,15 @@ async function run(file,shared=false){
      pick.replaceChildren();pick.parentElement.hidden=true;
      if(!choice)return;
      const pairs=SharedRoots.compare(allEdges,Number(start.number),Number(choice.number),adopt.checked);
+     const t=BranchTotals.count(allEdges,Number(start.number),Number(choice.number),names,adopt.checked);
+     BranchTotals.show(t,totals,named,!file);
      if(!pairs.length){
-       add(result,'p','По принятым связям пути не сходятся. В файле могут отсутствовать родители или один человек записан в двух карточках.');return;
+       if(t.gaps.length){
+         add(result,'strong','Где проверить родство');
+         for(const edge of t.gaps)add(result,'p',SharedRoots.hint(edge)).className='fine';
+       }
+       add(result,'p','Сравнение ограничено связями из файла. Отсутствие общей карточки ещё не исключает родства.').className='fine';
+       suggest();return;
      }
      pick.replaceChildren(...pairs.map(({number},i)=>new Option(named?options[number-1].text:'№ '+number,String(i))));
      pick.parentElement.hidden=pairs.length===1;
@@ -1207,16 +1404,7 @@ async function run(file,shared=false){
          a.href=URL.createObjectURL(new Blob([SharedRoots.markdown(pair,adopt.checked,record?'m148':!file)],{type:'text/markdown;charset=utf-8'}));
          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
        };
-       const next=add(result,'div','');next.className='common-next';
-       add(next,'strong','Как проверить родство по документам');
-       add(next,'p','Пока нет записи? Подберите архив по месту и году. Если есть фото, ссылка или архивный шифр, можно запросить платную сверку одной записи. Укажем, кто назван родителем и что остаётся под вопросом.');
-       const links=add(next,'div','');links.className='buttons';
-       for(const [id,title,action] of [['free','Подобрать архив бесплатно','commonfree#route-guide'],['price','Узнать цену сверки','common#sverka']]){
-         const link=add(links,'a',title+' ↗');link.id='common-'+id;link.className=id==='free'?'button primary':'button';
-         link.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via='+action;
-         link.target='_blank';link.rel='noopener noreferrer';
-       }
-       add(next,'small','Цену и срок согласуем до работы. Проверка обеих веток целиком сюда не входит. Дерево остаётся в этой вкладке.');
+       suggest();
      };
      pick.onchange=draw;draw();
    }
@@ -1294,11 +1482,12 @@ async function run(file,shared=false){
    byId('names').onclick=()=>{named=!named;render()};
    render();
    byId('results').hidden=byId('clear').hidden=false;
-   byId('common-demo').hidden=!!file;
+   byId('common-demo').hidden=!!file;byId('example-totals').hidden=!!file;
    if(shared){
      byId('common-source').hidden=!record;
      compare.open=true;refreshPair();second.value=options[record?3:1].id;renderPair();
-     compare.querySelector('summary').focus({preventScroll:true});compare.scrollIntoView();
+     const view=shared==='branches'?byId('branch-totals'):compare;
+     (view===compare?compare.querySelector('summary'):view).focus({preventScroll:true});view.scrollIntoView();
    }else{byId('headline').focus({preventScroll:true});byId('results').scrollIntoView()}
  }catch(e){if(seq===serial){reset();byId('err').textContent=e.message;byId('file').focus()}}
 }
@@ -1306,6 +1495,10 @@ byId('fan-own').onclick=()=>byId('file').click();
 byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
 byId('common-demo').onclick=()=>run(null,true);
+byId('example-totals').onclick=e=>{
+ if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+ e.preventDefault();run(null,'branches');
+};
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
 byId('common-ged').onclick=()=>{
@@ -1314,7 +1507,8 @@ byId('common-ged').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([SharedRoots.record().replaceAll('\n','\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 };
-if(location.hash==='#m148')run(null,'m148');
+if(location.hash==='#branches')run(null,'branches');
+else if(location.hash==='#m148')run(null,'m148');
 else if(location.hash==='#common')run(null,true);
 else if(location.hash==='#example'||location.hash==='#fan'||(viaCatalog&&!location.hash))run(null).then(()=>{
  if((location.hash==='#fan'||viaCatalog)&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});

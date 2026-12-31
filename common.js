@@ -72,25 +72,30 @@ const SharedRoots=(()=>{
 1 CHAR UTF-8
 0 @I1@ INDI
 1 NAME Михаил
+2 GIVN Михаил
 1 FAMC @F1@
 1 CHR
 2 SOUR @D1@
 3 PAGE М148, родители и восприемники
 0 @I2@ INDI
 1 NAME Никифор Максимов /Скачков/
+2 GIVN Никифор
 1 SEX M
 1 FAMS @F1@
 0 @I3@ INDI
 1 NAME Параскева Алексеева
+2 GIVN Параскева
 1 SEX F
 1 FAMS @F1@
 0 @I4@ INDI
 1 NAME Павел
+2 GIVN Павел
 1 FAMC @F1@
 1 SOUR @D1@
 2 PAGE М148, графа восприемников
 0 @I5@ INDI
 1 NAME Антонина
+2 GIVN Антонина
 1 FAMC @F1@
 1 SOUR @D1@
 2 PAGE М148, графа восприемников

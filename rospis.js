@@ -8,9 +8,9 @@ byId('ask-document').href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from=
 let serial=0;
 function reset(){
  ++serial;FanView.clear();
- byId('common-source').hidden=true;
+ byId('common-source').hidden=true;byId('example-totals').hidden=false;
  byId('common').ontoggle=null;byId('common').open=false;
- for(const id of ['common-second','common-pick','common-first','common-result'])byId(id).replaceChildren();
+ for(const id of ['common-second','common-pick','common-first','common-result','branch-totals'])byId(id).replaceChildren();
  for(const id of ['common-second','common-pick','common-adopt'])byId(id).onchange=null;
  byId('common-search').oninput=null;byId('common-search').value='';
  byId('common-adopt').checked=false;byId('common-demo').hidden=false;
@@ -32,9 +32,14 @@ async function run(file,shared=false){
  try{
    if(file&&file.size>Transfer.MAX)throw Error('Выберите файл до 6 МБ.');
    const record=shared==='m148';
-   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared?SharedRoots.example():FamilySheet.example();
+   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared==='branches'?
+     SharedRoots.example().replace('Нина','Анна').replace('Мария','Анна'):shared?SharedRoots.example():FamilySheet.example();
    if(seq!==serial)return;
-   const {lineage,changes:{people,links},warnings,reviews}=await Transfer.convert(raw,Lineage.index);
+   let names=[];
+   const {lineage,changes:{people,links},warnings,reviews}=await Transfer.convert(raw,source=>{
+     names=source.people.map(BranchTotals.given);
+     return Lineage.index(source);
+   });
    if(seq!==serial)return;
    if(!lineage.starts.length)throw Error(reviews.length?reviews[0].message+' Для росписи нужна хотя бы одна однозначная связь.':'Для росписи нужна хотя бы одна однозначная связь ребёнка с родителем. Проверьте разделы семьи и ребёнка в файле.');
    const first=byId('first'),way=byId('way'),groups=byId('groups');
@@ -62,8 +67,21 @@ async function run(file,shared=false){
    const second=byId('common-second'),pick=byId('common-pick'),adopt=byId('common-adopt');
    const result=byId('common-result'),compare=byId('common'),search=byId('common-search');
    const allEdges=lineage.relations();
+   function suggest(){
+       const next=add(result,'div','');next.className='common-next';
+       add(next,'strong','Как проверить родство по документам');
+       add(next,'p','Пока нет записи? Подберите архив по месту и году. Если есть фото, ссылка или архивный шифр, можно запросить платную сверку одной записи. Укажем, кто назван родителем и что остаётся под вопросом.');
+       const links=add(next,'div','');links.className='buttons';
+       for(const [id,title,action] of [['free','Подобрать архив бесплатно','commonfree#route-guide'],['price','Узнать цену сверки','common#sverka']]){
+         const link=add(links,'a',title+' ↗');link.id='common-'+id;link.className=id==='free'?'button primary':'button';
+         link.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via='+action;
+         link.target='_blank';link.rel='noopener noreferrer';
+       }
+       add(next,'small','Цену и срок согласуем до работы. Проверка обеих веток целиком сюда не входит. Дерево остаётся в этой вкладке.');
+   }
    function renderPair(){
      result.replaceChildren();
+     const totals=byId('branch-totals');totals.replaceChildren();
      const choice=options.find(o=>o.id===second.value);
      const start=options.find(o=>o.id===first.value);
      byId('common-first').textContent='А · '+start.text;
@@ -71,8 +89,15 @@ async function run(file,shared=false){
      pick.replaceChildren();pick.parentElement.hidden=true;
      if(!choice)return;
      const pairs=SharedRoots.compare(allEdges,Number(start.number),Number(choice.number),adopt.checked);
+     const t=BranchTotals.count(allEdges,Number(start.number),Number(choice.number),names,adopt.checked);
+     BranchTotals.show(t,totals,named,!file);
      if(!pairs.length){
-       add(result,'p','По принятым связям пути не сходятся. В файле могут отсутствовать родители или один человек записан в двух карточках.');return;
+       if(t.gaps.length){
+         add(result,'strong','Где проверить родство');
+         for(const edge of t.gaps)add(result,'p',SharedRoots.hint(edge)).className='fine';
+       }
+       add(result,'p','Сравнение ограничено связями из файла. Отсутствие общей карточки ещё не исключает родства.').className='fine';
+       suggest();return;
      }
      pick.replaceChildren(...pairs.map(({number},i)=>new Option(named?options[number-1].text:'№ '+number,String(i))));
      pick.parentElement.hidden=pairs.length===1;
@@ -107,16 +132,7 @@ async function run(file,shared=false){
          a.href=URL.createObjectURL(new Blob([SharedRoots.markdown(pair,adopt.checked,record?'m148':!file)],{type:'text/markdown;charset=utf-8'}));
          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
        };
-       const next=add(result,'div','');next.className='common-next';
-       add(next,'strong','Как проверить родство по документам');
-       add(next,'p','Пока нет записи? Подберите архив по месту и году. Если есть фото, ссылка или архивный шифр, можно запросить платную сверку одной записи. Укажем, кто назван родителем и что остаётся под вопросом.');
-       const links=add(next,'div','');links.className='buttons';
-       for(const [id,title,action] of [['free','Подобрать архив бесплатно','commonfree#route-guide'],['price','Узнать цену сверки','common#sverka']]){
-         const link=add(links,'a',title+' ↗');link.id='common-'+id;link.className=id==='free'?'button primary':'button';
-         link.href='https://moya-rodoslovnaya.ru/poisk-predkov.html?from='+priceTag+'&via='+action;
-         link.target='_blank';link.rel='noopener noreferrer';
-       }
-       add(next,'small','Цену и срок согласуем до работы. Проверка обеих веток целиком сюда не входит. Дерево остаётся в этой вкладке.');
+       suggest();
      };
      pick.onchange=draw;draw();
    }
@@ -194,11 +210,12 @@ async function run(file,shared=false){
    byId('names').onclick=()=>{named=!named;render()};
    render();
    byId('results').hidden=byId('clear').hidden=false;
-   byId('common-demo').hidden=!!file;
+   byId('common-demo').hidden=!!file;byId('example-totals').hidden=!!file;
    if(shared){
      byId('common-source').hidden=!record;
      compare.open=true;refreshPair();second.value=options[record?3:1].id;renderPair();
-     compare.querySelector('summary').focus({preventScroll:true});compare.scrollIntoView();
+     const view=shared==='branches'?byId('branch-totals'):compare;
+     (view===compare?compare.querySelector('summary'):view).focus({preventScroll:true});view.scrollIntoView();
    }else{byId('headline').focus({preventScroll:true});byId('results').scrollIntoView()}
  }catch(e){if(seq===serial){reset();byId('err').textContent=e.message;byId('file').focus()}}
 }
@@ -206,6 +223,10 @@ byId('fan-own').onclick=()=>byId('file').click();
 byId('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 byId('demo').onclick=()=>run(null);
 byId('common-demo').onclick=()=>run(null,true);
+byId('example-totals').onclick=e=>{
+ if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+ e.preventDefault();run(null,'branches');
+};
 byId('clear').onclick=()=>{reset();byId('file').focus()};
 window.addEventListener('pagehide',reset);
 byId('common-ged').onclick=()=>{
@@ -214,7 +235,8 @@ byId('common-ged').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([SharedRoots.record().replaceAll('\n','\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 };
-if(location.hash==='#m148')run(null,'m148');
+if(location.hash==='#branches')run(null,'branches');
+else if(location.hash==='#m148')run(null,'m148');
 else if(location.hash==='#common')run(null,true);
 else if(location.hash==='#example'||location.hash==='#fan'||(viaCatalog&&!location.hash))run(null).then(()=>{
  if((location.hash==='#fan'||viaCatalog)&&!byId('fan').hidden)byId('fan').scrollIntoView({block:'start'});

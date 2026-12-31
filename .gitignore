@@ -40,6 +40,8 @@
 !/test-fan.cjs
 !/common.js
 !/test-common.cjs
+!/branch-totals.js
+!/test-branch-totals.cjs
 !/ged-diff.js
 !/diff-view.js
 !/test-ged-diff.cjs

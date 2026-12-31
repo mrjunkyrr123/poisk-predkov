@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
-<meta name="description" content="Постройте веерное дерево из GEDCOM. Найдите общего предка двух человек. Скачайте схему в SVG или ветки в Markdown. Файл остаётся на устройстве.">
+<meta name="description" content="Постройте веерное дерево из GEDCOM. Сравните две ветки, повторяющиеся имена и общих предков. Скачайте схему в SVG или ветки в Markdown. Файл остаётся на устройстве.">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
 <meta property="og:url" content="https://moya-rodoslovnaya.ru/pokolennaya-rospis.html">
 <meta property="og:title" content="Веер предков и поколенная роспись">
@@ -24,7 +24,7 @@
 <p>Откройте дерево из GEDCOM. Посмотрите, сколько поколений в каждой ветке и у каких связей стоит проверить документы. Скачайте схему или список родственников.</p>
 <div class="buttons"><input id="file" type="file" accept=".ged,.gedcom"><label for="file" class="button primary">Выбрать файл .ged</label><button id="demo">Открыть пример</button></div>
 <p class="fine">До 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
-<button type="button" id="common-demo">Есть ли у нас общая прапрабабушка? Разобрать пример →</button>
+<button type="button" id="common-demo">Сравнить две ветки и найти общую прапрабабушку →</button>
 <p class="fine">Ещё нет файла? <a href="https://moya-rodoslovnaya.ru/#sketch" id="start-sketch" target="_blank" rel="noopener noreferrer">Составить дерево на три поколения</a>. Укажите хотя бы одного родителя и скачайте GEDCOM.</p>
 <button id="clear" hidden>Очистить данные</button><div role="alert" id="err"></div>
 </div>
@@ -48,7 +48,7 @@
 </div>
 <p id="warnings" role="status"></p>
 <details id="common">
-<summary>Найти общего предка двух человек</summary>
+<summary>Найти общего предка двух человек и сравнить ветки</summary>
 <div id="common-source" hidden><b>Верхние Серги · 1916 год · М148</b>
 <p>Крёстные Павел и Антонина названы детьми родителей Михаила. Отсюда две общие карточки. Ссылка у крещения Михаила относится к одной записи. Для Павла и Антонины отдельно ищем их собственные записи о рождении.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://metriki.gaso-ural.ru/show/images/1344012/">Лист 68 об. — 69 ↗</a> · <a target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/assets/record-148.pdf">Чтение записи · PDF ↗</a></p>
@@ -59,6 +59,7 @@
 <label class="adopt"><input type="checkbox" id="common-adopt">Учитывать приёмных родителей</label>
 <p class="fine">Первого человека можно сменить в поле «С кого начать». Сравниваем номера карточек в одном файле. Показываем общих предков, ниже которых нет другой общей карточки. Неполные и спорные связи могут быть пропущены.</p>
 <label hidden>Есть несколько общих предков. Выберите карточку<select id="common-pick"></select></label>
+<section tabindex="-1" id="branch-totals" aria-label="Сравнение веток"></section>
 <div aria-live="polite" id="common-result"></div>
 </details>
 <div class="buttons"><button id="save" class="primary">Скачать роспись · MD</button><button id="names" aria-pressed="false">Показать имена и даты</button></div>
@@ -90,7 +91,8 @@
 <section id="how">
 <h2>Что такое поколенная роспись?</h2>
 <p>Это нумерованный список родственников по поколениям. В восходящей росписи после выбранного человека идут его родители, затем бабушки и дедушки. В нисходящей идут дети, внуки и правнуки.</p>
-<details><summary>Как найти общего предка и проверить родство после ДНК-теста?</summary><p>Откройте один GEDCOM с обеими ветками. Укажите первого человека и разверните «Найти общего предка двух человек». Выберите второго. Если к одной прапрабабушке от каждого идут четыре шага через разных детей, это версия четвероюродного родства.</p><p>Программа не читает результаты тестов. Совпадение фамилий и генетическая подсказка сами по себе не устанавливают личность предка. Пройдите обе цепочки по документам. В каждой записи сверьте ребёнка, родителей, дату и место. Номера в отчёте действуют в пределах исходного файла.</p></details>
+<details><summary>Как найти общего предка и проверить родство после ДНК-теста?</summary><p>Откройте один GEDCOM с обеими ветками. Укажите первого человека и разверните «Найти общего предка двух человек и сравнить ветки». Выберите второго. Если к одной прапрабабушке от каждого идут четыре шага через разных детей, это версия четвероюродного родства.</p><p>Программа не читает результаты тестов. Совпадение фамилий и генетическая подсказка сами по себе не устанавливают личность предка. Пройдите обе цепочки по документам. В каждой записи сверьте ребёнка, родителей, дату и место. Номера в отчёте действуют в пределах исходного файла.</p></details>
+<details><summary>Какие имена повторяются в двух ветках?</summary><p>Выберите двух человек из одного GEDCOM. В каждой ветке учитываем самого человека и его предков, даже когда в основной росписи выбраны потомки. Одну карточку на разных путях считаем один раз. У тёзок с разными номерами останутся отдельные карточки. В сравнении имена можно открыть отдельно. В файле итогов останутся только номера, количество и подсказки для проверки.</p><a id="example-totals" href="?example=names#branches">Три Анны в двух ветках · открыть пример</a></details>
 <details><summary>Как проверить, что в дереве 19 поколений?</summary><p>Если считать себя первым поколением, до девятнадцатого нужно пройти 18 связей. Столько может быть в одной ветке, даже когда в остальных неизвестны уже бабушки и дедушки. Скачайте самую длинную ветку в Markdown. Проверьте каждую пару по документам.</p><p>Веер показывает до шести поколений одновременно. Чтобы продолжить, выберите предка и поставьте его в центр. В списке один человек учтён в ближайшем поколении. Веер показывает каждое его место, поэтому длина отдельных цепочек может отличаться.</p></details>
 <details><summary>Могут ли крёстные оказаться братом и сестрой?</summary><p>В записи о крещении Михаила в 1916 году указано, чьи дети Павел и Антонина. Откройте обе ветки и переключитесь с отца на мать. Проверьте формулировку по снимку книги. В другом документе роль крёстного сама по себе родства не доказывает.</p><a href="?example=book#m148" target="_blank" rel="noopener noreferrer">Открыть пример из Верхних Серёг ↗</a></details>
 <details><summary>Как проверить пример с Анной?</summary><p>Откройте пример с Еленой. У Анны под № 3 в учебном файле указаны родители № 6 и № 7, но нет ссылки на запись о её рождении. Разверните третье поколение. Обе связи отмечены для сверки. Теперь выберите Михаила под № 6 и переключитесь на потомков. Увидите Анну и её дочь Елену. Имена вымышлены.</p></details>
@@ -107,4 +109,4 @@
 <p class="fine">Согласуем до начала работы. Перейдёте к подготовке письма. Данные дерева в него не попадут.</p>
 </section>
 <footer><a href="https://github.com/mrjunkyrr123/poisk-predkov">Код и автономная версия на GitHub</a> · <a href="https://moya-rodoslovnaya.ru/kak-sostavit-rodoslovnuyu.html">С чего начать родословную</a></footer>
-</main><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="register.js"></script><script src="fan.js"></script><script src="fan-view.js"></script><script src="common.js"></script><script src="rospis.js"></script></body></html>
+</main><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="register.js"></script><script src="fan.js"></script><script src="fan-view.js"></script><script src="common.js"></script><script src="branch-totals.js"></script><script src="rospis.js"></script></body></html>

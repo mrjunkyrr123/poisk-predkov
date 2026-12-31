@@ -1,6 +1,10 @@
 # Поиск предков с ИИ · GEDCOM, Familio, Famiry и MCP
 
-**[Составить промпт для своей семьи](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#svoy-zapros)** · [Проверить ответ ИИ на 12 выписках](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github) · [Скачать ZIP с 80 заданиями](https://github.com/mrjunkyrr123/poisk-predkov/archive/refs/heads/main.zip)
+**[Скачать девять инструментов для компьютера](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip)** · ZIP, 205 КБ
+
+Распакуйте архив целиком и откройте **00-START.html** в браузере. Выберите, что у вас есть — фамилия, фотография, возраст в документе или файл дерева. Для пробы подойдёт вымышленное дерево `example.ged`. Установка и регистрация не нужны. В комплекте нет модели ИИ. С интернетом можно открыть сканы и отправить подготовленный запрос в выбранный вами чат.
+
+**[Составить промпт для своей семьи](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#svoy-zapros)** · [Проверить ответ ИИ на 12 выписках](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github) · [Скачать весь репозиторий с исходниками](https://github.com/mrjunkyrr123/poisk-predkov/archive/refs/heads/main.zip)
 
 ## Как проверить поиск предков с ИИ
 

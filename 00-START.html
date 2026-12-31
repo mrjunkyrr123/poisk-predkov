@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>С чего начать · Поиск предков</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#103f36;--ink:#193f36;--gold:#805024;--line:#d5c9b0}
+body{margin:0;background:#f8f5eb;color:var(--ink);font:16px/1.49 system-ui,sans-serif}
+header{background:var(--green);color:#fff9ed}
+nav,main{width:min(1120px,91%);margin:auto}
+nav,.heading,.online{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding:14px 0;font:24px Georgia,serif}
+nav span{display:flex;align-items:center;gap:10px}
+nav a{font:500 15px system-ui;color:#fff4d6;text-underline-offset:5px}
+.heading{padding:36px 0 25px;border-bottom:1px solid var(--line);margin-bottom:20px;align-items:flex-end}
+b{font:650 13px/1.4 system-ui;text-transform:uppercase;letter-spacing:1.55px;color:var(--gold)}
+h1,h2,h3{font:normal clamp(38px,5.4vw,62px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:8px 0 0;text-wrap:balance}
+.heading p{max-width:38ch;color:#466058;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tool{position:relative;display:block;padding:19px 21px 23px;color:inherit;text-decoration:none;background:#fffdf6;border:1px solid var(--line);border-radius:16px}
+.tool:hover,.tool:focus-visible{background:#ffefd1;border-color:#a57640}
+.tool:first-child{background:#194e40;color:#fffdf6;border-color:#194e40}
+.tool:first-child:hover{background:#26614e}
+a:focus-visible{outline:3px solid #c48633;outline-offset:3px}
+svg{display:block;color:#945c2a}
+.tool:first-child svg,nav svg{color:#f9d79d}
+.tool::after{position:absolute;top:15px;right:21px;content:"↗";font:23px system-ui}
+h2,h3{font-size:clamp(23px,2.2vw,27px);line-height:1.13;margin:14px 0 8px;letter-spacing:-.015em}
+p{margin:0}
+.online{margin-top:24px;padding:24px;border-radius:16px;background:#efe6d3}
+.online h2{margin-top:6px}
+.online a{border-radius:9px;color:white;background:var(--green);padding:13px 20px;font-weight:600;text-align:center;text-decoration:none;flex:none}
+.online a:hover{background:#356859}
+footer{padding:18px 0 42px;color:#51665e;font-size:15px}
+footer p+p{margin-top:7px}
+footer a{color:inherit;text-underline-offset:3px}
+@media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.heading,.online{display:block}.heading p{max-width:none;margin-top:12px}.online a{display:inline-block;margin-top:18px}}
+@media(max-width:620px){.grid{grid-template-columns:1fr;gap:11px}.heading{padding:22px 0 14px;margin-bottom:14px}nav{font-size:19px}nav a{font-size:13px;white-space:nowrap}nav svg{display:none}.tool{padding:16px 16px 16px 58px}.tool svg{position:absolute;top:17px;left:13px;width:30px}.tool::after{right:12px;top:12px;font-size:19px}.tool h2{margin:0 16px 7px 0}.online{padding:18px}}
+</style>
+</head>
+<body>
+<header><nav><span><svg width="26" height="31" viewBox="0 0 26 31" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 5Q9 6 13 2Q17 6 24 5V15Q24 24 13 29Q2 24 2 15ZM13 23V8m0 8-6-6m6 11 7-7"/></svg>Моя родословная</span><a href="#help">Сверка скана&nbsp;↓</a></nav></header>
+<main>
+<div class="heading"><div><b>Девять инструментов · Без установки</b><h1>Что у вас уже есть?</h1></div>
+<p>Выберите задачу. Она откроется в новой вкладке. Для первого знакомства с деревом подойдёт учебный файл <strong>example.ged</strong>.</p></div>
+<section class="grid" aria-label="Инструменты">
+<a class="tool" href="dist/prompts.html#svoy-zapros" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 5h24v17H15l-7 6v-6H4z M9 11h14M9 16h8"/></svg><h2>Знаю только фамилию</h2><p>Составьте запрос для ИИ по имени, месту и году. Можно начать с пустого шаблона.</p></a>
+<a class="tool" href="dist/fotoatelie.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9h6l3-4h8l3 4h6v17H3z M22 17a6 6 0 1 1-12 0 6 6 0 1 1 12 0M25 12h1"/></svg><h2>Есть старая фотография</h2><p>Сравните надпись на обороте с 16 снимками. Уточните, чья фамилия стоит на обороте и где находилось ателье.</p></a>
+<a class="tool" href="dist/housebook.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M2 16L16 4l14 12M6 13v15h20V13M13 28V18h6v10M21 7V4h4v7"/></svg><h2>Знаю деревню и год</h2><p>Проверьте, где искать похозяйственные книги. Подготовьте запрос о составе семьи.</p></a>
+<a class="tool" href="dist/birth-years.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 7h24v21H4zM10 4v6M22 4v6M4 14h24M10 19h2M16 19h2M22 19h1M10 23h2M16 23h2"/></svg><h2>В записи указан возраст</h2><p>Вычислите, когда мог родиться человек. Есть отдельный расчёт для родителей по дате рождения ребёнка.</p></a>
+<a class="tool" href="dist/brak.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20 17a9 9 0 1 1-18 0 9 9 0 1 1 18 0M30 17a9 9 0 1 1-18 0 9 9 0 1 1 18 0M13 4l3 3 3-3"/></svg><h2>Нашёл запись о венчании</h2><p>По возрасту жениха и невесты получите два диапазона дат для поиска записей об их рождении.</p></a>
+<a class="tool" href="dist/vytegra.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M6 26V13l10-6 10 6v13M3 27h26M16 7V2M13 4h6M13 26v-6a3 3 0 1 1 6 0v6M16 12v2"/></svg><h2>Нужна книга Вытегорского уезда</h2><p>Сопоставьте церковь и год. Выпишите шифр дела и проверьте границы дат.</p></a>
+<a class="tool" href="reading/index.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 9Q10 5 3 7v18q7-2 13 2 6-4 13-2V7q-7-2-13 2v18M7 12l5 1M7 17l5 1M20 13l5-1M20 18l5-1"/></svg><h2>Проверяю чтение ИИ</h2><p>Сравните две расшифровки 29 записей. Посмотрите, когда поиск фамилии указывает на крёстных.</p></a>
+<a class="tool" href="dist/index.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 16h18m-6-6 6 6-6 6M5 11V4h22v24H5v-7"/></svg><h2>Переношу дерево из GEDCOM</h2><p>Откройте файл из Familio, Famiry или «Древа Жизни». Проверьте связи и сравните две версии.</p></a>
+<a class="tool" href="dist/pokolennaya-rospis.html" target="_blank" rel="noopener noreferrer"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M16 28V17M16 24L3 15a16 16 0 0 1 26 0l-13 9M9 19a8 8 0 0 1 14 0M16 16V8M12 17l-4-7M20 17l4-7"/></svg><h2>Хочу показать дерево семье</h2><p>Постройте веер предков или роспись по поколениям. Попробуйте на учебном дереве.</p></a>
+</section>
+<section class="online" id="help"><div><b>Ручная проверка · Платно</b><h2>Сомневаетесь в слове или дате?</h2>
+<p>Для сверки нужен один фрагмент и ваш вопрос. Стоимость и срок согласуем заранее.</p></div>
+<a id="quote" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=kit9#sverka">Узнать цену на сайте ↗</a></section>
+<footer><p>Все девять страниц работают без сети. Справочники в интернете, сканы, сайт и чаты с ИИ требуют подключения. Набор не содержит модели ИИ. Содержимое запроса попадёт в чат только после вашей отправки. Не включайте в него сведения о живых людях.</p>
+<p>Распакуйте архив целиком. Оставьте папки dist и reading рядом с этим файлом. <a target="_blank" rel="noopener noreferrer" href="https://github.com/mrjunkyrr123/poisk-predkov">Код и обновления на GitHub ↗</a></p></footer>
+</main>
+</body></html>

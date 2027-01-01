@@ -101,6 +101,9 @@
 !/test-mcp.py
 !/check-dates.py
 !/date-audit.md
+!/row_shift.py
+!/test-row-shift.py
+!/row-shift.md
 !/name-audit.md
 !/test-names.cjs
 !/media-files.js

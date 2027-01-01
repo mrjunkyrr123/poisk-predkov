@@ -79,3 +79,16 @@ assert(!request(kadr).includes('Дмитров')&&request(kadr).includes('Кад
 assert.equal(kadr.values[4],'');
 assert.equal(parse(examples[1].replace('\nМесто службы',' Место службы')).station,b.station);
 console.log('PASS service year, unit, separate enquiries and ambiguous evidence');
+// Two independent entries with a day and a month respectively.
+const ground=[
+  "Абросимов Михаил Павлович 1921г.р.\nЗвание: гв. мл. сержант\nв РККА с 27.03.1939 года Место призыва: Красногвардейский РВК, Ленинградская обл., Красногвардейский р-н\n\nМесто службы: 95 гв. сп 31 гв. сд 11 гв. А\n\nДата подвига: 03.02.1944\n\n№ записи: 20316228",
+  "Малыченко Вячеслав Васильевич 1922г.р.\nЗвание: мл. сержант\nв РККА с 09.1940 года Место призыва: Дзержинский РВК, Сталинградская обл., г. Сталинград, Дзержинский р-н\n\nМесто службы: 1781 зенап 60 зенад ОсМоскА ПВО СевФ ПВО\n\n№ записи: 35982762"
+];
+const [rifle,flak]=ground.map(parse);
+assert.deepEqual([rifle.id,rifle.since,...rifle.values.slice(4,7)],['20316228','27.03.1939','Красногвардейский РВК','95 гв. сп','31 гв. сд']);
+assert.deepEqual([flak.id,flak.since,...flak.values.slice(4,7)],['35982762','09.1940','Дзержинский РВК','1781 зенап','60 зенад']);
+assert(request(flak).includes('09.1940')&&!request(flak).includes('01.09.1940'));
+assert.equal(parse(ground[1].replace('1781 зенап','32 зенап 1781 зенап')).values[5],'');
+assert.equal(parse(ground[1].replace('60 зенад','60 зенад 11 зенад')).values[6],'');
+assert.equal(parse(ground[1].replace('1781 зенап','1781 зенапп')).values[5],'');
+console.log('PASS 2 additional entries, date precision and ambiguous units');

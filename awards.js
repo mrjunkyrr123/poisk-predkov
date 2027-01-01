@@ -40,7 +40,7 @@ const AwardCards=(()=>{
     }
     const rvk=station.split(',')[0].trim();
     const id=ids.length?ids[0][1]:'';
-    const values=[...heads[0].slice(1),/(?:рвк|гвк|овк)$/iu.test(rvk)?rvk:'',code('ап|сп|иптап|гап|пап|тап|сап|мп|тп|иап|шап|бап'),code('сд|ад|тд|вдд|кд|иад|шад|бад'),rank,event];
+    const values=[...heads[0].slice(1),/(?:рвк|гвк|овк)$/iu.test(rvk)?rvk:'',code('ап|сп|иптап|гап|пап|тап|сап|мп|тп|иап|шап|бап|зенап'),code('сд|ад|тд|вдд|кд|иад|шад|бад|зенад'),rank,event];
     return {id,values,station,unit,since};
   }
   function request(card){

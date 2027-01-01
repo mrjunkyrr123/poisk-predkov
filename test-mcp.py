@@ -629,10 +629,36 @@ class Search(unittest.TestCase):
         self.assertEqual(ids(), ['М41', 'М42'])
         self.assertEqual(ids(mother='Матрона'), ['М41'])
 
+    def test_installed_skill(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as folder:
+            parent = Path(folder)
+            skill = parent / "папка проекта" / ".agents" / "skills" / "archive-clues"
+            shutil.copytree(SCRIPTS.parent, skill, ignore=shutil.ignore_patterns("cheboksary-names-*.json", "__pycache__"))
+            book = skill / "references" / "cheboksary-names-5903.json"
+            guide = (skill / "MCP.md").read_text("utf8")
+            for agent in (".agents", ".claude"):
+                self.assertIn(agent + "/skills/archive-clues/install-memory.py --download", guide)
+            def call(script, *args):
+                return subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", str(script), *args],
+                                      cwd=parent, capture_output=True, encoding="utf8", timeout=10)
+            installer = skill / "install-memory.py"
+            for entry in (installer, ROOT / "install-memory.py"):
+                self.assertIn("--download", call(entry, "--help").stdout)
+            result = call(installer)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("--download", result.stderr)
+            self.assertEqual(call(installer, "--down").returncode, 2)
+            self.assertFalse(book.exists())
+            book.write_bytes(b"existing file")
+            self.assertEqual(call(installer, "--download").returncode, 1)
+            self.assertEqual(book.read_bytes(), b"existing file")
+            self.assertFalse((parent / "references").exists())
+
     def test_optional_index(self):
         from unittest.mock import patch
         import hashlib
-        module = runpy.run_path(str(ROOT / 'install-memory.py'))
+        module = runpy.run_path(str(SCRIPTS.parent / 'install-memory.py'))
         install = module['install']
         self.assertEqual(module['URL'], 'https://moya-rodoslovnaya.ru/assets/cheboksary-names-5903.json')
         self.assertEqual(module['TARGET'], REF / 'cheboksary-names-5903.json')

@@ -4,6 +4,7 @@
 
 ## За минуту
 
+- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. В указателе 6 195 строк по 12 уездам. [Посмотрите пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или введите своё название. Сохраните сравнение в Markdown, чтобы вернуться к выбранному делу по ссылке.
 - **[Сравнить две записи 1916 года](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=alexdemo#dva-alekseya)**. Два Алексея родились в один день. Какую запись проверить первой, если родителей звали Николай и Анна?
 - **[Узнать девичью фамилию матери по двум книгам](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#books-table)**. Нажмите «Пример из двух книг». В какой паре совпали все пять полей, а где два разных отчества? Подставьте свои таблицы и сохраните варианты в Markdown.
 - **[Найти венчание по именам супругов](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#para1916)**. Два Василия женились на двух Наталиях. Какую запись проверить, если невесте было 20 лет?
@@ -18,7 +19,6 @@
   </details>
 
 - **[Составить запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)** по фамилии и месту. Попросите ссылки на документы и сверьте ответ с оригиналами.
-- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. Попробуйте «Покровское», затем выберите уезд и стан. В указателе 12 уездов.
 - **[Перенести дерево из Familio, Famiry или «Древа Жизни»](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github)** через GEDCOM. Есть и [перенос из люди.json](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#people-json).
 - **[Скачать одиннадцать инструментов](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github&slot=start)** для работы без интернета · ZIP, 300 КБ. Распакуйте архив целиком и откройте `00-START.html`. Для пробы есть вымышленное дерево `example.ged` и две выписки для сравнения, `first.md` и `second.md`. Нейросеть в комплект не входит.
 

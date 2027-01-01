@@ -51,6 +51,15 @@ class Unit(unittest.TestCase):
         self.assertIn('Сравнить с делом 609 из описи 2', t.catalog_link(self.rows[1]))
         self.assertIn('10000003048014/', t.catalog_link(self.rows[1]))
 
+    def test_row_links(self):
+        for offset in range(len(self.rows)):
+            page = t.render(self.rows, offset=offset, limit=1)
+            row = self.rows[offset]
+            self.assertEqual(page.count('#stroka-'), 1)
+            self.assertIn(f']({t.LOOKUP}&via=cli#stroka-{row.number})', page)
+        self.assertEqual(t.render(self.rows).count('#stroka-'), 2)
+        self.assertNotIn('#stroka-', t.render([]))
+
     def test_browser_links(self):
         for rows in (self.rows[:1], self.rows[1:], self.rows):
             text = t.render(rows)

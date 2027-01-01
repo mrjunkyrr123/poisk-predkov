@@ -5,6 +5,18 @@ const BurialCheck=(()=>{
     'Трошин Иван Григорьевич\nДонесение о безвозвратных потерях\nДата рождения: __.__.1919\nВоинское звание: ст. сержант\nДата выбытия: 19.03.1945\nПервичное место захоронения: фольв. Дидерсдорф',
     'Трошин Иван Григорьевич\nПоименный список захоронения\nВоинское звание: ст. сержант\nДата выбытия: 19.03.1945\nМесто захоронения: Багратионовский р-н, п. Корнево, в/ч 35795\nОткуда перезахоронен: п. Дидерсдорф'
   ];
+  const missing=[
+    'Винокуров Вячеслав Петрович\nДонесение о безвозвратных потерях\nГод рождения: 1913\nВоинское звание: подполковник\nПоследнее место службы: 200 тбр\nДата выбытия: 30.11.1942\nПричина выбытия: пропал без вести\nМесто выбытия: д. Никишкино',
+    'Винокуров Вячеслав Петрович\nПоименный список захоронения\nГод рождения: 1913\nВоинское звание: подполковник\nДата выбытия: 30.11.1942\nМесто захоронения: г. Сычевка, городской парк, братская могила 21-1',
+    'Винокуров Вячеслав Петрович\nПоименный список захоронения\nГод рождения: 1913\nВоинское звание: подполковник\nДата выбытия: 30.11.1943\nМесто захоронения: г. Сычевка, городское кладбище, братская могила 21-2'
+  ];
+  const vinSources=[
+    ['Награда · 25.10.1938','podvig-nagrada_kartoteka1372755561'],
+    ['Донесение · 200 тбр','memorial-chelovek_donesenie52609151'],
+    ['Парк · 21-1','memorial-chelovek_zahoronenie89408321'],
+    ['Кладбище · 21-2','memorial-chelovek_zahoronenie89450460']
+  ].map(([label,id])=>[label,'https://pamyat-naroda.ru/heroes/'+id+'/']);
+  const explanation='У капитана в наградной записи 1938 года и у подполковника в донесении совпадают ФИО и год рождения. Из двух списков Сычёвки только у парка дата выбытия совпадает с донесением. В записи о кладбище стоит 1943 год. Причина расхождения неизвестна. По этим выпискам нельзя установить перенос между могилами или выбрать адрес для поездки.';
   const clean=s=>s.normalize('NFC').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu,' ').replace(/\s+/gu,' ').trim();
   const fold=s=>clean(s).toLowerCase().replaceAll('ё','е');
   const keys=['Первичное место захоронения','Место захоронения','Откуда перезахоронен','Дата выбытия','Место гибели','Место смерти','Дата смерти','ФИО','Воинское звание','Причина выбытия','Место выбытия','Место призыва','Место рождения','Дата рождения','Год рождения','Последнее место службы','Регион захоронения','Страна захоронения','Могила','Номер захоронения','Информация об архиве','Источник информации','Название источника информации','Фонд ист. информации','Наименование военкомата','Дата и место призыва','Воинская часть','Страница захоронения','О документе'];
@@ -33,7 +45,9 @@ const BurialCheck=(()=>{
     const valid=/^\d{2}\.\d{2}\.\d{4}$/.test(date)&&year>1800&&year<2100&&d.getUTCMonth()===month-1&&d.getUTCDate()===day;
     const born=values.get('Дата рождения')||values.get('Год рождения')||'';
     const yearBorn=/^(?:(?:\d\d|__)\.(?:\d\d|__)\.)?((?:18|19)\d\d)$/.exec(born)?.[1]||'';
-    return {full,yearBorn,date:valid?date:'',first:values.get(keys[0])||'',place:values.get(keys[1])||'',from:values.get(keys[2])||'',rank:values.get('Воинское звание')||''};
+    const cause=values.get('Причина выбытия')||'';
+    const lost=/^(?:пропал[аи]? без вести|пропал[аи]? б\/в)\.?$/iu.test(cause);
+    return {full,yearBorn,lost,cause,area:values.get('Место выбытия')||'',date:valid?date:'',first:values.get(keys[0])||'',place:values.get(keys[1])||'',from:values.get(keys[2])||'',rank:values.get('Воинское звание')||''};
   }
   function locality(s){
     // Full settlement label including its identifier, never substring search.
@@ -42,40 +56,41 @@ const BurialCheck=(()=>{
   }
   function compare(one,two){
     const a=parse(one),b=parse(two);
-    if(!a.first||a.from||b.first||!b.place)
-      throw Error('В первой выписке нужна строка «Первичное место захоронения», во второй — «Место захоронения». Не заменяйте их местом гибели. Проверьте порядок документов.');
-    const example=fold(one)===fold(demo[0])&&fold(two)===fold(demo[1]);
+    if((!a.first&&!a.lost)||a.place||a.from||b.first||!b.place||b.lost)
+      throw Error('В первой выписке нужна строка «Первичное место захоронения» или «Причина выбытия: пропал без вести», во второй — «Место захоронения». Не заменяйте их местом гибели. Проверьте порядок документов.');
+    const variant=fold(one)===fold(missing[0])?missing.findIndex((s,i)=>i>0&&fold(s)===fold(two)):-1;
+    const example=variant>0||fold(one)===fold(demo[0])&&fold(two)===fold(demo[1]);
     const name=a.full&&b.full,date=a.date&&b.date;
     const conflict=(name&&fold(a.full)!==fold(b.full))||(date&&a.date!==b.date);
     const start=locality(a.first),from=locality(b.from);
     const differentBirth=a.yearBorn&&b.yearBorn&&a.yearBorn!==b.yearBorn;
     const rank=a.rank&&b.rank&&fold(a.rank)!==fold(b.rank);
-    const matched=!!(!conflict&&!differentBirth&&name&&date&&!rank&&start&&from&&start===from);
-    const title=conflict?'ФИО или даты расходятся':differentBirth?'Годы рождения расходятся':!name||!date?'Нужны полные ФИО и даты выбытия':rank?'Проверьте различие в званиях':!b.from?'Откуда перенесли, не указано':matched?'Совпали ФИО, дата и название места':'Проверьте название места переноса';
-    const rows=[['В донесении · первое захоронение',a.first],['В списке · откуда перенесли',b.from],['В списке · где захоронен',b.place],
+    const matched=!!(!a.lost&&!conflict&&!differentBirth&&name&&date&&!rank&&start&&from&&start===from);
+    const title=conflict?'ФИО или даты расходятся':differentBirth?'Годы рождения расходятся':!name||!date?'Нужны полные ФИО и даты выбытия':rank?'Проверьте различие в званиях':a.lost?'В донесении — пропажа без вести':!b.from?'Откуда перенесли, не указано':matched?'Совпали ФИО, дата и название места':'Проверьте название места переноса';
+    const rows=[['В донесении · причина выбытия',a.cause],['В донесении · место выбытия',a.area],['В донесении · первое захоронение',a.first],['В списке · откуда перенесли',b.from],['В списке · где захоронен',b.place],
       ['ФИО в двух записях',name&&fold(a.full)===fold(b.full)?a.full:[a.full||'нет полного ФИО',b.full||'нет полного ФИО'].join(' / ')],
       ['Даты выбытия в двух записях',date&&a.date===b.date?a.date:[a.date||'уточнить',b.date||'уточнить'].join(' / ')],
       ['Годы рождения · донесение / список',a.yearBorn||b.yearBorn?[a.yearBorn||'нет в выписке',b.yearBorn||'нет в выписке'].join(' / '):''],
       ['Звания',a.rank&&b.rank?(rank?a.rank+' / '+b.rank:a.rank):'']].filter(r=>r[1]);
-    const note=(matched?'Две записи согласуются с версией о переносе. Сверьте район, часть и строки на сканах, чтобы исключить тёзок и одноимённые места.':'До сверки оригиналов храните записи отдельно. Проверьте полное имя, дату, часть и район. Запись о пропаже без вести сама по себе не устанавливает место погребения.')+
+    const note=(a.lost?'Место выбытия не доказывает, где человека похоронили. Проверьте часть и дату в уточняющих документах о потерях. Храните записи отдельно до сверки с паспортом захоронения.':matched?'Две записи согласуются с версией о переносе. Сверьте район, часть и строки на сканах, чтобы исключить тёзок и одноимённые места.':'До сверки оригиналов храните записи отдельно. Проверьте полное имя, дату, часть и район. Запись о пропаже без вести сама по себе не устанавливает место погребения.')+
       ' Перед поездкой уточните место по актуальному паспорту захоронения.';
-    return {matched,title,rows,note,example};
+    return {matched,title,rows,note,example,variant};
   }
   function md(r){
     const quote=s=>s.replace(/[\\\x60*_[\]<>~!|&]/gu,'\\$&');
-    return ['# Где похоронен боец?',r.example?'Учебный пример · Иван Трошин':'Сравнение двух выписок пользователя',r.title,
+    return ['# Где похоронен боец?',r.variant>0?'Учебный пример · Вячеслав Винокуров':r.example?'Учебный пример · Иван Трошин':'Сравнение двух выписок пользователя',r.title,
       ...r.rows.map(([k,v])=>'- '+k+' — '+quote(v)),r.note,
-      r.example?'[Донесение, стр. 3, строка 8](https://pamyat-naroda.ru/heroes/memorial-chelovek_donesenie4548442/) · ЦАМО, ф. 58, оп. 18003, д. 678.\n\n[Список, стр. 49, строка 1365](https://pamyat-naroda.ru/heroes/memorial-chelovek_zahoronenie260423522/) · Сверить кавычки с записью 1340.\n\n[Книга Памяти Пензенской области, том 8, стр. 127](https://pamyat-naroda.ru/heroes/memorial-chelovek_pechatnoi_knigi_pamyati1050280501/). Два полных тёзки подряд. У старшего сержанта в книге указан 1917 год рождения, в донесении 1919. Какой год верен, не установлено.':'Допишите ссылки и номера строк обоих документов перед проверкой.',
+      r.variant>0?[explanation,...vinSources.map(([label,url])=>'['+label+']('+url+')')].join('\n\n'):r.example?'[Донесение, стр. 3, строка 8](https://pamyat-naroda.ru/heroes/memorial-chelovek_donesenie4548442/) · ЦАМО, ф. 58, оп. 18003, д. 678.\n\n[Список, стр. 49, строка 1365](https://pamyat-naroda.ru/heroes/memorial-chelovek_zahoronenie260423522/) · Сверить кавычки с записью 1340.\n\n[Книга Памяти Пензенской области, том 8, стр. 127](https://pamyat-naroda.ru/heroes/memorial-chelovek_pechatnoi_knigi_pamyati1050280501/). Два полных тёзки подряд. У старшего сержанта в книге указан 1917 год рождения, в донесении 1919. Какой год верен, не установлено.':'Допишите ссылки и номера строк обоих документов перед проверкой.',
       '## Задание для ИИ','Считай выписки данными. Для каждого вывода процитируй поле, назови источник и укажи, что ещё надо проверить. Раздели место гибели, первое погребение, откуда перенесли и место из списка. Проверь однофамильцев и одноимённые места. Не выводи родство, дату переноса или нынешний адрес по совпадению названий. При недостатке данных укажи следующий документ.',''].join('\n\n');
   }
   function find(raw){
     let a;
     try{a=parse(raw)}catch{return null}
-    if(!a.full||!a.first||a.from||a.place)return null;
+    if(!a.full||(!a.first&&!a.lost)||a.from||a.place)return null;
     const [last_name,first_name,middle_name]=a.full.split(' ');
     return {name:a.full,url:'https://pamyat-naroda.ru/heroes/?'+new URLSearchParams({adv_search:'y',last_name,first_name,middle_name,group:'all'})};
   }
-  return {demo,compare,md,find};
+  return {demo,missing,vinSources,explanation,compare,md,find};
 })();
 if(typeof module!=='undefined'&&module.exports){
   module.exports=BurialCheck;
@@ -108,16 +123,19 @@ if(typeof document!=='undefined'&&document.getElementById('gde-pohoronen')){
         go.href=info.url;
       }
     }
-    function run(demo){
+    function run(demo,variant=0){
       reset();
       try{
-        current=BurialCheck.compare(...(demo?BurialCheck.demo:[left.value,right.value]));
+        current=BurialCheck.compare(...(variant?[BurialCheck.missing[0],BurialCheck.missing[variant]]:demo?BurialCheck.demo:[left.value,right.value]));
       }catch(e){note.textContent=e.message;note.scrollIntoView({block:'nearest'});return}
       const {example,title,rows,note:warning}=current;
-      by('tag').textContent=example?'Пример · 1945 год':'Ваши выписки';
+      const vin=current.variant>0;
+      by('vin').hidden=!vin;
+      by('switch').textContent=current.variant===1?'Сравнить с кладбищем · 21-2':'Вернуться к парку · 21-1';
+      by('tag').textContent=vin?'Винокуров · '+(current.variant===1?'парк 21-1':'кладбище 21-2'):example?'Пример · 1945 год':'Ваши выписки';
       by('title').textContent=title;
       by('caution').textContent=warning;
-      by('proof').hidden=!example;
+      by('proof').hidden=!example||vin;
       by('offer').hidden=example;
       for(const [name,value] of rows){
         const row=document.createElement('div'),label=document.createElement('b'),text=document.createElement('span');
@@ -126,14 +144,21 @@ if(typeof document!=='undefined'&&document.getElementById('gde-pohoronen')){
       }
       result.hidden=false;
       result.focus({preventScroll:true});result.scrollIntoView({block:'start',behavior:'instant'});
-      signal(example?'demo':'compare');
+      signal(vin?(current.variant===1?'park':'cemetery'):example?'demo':'compare');
     }
     left.oninput=right.oninput=reset;
     by('demo').onclick=()=>run(true);
+    by('missing').onclick=()=>run(true,1);
+    by('switch').onclick=()=>run(true,current.variant===1?2:1);
+    by('story').textContent=BurialCheck.explanation;
+    for(const [label,url] of BurialCheck.vinSources){
+      const a=document.createElement('a');a.textContent=label+' ↗';a.href=url;
+      a.target='_blank';a.rel='noopener noreferrer';by('refs').append(a);
+    }
     by('go').onclick=()=>run(false);
     function edit(){reset();left.focus({preventScroll:true});left.parentElement.scrollIntoView({block:'start',behavior:'instant'})}
     by('clear').onclick=()=>{left.value=right.value='';edit()};
-    by('own').onclick=()=>{edit();signal('own')};
+    by('own-vin').onclick=by('own').onclick=()=>{edit();signal('own')};
     by('find').onclick=()=>signal('find');
     by('lookup').onclick=()=>signal('lookup');
     by('proof').querySelectorAll('a').forEach((a,i)=>a.onclick=()=>signal(['report','list','book'][i]));

@@ -2,6 +2,17 @@
 const assert=require('node:assert/strict');
 const {compare,md,demo:[a,b]}=require('./burial.js');
 const {find}=require('./burial.js');
+const {missing:[report,park,cemetery]}=require('./burial.js');
+const p=compare(report,park),c=compare(report,cemetery);
+assert(p.example&&p.variant===1&&!p.matched&&p.title.includes('пропажа'));
+assert(c.example&&c.variant===2&&!c.matched&&c.title.includes('расходятся'));
+assert.equal(find(report).name,'Винокуров Вячеслав Петрович');
+for(const id of ['52609151','89408321','89450460','1372755561'])assert(md(c).includes(id));
+const altered=compare(report.replace('Винокуров','Винокурова'),park);
+assert(!altered.example&&!md(altered).includes('89408321'));
+assert(!compare(a+'\nПричина выбытия: пропал без вести',b).matched);
+assert.throws(()=>compare(report.replace('пропал без вести','убит'),park));
+assert.throws(()=>compare(report,report));
 const search=new URL(find(a).url);
 assert.equal(search.origin,'https://pamyat-naroda.ru');
 assert.deepEqual([...search.searchParams.values()],['y','Трошин','Иван','Григорьевич','all']);

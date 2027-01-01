@@ -72,6 +72,7 @@ class Record:
     inventory: int
     case: int
     leaves: str
+    stan: str = ''
 
     def guide(self):
         if self.inventory == 1 and self.case == 66:
@@ -112,7 +113,7 @@ def extract(data):
                 if not r[2] or r[12] or not r[13]:
                     raise ValueError('Не удалось выделить шифр, страница %d.' % (page.number+1))
                 entries.append(Record(number, page.number+1, r[1], r[2], r[7],
-                                      inventory, case, r[13]))
+                                      inventory, case, r[13], r[3]))
     if [r.number for r in entries] != [i for i in range(1, 6200) if i not in (2395, 2396, 4122, 4123)]:
         raise ValueError('Не совпала нумерация строк. Проверьте версию PyMuPDF.')
     if any(not r.guide() and (r.inventory, r.case) != (3, 609) for r in entries):
@@ -126,9 +127,15 @@ def key(value):
     return ''.join(re.findall('[а-я0-9a-z]+', value))
 
 
-def search(records, place='', district='', ref=None, row=None, contains=False):
+REVISIONS = {'1710': '1710 г.', '1': 'I ревизия', '2': 'II ревизия', '3': 'III ревизия'}
+
+
+def search(records, place='', district='', ref=None, row=None, contains=False, stan='', revision=''):
     needle = key(place)
     area = key(re.sub(r'\s+уезд$', '', district.strip(), flags=re.I))
+    region = key(re.sub(r'\s+стан$', '', stan.strip(), flags=re.I))
+    if (stan and not region) or (revision and revision not in REVISIONS):
+        raise ValueError('Проверьте название стана и номер ревизии.')
     if (place and not needle) or (district and not area) or not (needle or ref or row):
         raise ValueError('Укажите название селения, номер строки или шифр опись/дело.')
     if contains and len(needle) < 3:
@@ -136,6 +143,10 @@ def search(records, place='', district='', ref=None, row=None, contains=False):
     found = []
     for r in records:
         if area and key(r.district) != area:
+            continue
+        if region and key(r.stan) != region:
+            continue
+        if revision and r.census != REVISIONS[revision]:
             continue
         if row is not None and row != r.number:
             continue
@@ -157,6 +168,8 @@ def request_text(hits):
     intro = (f'В указателе к фонду 350 на странице {r.page} в строке № {r.number} '
              f'({label}, {r.district} уезд) указан шифр РГАДА, ф. 350, оп. {r.inventory}, '
              f'д. {r.case}, л. {r.leaves}. ')
+    if r.stan:
+        intro += f'Графа «Стан» в указателе — {r.stan}. '
     if (r.inventory, r.case) == (3, 609):
         question = ('В описи 2 есть дело 609 по Гуской волости за 1748 год. '
                     'К какой описи относятся указанные листы?')
@@ -184,6 +197,7 @@ def render(hits, offset=0, limit=20):
         result.extend([f'## № {r.number} · {place} · {r.district} уезд', '',
                        f'- [Указатель, с. {r.page}]({INDEX}#page={r.page}) · {r.census}',
                        f'- РГАДА, ф. 350, оп. {r.inventory}, д. {r.case}, л. {r.leaves}'])
+        result.append('- Графа «Стан» — ' + (r.stan or 'не заполнено'))
         guide = r.guide()
         if guide:
             part, page, years = guide
@@ -218,6 +232,8 @@ def main():
     group.add_argument('--online', action='store_true', help='Получить указатель с rgada.info (18 МБ)')
     parser.add_argument('--place', default='', help='Название без слов «село» и «деревня»')
     parser.add_argument('--district', default='', help='Уезд, например Кашинский')
+    parser.add_argument('--stan', default='', help='Стан по указателю, например Кочемской')
+    parser.add_argument('--revision', choices=REVISIONS, help='Номер ревизии или перепись 1710 года')
     parser.add_argument('--contains', action='store_true', help='Искать часть названия')
     parser.add_argument('--ref', help='Опись/дело, например 2/976')
     parser.add_argument('--row', type=int, help='Номер строки в указателе')
@@ -231,7 +247,7 @@ def main():
         parser.error('Для отчёта укажите новый файл с расширением .md')
     ref = tuple(map(int, args.ref.split('/'))) if args.ref else None
     def select(data):
-        return search(data, args.place, args.district, ref, args.row, args.contains)
+        return search(data, args.place, args.district, ref, args.row, args.contains, args.stan, args.revision or '')
     try:
         select([])  # validate before contacting the archive
         hits = select(extract(read_source(args.pdf)))

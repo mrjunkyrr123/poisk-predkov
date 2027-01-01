@@ -52,6 +52,13 @@ class Unit(unittest.TestCase):
         self.assertEqual(t.search(self.rows, 'Лев', contains=True), self.rows[1:])
         self.assertFalse(t.search(self.rows, 'Лев'))
 
+    def test_revision(self):
+        self.assertEqual(t.search(self.rows, place='Ламская', revision='3'), self.rows[:1])
+        self.assertEqual(t.search(self.rows, row=4504, revision='1'), [])
+        for kw in ({'stan': '...'}, {'revision': '4'}):
+            with self.assertRaises(ValueError):
+                t.search(self.rows, row=4504, **kw)
+
     def test_limits(self):
         for args in ({}, {'place': '...'}, {'place': 'ле', 'contains': True}):
             with self.assertRaises(ValueError):
@@ -88,6 +95,20 @@ class Index(unittest.TestCase):
         for n in (2395, 2396, 4122, 4123):
             self.assertFalse(t.search(self.rows, row=n))
         self.assertEqual(t.search(self.rows, row=6199)[0].place, 'Борисовка')
+
+    def test_stan(self):
+        hits = t.search(self.rows, 'Покровское', 'Кашинский')
+        self.assertEqual(len(hits), 21)
+        self.assertEqual(len(t.search(hits, 'Покровское', revision='2')), 11)
+        row, = t.search(hits, 'Покровское', stan='кочемской стан', revision='2', ref=(2, 1316))
+        self.assertEqual((row.number, row.page, row.leaves), (5331, 200, '53 об-57 об'))
+        self.assertEqual(row.guide(), ('2-1', 180, '1748'))
+        self.assertIn('Кочемской', t.render([row]))
+        self.assertEqual(len(t.search(hits, 'Покровское', stan='Нерехоцкий')), 7)
+        self.assertEqual(len(t.search(hits, 'Покровское', stan='Нерехотский')), 10)
+        self.assertEqual(sum(not r.stan for r in self.rows), 640)
+        self.assertEqual(t.search(self.rows, row=160)[0].stan, '[текст не читается]')
+        self.assertEqual(sum(r.census == t.REVISIONS['1710'] for r in self.rows), 153)
 
     def test_pokrovskoe(self):
         self.assertEqual(len(t.search(self.rows, 'Покровское')), 23)

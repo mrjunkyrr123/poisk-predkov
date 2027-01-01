@@ -140,3 +140,6 @@
 !/census-pair.js
 !/test-census-pair.cjs
 !/census-pair.md
+!/two-books.js
+!/test-two-books.cjs
+!/dist/dve-knigi.html

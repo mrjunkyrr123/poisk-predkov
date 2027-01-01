@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1] / "references"
 SHIFT = timedelta(days=13)  # Only for dates surrounding this specific register.
 VARIANTS = [
+    ("Агрипина", "Агриппина"),
     ("Анфиса", "Анфуса"), ("Иван", "Иоанн"), ("Степан", "Стефан"), ("Фёдор", "Феодор"), ("Татьяна", "Татиана"),
     ("Дмитрий", "Димитрий"), ("Сергей", "Сергий"), ("Елизавета", "Елисавета"),
     ("Наталья", "Наталия"), ("Семён", "Симеон"), ("Дарья", "Дария"), ("Яков", "Иаков"),
@@ -236,8 +237,27 @@ def readings(row, field):
 # Separate the follow-up reading from the frozen DeepHoard control sample.
 REVIEWED = {'М6':82,'Ж55':57,'Ж64':70,'М46':30,'М60':72,'М121':80,'Ж145':91,'Ж168':31,'М161':72}
 
+# A reading belongs to a specific scan and row. It never supplies the indexed surname.
+TENTATIVE_SURNAMES = {
+    ("Ж95", "https://metriki.gaso-ural.ru/show/images/1344061/", "1916-06-21", "1916-06-22",
+     "Агриппина", "Иаков", "Евдокия"):
+        ("Бабкин", "Во второй записи слева после «Иаковъ Петровъ» на новой строке, возможно, написано "
+         "«Бабкинъ». Проверьте «ки». В имени дочери, вероятно, одна «п»."),
+}
+
+
+def tentative_reading(row):
+    if row["father_surname"]:
+        return None
+    return TENTATIVE_SURNAMES.get(tuple(row[k] for k in (
+        "number", "url", "birth", "baptism", "child", "father", "mother")))
+
+
 def review_note(row):
     n = row['number']
+    reading = tentative_reading(row)
+    if reading:
+        return reading[1]
     if n == 'М31':
         return 'Имя отца спорное. В указателе Иосиф, при повторном чтении Иоанн. Проверьте по скану и другой записи этой семьи.'
     if n == 'М120':
@@ -382,18 +402,26 @@ def suggestion_lines(surname, choices, prefix=""):
 
 
 def missing_surnames(book, hits, *, include_unread=False, **query):
-    """Keep the original strict search. Broader leads require independent fields."""
-    if not surname_key(query.pop("surname", "")):
+    """Never infer an unread surname from the query. A scan note may identify a lead."""
+    last = surname_key(query.pop("surname", ""))
+    if not last:
         return []
     names = {field for field in ("child", "father", "mother") if query.get(field, "").strip()}
     child_day = "child" in names and query.get("day")
-    if include_unread:
-        if len(names) < 2 and not child_day:
-            return []
-    elif not hits or not ({"father", "mother"} <= names or child_day):
+    broader = ((len(names) >= 2 or child_day) if include_unread else
+               (hits and ({"father", "mother"} <= names or child_day)))
+    if not broader and last not in {surname_key(s) for s, _ in TENTATIVE_SURNAMES.values()}:
         return []
-    return [(row, why) for row, why in find_records(book, **query)
-            if row["father"] and not row["father_surname"]]
+    leads = []
+    constrained = names or query.get("day") or query.get("scan") or query.get("number")
+    candidates = find_records(book, **query) if constrained else ((row, []) for row in book)
+    for row, why in candidates:
+        if not row["father"] or row["father_surname"]:
+            continue
+        reading = tentative_reading(row)
+        if broader or (reading and surname_key(reading[0]) == last):
+            leads.append((row, why))
+    return leads
 
 
 def gap_line(row):
@@ -404,7 +432,8 @@ def gap_line(row):
     return (f"- {row['number']} · {row['child']} · отец {father} · мать {mother}. "
             f"В указателе нет фамилии отца. Рождение {born:%d.%m.%Y}, крещение {baptized:%d.%m.%Y} "
             f"по старому стилю. [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']}) · "
-            f"[Карточка и сверка записи]({card_url(row['number'])})")
+            f"[Карточка и сверка записи]({card_url(row['number'])})"
+            + ("\n  - " + review_note(row) if review_note(row) else ""))
 
 
 GAP_NOTE = ("Фамилия отца не заполнена в указателе. Не переносите её из запроса. "

@@ -4,9 +4,9 @@
 
 ## За минуту
 
-- **[Две Марии, родившиеся 9 августа](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh119)**. У одной отец Димитрий Бычков. В этой книге есть и второй Димитрий Бычков. Сверьте отчества и сравните [лист 41 об.](https://metriki.gaso-ural.ru/show/images/1344086/) и [лист 46 об.](https://metriki.gaso-ural.ru/show/images/1343951/). [Почему по запросу «Быков» помощник предлагает Бычкова](MCP.md#surname-letter). [Проверка дат на 354 записях](date-audit.md).
-- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. В указателе 6 195 строк по 12 уездам. [Посмотрите пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или введите своё название. Сохраните сравнение в Markdown, чтобы вернуться к выбранному делу по ссылке.
 - **[Сравнить две записи 1916 года](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=alexdemo#dva-alekseya)**. Два Алексея родились в один день. Какую запись проверить первой, если родителей звали Николай и Анна?
+- **[Фамилия пропущена. Как найти Агриппину?](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh95)** [Повторить поиск с ИИ](MCP.md#babkin).
+- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. В указателе 6 195 строк по 12 уездам. [Посмотрите пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или введите своё название. Сохраните сравнение в Markdown, чтобы вернуться к выбранному делу по ссылке.
 - **[Узнать девичью фамилию матери по двум книгам](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#books-table)**. Нажмите «Пример из двух книг». В какой паре совпали все пять полей, а где два разных отчества? Подставьте свои таблицы и сохраните варианты в Markdown.
 - **[Найти венчание по именам супругов](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#para1916)**. Два Василия женились на двух Наталиях. Какую запись проверить, если невесте было 20 лет?
 
@@ -234,6 +234,8 @@ python -I -S -B archive-clues/scripts/find.py places Климентьево
 
 <details>
 <summary><strong>Как читать запись · имена, возраст, даты рождения и венчания</strong></summary>
+
+- **[Две Марии, родившиеся 9 августа](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh119)**. У одной отец Димитрий Бычков. В этой книге есть и второй Димитрий Бычков. Сверьте отчества и сравните [лист 41 об.](https://metriki.gaso-ural.ru/show/images/1344086/) и [лист 46 об.](https://metriki.gaso-ural.ru/show/images/1343951/). [Почему по запросу «Быков» помощник предлагает Бычкова](MCP.md#surname-letter). [Проверка дат на 354 записях](date-audit.md).
 
 ## Как найти запись по ссылке на скан ГАСО
 

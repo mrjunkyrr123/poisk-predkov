@@ -483,7 +483,7 @@ class Search(unittest.TestCase):
     def test_additions(self):
         mod=runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
         reviewed = {r['number'] for r in mod['book'] if mod['find']['review_note'](r)}
-        self.assertEqual(reviewed,set('М6 Ж55 Ж64 М46 М60 М121 Ж145 Ж168 М161 М31 М120 М123'.split()))
+        self.assertEqual(reviewed,set('М6 Ж55 Ж64 М46 М60 М121 Ж145 Ж168 М161 М31 М120 М123 Ж95'.split()))
         for child in ('Пелагия','Клавдия'):
             hits=mod['lookup']('sergi_baptisms',dict(child=child,surname='Гаврилова'))
             self.assertEqual(hits['total'],1)
@@ -624,6 +624,44 @@ class Search(unittest.TestCase):
                 table.write_text((header + bad).replace(';', '\t'), 'utf-8')
                 with self.assertRaises(subprocess.CalledProcessError):
                     execute('find.py', 'list', str(table))
+
+    def test_tentative_surname(self):
+        mod = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
+        lookup = lambda **q: mod['lookup']('sergi_baptisms', q)
+        scan = 'https://metriki.gaso-ural.ru/show/images/1344061/'
+        card = URL + 'zapis-zh95'
+        for surname in ('Бабкин', 'Бабкина', 'Бабкиных', 'БАБКИНЪ'):
+            for extra in ({}, dict(child='Агрипина', father='Яков', mother='Авдотья'),
+                          dict(scan=scan, number='Ж95'), dict(day='1916-07-04', event='birth', style='new'),
+                          dict(include_unread=True, father='Иаков', mother='Евдокия')):
+                result = lookup(surname=surname, **extra)
+                self.assertEqual((result['total'], result['items']), (0, []))
+                item, = result['unread_surnames']
+                self.assertEqual((item['number'], item['scan'], item['card']), ('Ж95', scan, card))
+                self.assertIsNone(item['father_surname'])
+                self.assertIn('«ки»', item['review_note'])
+        for extra in (dict(child='Мария'), dict(father='Василий'), dict(mother='Анна'),
+                      dict(scan='1344016'), dict(number='М95'), dict(offset=1),
+                      dict(day='1916-06-22', event='birth', style='old')):
+            self.assertEqual(lookup(surname='Бабкин', **extra), dict(total=0, items=[]))
+        for spelling in ('Агрипина', 'Агриппина'):
+            self.assertEqual(lookup(child=spelling)['total'], 3)
+            row, = lookup(child=spelling, father='Яков', mother='Евдокия')['items']
+            self.assertEqual((row['number'], row['father_surname']), ('Ж95', None))
+            self.assertIn('возможно', row['review_note'])
+        original = next(row for row in mod['book'] if row['number']=='Ж95')
+        for change in (dict(father_surname='Другая'), dict(url='1344016'), dict(birth='1916-06-22')):
+            self.assertFalse(mod['find']['review_note'](dict(original, **change)))
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)/'result.md'
+            execute('find.py', 'sergi', '--surname', 'Бабкин', '--child', 'Агрипина', '--save', str(out))
+            table = Path(td)/'example.csv'
+            table.write_text('Ресурс,Ребёнок,Отец,Мать,Дата,Событие,Стиль,Номер,Фамилия отца\n'
+                             ',Агриппина,Иаков,Евдокия,,,,,Бабкин\n', encoding='utf8')
+            for doc in (out.read_text('utf8'), execute('find.py', 'list', str(table))):
+                for value in (scan, card, 'Ж95', 'возможно', 'Бабкинъ', 'Проверьте «ки»'):
+                    self.assertIn(value, doc)
+                self.assertNotIn('Фамилия отца по указателю — Бабкин', doc)
 
     def test_unread_only(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']

@@ -508,7 +508,20 @@ class Search(unittest.TestCase):
         gap=fn('sergi_baptisms',dict(child='Александр',father='Иван',surname='Версия',include_unread=True))
         self.assertIn('М31',[x['number'] for x in gap['unread_surnames'] if x.get('father_disputed')])
         self.assertIn('3 и 4 октября',fn('sergi_baptisms',dict(number='М123'))['items'][0]['review_note'])
-        self.assertIn('возможно чтение 29',fn('sergi_baptisms',dict(number='М120'))['items'][0]['review_note'])
+        self.assertIn('В обеих графах 29 сентября',fn('sergi_baptisms',dict(number='М120'))['items'][0]['review_note'])
+
+    def test_september_correction(self):
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        for event, previous in [('birth', 'М116'), ('baptism', 'Ж142')]:
+            for style, old, revised in [('old', '1916-09-20', '1916-09-29'), ('new', '1916-10-03', '1916-10-12')]:
+                def query(day):
+                    return lookup('sergi_baptisms', dict(day=day, event=event, style=style))['items']
+                self.assertEqual([x['number'] for x in query(old)], [previous])
+                row, = query(revised)
+                self.assertEqual((row['number'], row['child'], row['father'], row['mother']),
+                                 ('М120', 'Иоанн', 'Василий', 'Анна'))
+                self.assertEqual(row['scan'], 'https://metriki.gaso-ural.ru/show/images/1343925/')
+                self.assertEqual(row['birth'], row['baptism'])
 
     def test_surnames(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
@@ -804,7 +817,9 @@ class Search(unittest.TestCase):
         report = run('--audit')
         self.assertEqual(report, (ROOT / 'date-audit.md').read_text('utf-8'))
         self.assertIn('| 354 | 102 | 18 | 17 | 1 | 216 |', report)
-        self.assertIn('| 354 | 254 | 100 | 0 | 0 | 0 |', report)
+        self.assertIn('| 354 | 255 | 99 | 0 | 0 | 0 |', report)
+        self.assertIn('Рождение. Следующая дата раньше предыдущей в 20 из 353', report)
+        self.assertIn('Крещение. Следующая дата раньше предыдущей в 0 из 353', report)
         self.assertIn('| 348 | 118 | 1 | 4 | 0 | 225 |', report)
 
     def test_date_ambiguity_in_chat(self):

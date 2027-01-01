@@ -57,6 +57,9 @@
 !/yaroslavl.js
 !/front1914.js
 !/awards.js
+!/build-awards.cjs
+!/awards.template.html
+!/dist/awards.html
 !/test-awards.cjs
 !/kin-check.js
 !/branch-impact.js

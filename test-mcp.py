@@ -23,6 +23,74 @@ def execute(script, *args, lines=''):
 
 
 class Search(unittest.TestCase):
+    def test_scan_and_register(self):
+        mod = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
+        def lookup(**args):
+            return mod['lookup']('sergi_baptisms', args)
+        def keys(**args):
+            return [x['number'] for x in lookup(**args)['items']]
+        # Check each grouping against the source table independently of the search code.
+        with (REF / 'sergi.tsv').open(encoding='utf8') as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        by_scan, by_number = {}, {}
+        for row in rows:
+            n, url = row['number'], row['url']
+            by_scan.setdefault(url, []).append(n)
+            by_number.setdefault(n[1:], []).append(n)
+            self.assertEqual(keys(scan=url, number=n.lower()[0]+' № '+n[1:]), [n])
+        self.assertEqual((len(rows),len(by_scan),len(by_number)), (354,76,182))
+        self.assertEqual(sum(len(ns)==2 for ns in by_number.values()),172)
+        shared = []
+        for url, ns in by_scan.items():
+            self.assertEqual(keys(scan=url), ns)
+            self.assertEqual(keys(scan=url.rstrip('/')), ns)
+            self.assertEqual(keys(scan=url.split('/')[-2]), ns)
+            for k in {n[1:] for n in ns}:
+                found = [n for n in ns if n[1:]==k]
+                self.assertEqual(keys(scan=url,number='№ '+k),found)
+                if len(found)>1:
+                    shared.append(int(k))
+        self.assertEqual(sorted(shared),[1,2,4])
+        for number,ns in by_number.items():
+            self.assertEqual(keys(number='№\u202f'+number), ns)
+        q = dict(scan='1343983',number='№ 1',day='1916-01-01',style='old')
+        self.assertEqual(keys(**q), ['Ж1','М1'])
+        self.assertEqual(keys(**q,event='birth'), ['М1'])
+        self.assertEqual(keys(**q,event='baptism'), ['Ж1'])
+        self.assertEqual(keys(scan='1343983',number='№ M 1'), ['М1'])
+        self.assertEqual(keys(scan='1343983',number='№ Ж1'), ['Ж1'])
+        self.assertEqual(keys(scan='1343983',number='М16'), [])
+        self.assertEqual(keys(scan='1343983',number='1',father='Василий',mother='Мария'), [])
+        self.assertIn('мужском и женском', lookup(**q)['scope'])
+        for scan in ('file:///1343983','1343983/', 'https://example.com/show/images/1343983/',
+                     '1343983?token=x','../1343983','https://metriki.gaso-ural.ru/show/images/1343983/#part',
+                     '1343983\n1344079','http://metriki.gaso-ural.ru/show/images/1343983/',1343983):
+            with self.assertRaises(ValueError):
+                lookup(scan=scan)
+        for n in ('№ 0','№ № 1','МЖ1','1 Ж','1–2','M -1','№ Ж № 1','М1.0','1\n6','№1 лист 3'):
+            with self.assertRaises(ValueError):
+                lookup(number=n)
+        with tempfile.TemporaryDirectory() as td:
+            out=Path(td)/'two rows.md'
+            args=('sergi','--scan','1343983','--number','№ 1')
+            self.assertEqual(execute('find.py',*args,'--child','Алексей','--save',str(out)),'')
+            self.assertFalse(out.exists())
+            execute('find.py',*args,'--save',str(out))
+            text=out.read_text('utf8')
+            self.assertEqual(text.count('## '),2)
+            self.assertIn('Ж1 · Мария',text)
+            self.assertIn('М1 · Павел',text)
+            tbl=Path(td)/'scan.csv'
+            head='Ресурс;Ребёнок;Отец;Мать;Дата;Событие;Стиль;Номер;'
+            for extra in ('','Фамилия отца;'):
+                val=';' if extra else ''
+                tbl.write_text(head+extra+'Скан\n;;;;;;;№ 1;'+val+'1343983\n;;;;;;;М1;'+val+'1343983\n',encoding='utf8')
+                report=execute('find.py','list',str(tbl))
+                self.assertEqual(report.count('#### ['),2)
+                self.assertEqual(report.count('### [Л.'),1)
+                self.assertIn('| 1 | 2 |',report)
+                self.assertIn('| 2 | 1 |',report)
+
     def test_terminal(self):
         query = ('sergi', '--child', 'Алексей', '--date', DAY, '--event', 'birth', '--style', 'new')
         both = execute('find.py', *query)

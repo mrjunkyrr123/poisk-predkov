@@ -259,18 +259,40 @@ def date_lines(row):
         yield f"- {label} — " + " или ".join(values)
 
 
-def find_records(book, *, number="", child="", father="", mother="", surname="", day=None,
+def reference_number(value):
+    """Support transcription with a number sign. Keep the two registers separate."""
+    text = value.strip().upper().replace("M", "М")
+    if not text:
+        return ""
+    m = re.fullmatch(r"(?:№[ \u00a0\u202f]*([МЖ]?)|([МЖ])[ \u00a0\u202f]*№?)?[ \u00a0\u202f]*([1-9][0-9]{0,2})", text)
+    if not m:
+        raise ValueError("Пример номера — М27, Ж36 или № 36.")
+    return (m[1] or m[2] or "") + m[3]
+
+
+def scan_url(value):
+    """Match only the local book. Never open input as a link or a file."""
+    if value is None:
+        return ""
+    m = re.fullmatch(r"(?:https://metriki\.gaso-ural\.ru/show/images/([1-9][0-9]{6})/?|([1-9][0-9]{6}))", value.strip())
+    if not m:
+        raise ValueError("Для скана укажите ссылку ГАСО без параметров или семь цифр, например 1343983.")
+    return "https://metriki.gaso-ural.ru/show/images/" + (m[1] or m[2]) + "/"
+
+
+def find_records(book, *, number="", scan=None, child="", father="", mother="", surname="", day=None,
                  event="either", style="either"):
-    number = number.strip().upper()
+    number = reference_number(number)
+    scan = scan_url(scan)
     names = {field: forms(name.strip()) for field, name in
              (("child", child), ("father", father), ("mother", mother)) if name.strip()}
     last = surname_key(surname)
-    if not (names or number or day or last):
-        raise ValueError("Нужно имя, фамилия отца, номер или дата.")
-    if number and not re.fullmatch(r"[МЖ]?[1-9]\d{0,2}", number):
-        raise ValueError("Пример номера — М27, Ж36 или 36.")
+    if not (names or number or day or last or scan):
+        raise ValueError("Укажите имя, фамилию отца, номер, дату или скан.")
     hits = []
     for row in book:
+        if scan and row["url"] != scan:
+            continue
         if number and number not in (row["number"], row["number"][1:]):
             continue
         if last and key(row["father_surname"]) != last:
@@ -336,6 +358,8 @@ def render(hits, gaps=()):
     if hits:
         yield f"Совпадений в предварительном указателе крещений — {len(hits)}. Даты в книге по старому стилю."
     yield SURNAME_SCOPE
+    if len({r["number"][1:] for r, _ in hits}) < len(hits):
+        yield "Номера повторяются в мужском и женском рядах. Сверьте букву, имя ребёнка и родителей."
     for row, reasons in hits:
         yield ""
         yield f"## {row['number']} · {row['child']}"
@@ -386,8 +410,8 @@ def batch(path, *, include_unread=False):
         data = csv.reader(src, delimiter=sep, strict=True)
         header = [key(s.strip()) for s in next(data, [])]
         expected = [key(s) for s in HEADERS]
-        if header not in (expected, expected + ["фамилия отца"]):
-            raise ValueError("Сохраните графы primer.csv. В конце можно добавить «Фамилия отца».")
+        if header[:8] != expected or header[8:] not in ([], ["фамилия отца"], ["скан"], ["фамилия отца", "скан"]):
+            raise ValueError("Сохраните графы primer.csv. В конце можно добавить «Фамилия отца» и «Скан».")
         for n, fields in enumerate(data, 1):
             if n > 500:
                 raise ValueError("В одном списке допустимо до 500 строк.")
@@ -396,9 +420,11 @@ def batch(path, *, include_unread=False):
             if len(fields) != len(header):
                 raise ValueError(f"В строке {n} нужно {len(header)} граф.")
             term, child, father, mother, when, event, style, number = (item.strip() for item in fields[:8])
-            surname = fields[8].strip() if len(fields) == 9 else ""
+            extra = dict(zip(header[8:], fields[8:]))
+            surname = extra.get("фамилия отца", "").strip()
+            scan = extra.get("скан", "").strip() or None
             if term:
-                if any((child, father, mother, when, event, style, number, surname)):
+                if any((child, father, mother, when, event, style, number, surname, scan)):
                     raise ValueError(f"Строка {n}. Запрос к каталогу и поиск в книге разделите на две строки.")
                 for url, titles in find_sources(catalog, term).items():
                     found = resources.setdefault(url, ([], []))
@@ -415,12 +441,12 @@ def batch(path, *, include_unread=False):
                 elif when:
                     raise ValueError()
                 query = dict(child=child, father=father, mother=mother, day=when or None,
-                             number=number, event=EVENTS[key(event)], style=STYLES[key(style)], surname=surname)
+                             number=number, scan=scan, event=EVENTS[key(event)], style=STYLES[key(style)], surname=surname)
                 hits = find_records(book, **query)
                 for other, why in missing_surnames(book, hits, include_unread=include_unread, **query):
                     gaps.setdefault(other["number"], (other, []))[1].append((n, why))
             except (KeyError, ValueError):
-                raise ValueError(f"Строка {n}. Сверьте номер, дату, событие и стиль с примером.") from None
+                raise ValueError(f"Строка {n}. Сверьте номер, скан, дату, событие и стиль с примером.") from None
             if hits:
                 counts[n] = len(hits)
             for record, reasons in hits:
@@ -501,6 +527,7 @@ def main():
     sergi = actions.add_parser("sergi", help="Верхние Серги, крещения 1916 года")
     for option in ("child", "father", "mother", "number"):
         sergi.add_argument("--"+option, default="")
+    sergi.add_argument("--scan", help="Скан ГАСО, ссылка или номер изображения из семи цифр")
     sergi.add_argument("--surname", default="", help="Фамилия отца по указателю, например Округин")
     sergi.add_argument("--save", type=Path, help="Сохранить результат в новом файле Markdown")
     sergi.add_argument("--date", type=date.fromisoformat, metavar="YYYY-MM-DD")
@@ -565,7 +592,7 @@ def main():
         parser.error("Для стиля или вида даты нужен параметр --date.")
     try:
         book = rows("sergi.tsv")
-        query = dict(number=args.number, child=args.child, father=args.father, surname=args.surname,
+        query = dict(number=args.number, scan=args.scan, child=args.child, father=args.father, surname=args.surname,
                      mother=args.mother, day=args.date, event=args.event, style=args.style)
         hits = find_records(book, **query)
         gaps = missing_surnames(book, hits, include_unread=args.include_unread, **query)

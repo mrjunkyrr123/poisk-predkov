@@ -4,9 +4,9 @@
 
 | Условия поиска | Запросы | Только исходная | Исходная среди других | Одна чужая | Несколько чужих | Пусто |
 |---|---:|---:|---:|---:|---:|---:|
-| Только рождение, новый стиль | 354 | 102 | 17 | 18 | 1 | 216 |
+| Только рождение, новый стиль | 354 | 102 | 18 | 17 | 1 | 216 |
 | Оба события, оба стиля | 354 | 254 | 100 | 0 | 0 | 0 |
-| Только рождение, новый стиль + отец | 348 | 117 | 1 | 4 | 0 | 226 |
+| Только рождение, новый стиль + отец | 348 | 118 | 1 | 4 | 0 | 225 |
 | Оба события, оба стиля + отец | 348 | 337 | 11 | 0 | 0 | 0 |
 | Оба события, оба стиля + оба родителя | 347 | 347 | 0 | 0 | 0 | 0 |
 
@@ -31,7 +31,6 @@
 - [М79](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m79) → [М81](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m81)
 - [Ж112](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh112) → [Ж113](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh113)
 - [Ж115](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh115) → [Ж116](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh116)
-- [Ж119](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh119) → [Ж120](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh120)
 - [Ж121](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh121) → [Ж123](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh123)
 - [Ж122](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh122) → [Ж123](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh123)
 - [М128](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m128) → [М129](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m129)
@@ -45,6 +44,10 @@
 - [М79](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m79) → [М81](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-m81)
 - [Ж112](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh112) → [Ж113](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh113)
 - [Ж121](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh121) → [Ж123](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh123)
+
+## Две Марии на одном листе
+
+В [Ж119 и Ж120](https://metriki.gaso-ural.ru/show/images/1343951/) у обеих Марий в графе рождения стоит 27 июля, то есть 9 августа по новому стилю. Дни крещения различаются. У первой родители Димитрий и Агриппина, у второй Пётр и Александра. Первое чтение рождения Ж119 было 25 июля. Сравните последнюю цифру с пятёркой у Ж118 и семёркой у Ж120. После исправления строгий поиск на 9 августа даёт обеих Марий. Число запросов с единственной чужой записью снизилось с 18 до 17.
 
 ## Как читать результаты
 

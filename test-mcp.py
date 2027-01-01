@@ -737,9 +737,9 @@ class Search(unittest.TestCase):
             self.assertEqual(out.read_text('utf-8'), result)
         report = run('--audit')
         self.assertEqual(report, (ROOT / 'date-audit.md').read_text('utf-8'))
-        self.assertIn('| 354 | 102 | 17 | 18 | 1 | 216 |', report)
+        self.assertIn('| 354 | 102 | 18 | 17 | 1 | 216 |', report)
         self.assertIn('| 354 | 254 | 100 | 0 | 0 | 0 |', report)
-        self.assertIn('| 348 | 117 | 1 | 4 | 0 | 226 |', report)
+        self.assertIn('| 348 | 118 | 1 | 4 | 0 | 225 |', report)
 
     def test_date_ambiguity_in_chat(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']

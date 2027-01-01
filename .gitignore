@@ -142,4 +142,8 @@
 !/census-pair.md
 !/two-books.js
 !/test-two-books.cjs
+!/burial.js
+!/burial.html
+!/burial.css
+!/test-burial.cjs
 !/dist/dve-knigi.html

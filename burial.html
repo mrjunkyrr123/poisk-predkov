@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Где похоронен боец? Сравнить две выписки · Моя родословная</title>
+<link rel="stylesheet" href="burial.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(92%,866px);background:#fcf9f0;color:#173f34;font:17px/1.5 Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0}
+a{color:#235542}h2,h3,header b{font:normal 25px/1.1 Georgia,serif}summary{font-size:18px}
+.kicker{font:bold 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#855e2b}
+button{color:#245343;background:#fffdf6;border:1px solid #6c8378;border-radius:8px;font:600 16px Arial,sans-serif}
+button.primary{color:#fff;background:#245343}
+:focus-visible{outline:3px solid #ab6e21;outline-offset:3px}
+</style>
+<script defer src="burial.js"></script>
+</head>
+<body>
+<header><b>Моя родословная</b><span>Автономная проверка</span></header>
+<main>
+<details open class="wrap" id="gde-pohoronen">
+<summary>Где похоронен боец? Сравнить донесение и список захоронения</summary>
+<div class="grave-body">
+<div class="kicker">Память народа · Два документа</div>
+<h2>Дидерсдорф или Корнево?</h2>
+<p>В донесении указано одно место, в списке братской могилы — другое. Сравните записи об Иване Трошине или вставьте две свои выписки.</p>
+<div class="grave-controls"><button type="button" class="secondary" id="grave-demo">Разобрать пример 1945 года</button><a href="https://pamyat-naroda.ru/heroes/" target="_blank" rel="noopener noreferrer" id="grave-find">Найти документы ↗</a></div>
+<p class="grave-tip">На «Памяти народа» откройте «Документы». Из каждой карточки скопируйте ФИО, дату выбытия и строки о захоронении вместе с названиями полей. По одному человеку в каждом поле. Не добавляйте адреса родных.</p>
+<div class="grave-fields">
+<label>1 · Донесение о потерях<textarea rows="5" id="grave-left" autocomplete="off" spellcheck="false" placeholder="ФИО&#10;Дата выбытия: …&#10;Первичное место захоронения: …"></textarea></label>
+<label>2 · Поимённый список<textarea rows="5" id="grave-right" autocomplete="off" spellcheck="false" placeholder="ФИО&#10;Дата выбытия: …&#10;Место захоронения: …&#10;Откуда перезахоронен: …"></textarea></label>
+</div>
+<div id="grave-search" hidden><a id="grave-lookup" rel="noopener noreferrer" target="_blank" referrerpolicy="no-referrer"></a><small>Если пока есть только донесение, найдите поимённый список. При переходе «Память народа» получит показанное ФИО. Сверьте его перед поиском.</small></div>
+<div class="grave-controls"><button class="primary" type="button" id="grave-go">Сравнить выписки</button><button type="button" id="grave-clear" hidden>Очистить оба поля</button></div>
+<small>Выписки сравниваются в браузере. Вставляйте текст на русском языке, фотографии не нужны.</small>
+<div id="grave-note" role="status"></div>
+<div id="grave-result" tabindex="-1" hidden>
+<div class="kicker" id="grave-tag"></div>
+<h3 id="grave-title"></h3>
+<div id="grave-rows"></div>
+<p id="grave-caution"></p>
+<div id="grave-proof" hidden>
+<a href="https://pamyat-naroda.ru/heroes/memorial-chelovek_donesenie4548442/" target="_blank" rel="noopener noreferrer">Донесение · стр. 3, строка 8 ↗</a>
+<a href="https://pamyat-naroda.ru/heroes/memorial-chelovek_zahoronenie260423522/" target="_blank" rel="noopener noreferrer">Список · стр. 49, строка 1365 ↗</a>
+<p>В списке у Трошина стоят кавычки. Выше, в строке 1340, место дано полностью. В последней графе строки 1365 — Дидерсдорф. Год рождения в ней не заполнен.</p>
+<a href="https://pamyat-naroda.ru/heroes/memorial-chelovek_pechatnoi_knigi_pamyati1050280501/" target="_blank" rel="noopener noreferrer">Книга Памяти · том 8, стр. 127 ↗</a>
+<p><b>Два полных тёзки подряд.</b> В Пензенской книге у старшего сержанта из Степановки напечатан 1917 год рождения, в донесении — 1919. Какой год верен, пока не установлено. У его тёзки строкой выше другая дата гибели.</p>
+<button type="button" class="primary" id="grave-own">Проверить свои документы</button>
+</div>
+<div class="grave-controls"><button class="secondary" type="button" id="grave-md">Скачать разбор и вопрос для ИИ (.md)</button></div>
+<div id="grave-offer" hidden>
+<b>Трудно прочитать место на скане?</b>
+<p>Выберите одну из двух записей. В форме укажите ссылку или приложите снимок в почте. Выписки в письмо не переносятся. Цену и срок согласуем заранее.</p>
+<a id="grave-price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&amp;via=grave#sverka">Узнать цену сверки одной строки →</a>
+</div>
+</div>
+</div>
+</details>
+</main></body></html>

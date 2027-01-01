@@ -1,0 +1,32 @@
+#gde-pohoronen{scroll-margin:18px;overflow-wrap:anywhere;border-block:1px solid #d5cebb}
+#gde-pohoronen>summary{cursor:pointer;padding:18px 0;font-weight:600;line-height:1.38;color:#174e3c}
+#grave-result:focus{outline:none}
+.grave-body{max-width:866px;padding:12px 0 32px;color:#213e34;line-height:1.5}
+.grave-body h2{margin:8px 0 12px;font-size:clamp(30px,5vw,46px)}
+.grave-body h3{margin:8px 0 14px;font-size:clamp(24px,3vw,31px);line-height:1.16}
+.grave-body p{margin:10px 0 14px}
+.grave-body small,.grave-body .grave-tip{display:block;color:#546459;font-size:15px;line-height:1.45}
+.grave-body a,#gde-pohoronen #grave-clear{display:inline-block;text-decoration:underline;text-underline-offset:3px;color:#215443;padding:10px 0;font-weight:600}
+#gde-pohoronen #grave-clear{background:transparent;border:0}
+.grave-controls{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:13px 0}
+.grave-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.grave-fields label{font-size:16px;font-weight:600}
+.grave-fields textarea{display:block;box-sizing:border-box;border:1px solid #aeb8a9;background:#fffefa;padding:11px;width:100%;margin-top:7px;resize:vertical;border-radius:8px;color:#213e34;font:400 16px/1.4 Arial,sans-serif}
+#gde-pohoronen button{min-height:44px;max-width:100%;height:auto;white-space:normal;line-height:1.32;padding:11px 16px;cursor:pointer}
+#gde-pohoronen [hidden]{display:none!important}
+#grave-result{border-top:1px solid #c5cfbf;margin-top:22px;padding-top:20px;scroll-margin:12px}
+#grave-rows{padding:4px 16px;background:#eef3e8;border-radius:9px}
+#grave-rows>div{display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;padding:11px 0;font-size:16px}
+#grave-rows>div+div{border-top:1px solid #c9d6c6}
+#grave-rows b{color:#2e543f}
+#grave-proof a{margin-right:20px}
+#grave-note:not(:empty),#grave-offer{margin-top:15px;border-left:3px solid #b8945f;padding:10px 16px;background:#faf3e2}
+#grave-offer p{margin-bottom:0}
+@media(max-width:620px){
+.grave-fields,#grave-rows>div{grid-template-columns:1fr}
+#grave-rows>div{gap:4px}
+.grave-controls{gap:3px 14px}
+.grave-body{font-size:16px}
+.grave-body h2{font-size:30px}
+#grave-proof a{margin:0}
+}

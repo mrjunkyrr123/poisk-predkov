@@ -23,6 +23,72 @@ def execute(script, *args, lines=''):
 
 
 class Search(unittest.TestCase):
+    def test_surname_suggestions(self):
+        mod = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
+        def lookup(surname, **args):
+            return mod['lookup']('sergi_baptisms', dict(surname=surname, **args))
+        by_name, dropped = {}, {}
+        with (REF / 'sergi.tsv').open(encoding='utf8') as f:
+            for row in csv.DictReader(f, delimiter='\t'):
+                name = row['father_surname']
+                if name:
+                    by_name.setdefault(name, []).append((row['number'], row['url']))
+        for name, entries in by_name.items():
+            strict = lookup(name)
+            self.assertEqual(strict['total'], len(entries))
+            self.assertNotIn('surname_suggestions', strict)
+            if len(name) > 5:
+                for i in range(1, len(name)):
+                    dropped.setdefault(name[:i]+name[i+1:], set()).add(name)
+        self.assertEqual((len(by_name), len(dropped)), (57, 328))
+        self.assertEqual({q:v for q,v in dropped.items() if len(v)>1}, {'Порнов':{'Порунов','Портнов'}})
+        for q, expected in dropped.items():
+            with self.subTest(q=q):
+                r = lookup(q)
+                self.assertEqual((r['total'], r['items']), (0, []))
+                self.assertEqual([s['surname'] for s in r['surname_suggestions']], sorted(expected))
+                for s in r['surname_suggestions']:
+                    self.assertEqual([(i['number'],i['scan']) for i in s['candidates']], by_name[s['surname']])
+                    for item in s['candidates']:
+                        self.assertEqual(item['father_surname'], s['surname'])
+                        self.assertIn('#zapis-', item['card'])
+        def ids(q, **args):
+            result = lookup(q, **args)
+            return [item['number'] for s in result.get('surname_suggestions', []) for item in s['candidates']]
+        for q in ('Быков','Быкова','БЫКОВЪ','Быччков'):
+            self.assertEqual(ids(q, father='Дмитрий'), ['М85','Ж119'])
+        self.assertEqual(ids('Быков', day='1916-08-09', event='birth', style='new'), ['Ж119'])
+        self.assertEqual(ids('Быков', day='1916-07-03', event='birth', style='old'), [])
+        self.assertEqual(ids('Быков', scan='1344086'), ['М85'])
+        self.assertEqual(ids('Быков', number='Ж119', child='Мария', mother='Агриппина'), ['Ж119'])
+        self.assertEqual(ids('Порнов', father='Гавриил'), ['М133'])
+        for q in ('Бычков', 'Бычковъ', 'Быковский', 'Быков!', 'Ычков', 'Быко', 'Бычкев'):
+            self.assertEqual(ids(q, father='Дмитрий'), [])
+        self.assertEqual(ids('Быков', offset=12), [])
+        self.assertEqual(ids('Быков', mother='Зоя'), [])
+        self.assertEqual(lookup('Бычковъ', father='Дмитрий')['total'], 2)
+
+    def test_surname_suggestion_reports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / 'check.md'
+            execute('find.py', 'sergi', '--surname', 'Быков', '--father', 'Дмитрий', '--save', str(out))
+            md = out.read_text('utf8')
+            for expected in ('запрос «Быков»', 'Проверить «Бычков»', '#zapis-m85', '#zapis-zh119',
+                             '1344086/', '1343951/', 'Агриппина', 'Елисавета', 'не связывайте'):
+                self.assertIn(expected, md)
+            self.assertNotIn('Совпадений', md)
+            self.assertNotIn('#zapis-m46', md)
+            src = Path(folder) / 'cases.csv'
+            src.write_text('Ресурс,Ребёнок,Отец,Мать,Дата,Событие,Стиль,Номер,Фамилия отца\n'
+                           ',,,,,,,,Порнов\n,,Дмитрий,,,,,,Быков\n', encoding='utf8')
+            batch = execute('find.py', 'list', str(src))
+            self.assertIn('Запрос 1 · Похожие', batch)
+            self.assertIn('Запрос 2 · Похожие', batch)
+            for name in ('Портнов', 'Порунов', 'Бычков'):
+                self.assertEqual(batch.count('Проверить «'+name+'»'), 1)
+            self.assertNotIn('| Запрос |', batch)
+            self.assertEqual(execute('find.py', 'sergi', '--surname', 'Быков', '--mother', 'Зоя'), '')
+
     def test_scan_and_register(self):
         mod = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
         def lookup(**args):

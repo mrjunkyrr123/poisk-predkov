@@ -213,8 +213,8 @@ SURNAME_SCOPE = ("Фамилия отца предварительно проч�
 
 
 def surname_key(s):
-    # Only endings represented in this register. No fuzzy matching or guessing patronymics.
-    return re.sub(r"(ов|ев|ин)(?:а|ы|ых)$", r"\1", key(s.strip()))
+    # Strict surname normalization is independent of suggestions.
+    return re.sub(r"(ов|ев|ин|ын)(?:а|ы|ых)$", r"\1", key(s.strip()).removesuffix("ъ"))
 
 
 # Additional readings are tied to the scan and transcription. Re-review if either date changes.
@@ -331,6 +331,56 @@ def card_url(number):
     return PICKER + "zapis-" + slug
 
 
+SUGGEST_NOTE = ("Разница в одну букву. Проверьте каждую фамилию по скану, сравните родителей и даты. "
+                "До сверки не меняйте фамилию и не связывайте людей в дереве.")
+
+
+def surname_suggestions(book, hits, *, surname="", **query):
+    """Offer one insertion/deletion only outside the index. Keep all other filters."""
+    if hits or not surname:
+        return {}
+    term = surname_key(surname)
+    if not re.fullmatch("[а-я]{5,}", term):
+        return {}
+    indexed = {row["father_surname"] for row in book if row["father_surname"]}
+    if any(key(name) == term for name in indexed):
+        return {}
+    choices = {}
+    for name in sorted(indexed):
+        other = key(name)
+        if term[0] != other[0] or abs(len(term) - len(other)) != 1:
+            continue
+        short, long = sorted((term, other), key=len)
+        if any(long[:i] + long[i+1:] == short for i in range(1, len(long))):
+            found = find_records(book, surname=name, **query)
+            if found:
+                choices[name] = found
+    return choices
+
+
+def suggestion_lines(surname, choices, prefix=""):
+    yield ""
+    yield f"## {prefix}Похожие фамилии для проверки · запрос «{surname.strip()}»"
+    yield ""
+    yield SUGGEST_NOTE
+    for name, candidates in choices.items():
+        yield ""
+        yield f"### Проверить «{name}»"
+        for row, reasons in candidates:
+            leaf = int(row["leaf"])
+            n = row["number"]
+            yield ""
+            yield f"#### [{n} · {row['child']}]({card_url(n)})"
+            yield ""
+            for k, label in (("father", "Отец"), ("mother", "Мать")):
+                if row[k] and not (k == "father" and n == "М31"):
+                    yield f"- {label} — {row[k]}."
+            if reasons:
+                yield "- По дате подходит " + " или ".join(reasons) + "."
+            yield from date_lines(row)
+            yield f"- [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']})"
+
+
 def missing_surnames(book, hits, *, include_unread=False, **query):
     """Keep the original strict search. Broader leads require independent fields."""
     if not surname_key(query.pop("surname", "")):
@@ -413,7 +463,7 @@ def batch(path, *, include_unread=False):
     if path.suffix.lower() not in (".csv", ".tsv") or not path.is_file() or path.stat().st_size > 1024*1024:
         raise ValueError("Выберите таблицу CSV или TSV до 1 МБ.")
     book, catalog = rows("sergi.tsv"), rows("sources.tsv")
-    records, resources, counts, gaps = {}, {}, {}, {}
+    records, resources, counts, gaps, suggestions = {}, {}, {}, {}, {}
     with path.open(encoding="utf-8-sig", newline="") as src:
         head = src.readline()
         sep = "\t" if "\t" in head else ";" if ";" in head else ","
@@ -454,6 +504,9 @@ def batch(path, *, include_unread=False):
                 query = dict(child=child, father=father, mother=mother, day=when or None,
                              number=number, scan=scan, event=EVENTS[key(event)], style=STYLES[key(style)], surname=surname)
                 hits = find_records(book, **query)
+                choices = surname_suggestions(book, hits, **query)
+                if choices:
+                    suggestions[n] = (surname, choices)
                 for other, why in missing_surnames(book, hits, include_unread=include_unread, **query):
                     gaps.setdefault(other["number"], (other, []))[1].append((n, why))
             except (KeyError, ValueError):
@@ -462,7 +515,7 @@ def batch(path, *, include_unread=False):
                 counts[n] = len(hits)
             for record, reasons in hits:
                 records.setdefault(record["number"], (record, []))[1].append((n, reasons))
-    if not (records or resources or gaps):
+    if not (records or resources or gaps or suggestions):
         return ""
     out = ["# Находки по списку", "",
            "Запросы пронумерованы по строкам исходной таблицы после заголовка. Показаны только совпадения.", ""]
@@ -506,7 +559,11 @@ def batch(path, *, include_unread=False):
         for other, queries in gaps.values():
             out.append(gap_line(other))
             out.append("  - Запросы — " + gap_queries(queries))
-    if records or gaps:
+    if suggestions:
+        out[2] = "Номер запроса — строка таблицы после заголовка. Похожие фамилии и строки без фамилии не входят в число совпадений."
+        for n, (surname, choices) in suggestions.items():
+            out.extend(suggestion_lines(surname, choices, f"Запрос {n} · "))
+    if records or gaps or suggestions:
         out.extend(["", "Если сомневаетесь в чтении, откройте карточку по номеру и выберите «Узнать цену сверки этой записи». Стоимость и срок согласуются отдельно."])
     if resources:
         out.extend(["", "## Куда обратиться", "", "Совпадения по названиям ресурсов. Проверьте территорию и период по описи.", ""])
@@ -607,8 +664,12 @@ def main():
                      mother=args.mother, day=args.date, event=args.event, style=args.style)
         hits = find_records(book, **query)
         gaps = missing_surnames(book, hits, include_unread=args.include_unread, **query)
-        if hits or gaps:
-            report = "\n".join(render(hits, gaps)) + "\n"
+        choices = surname_suggestions(book, hits, **query)
+        if hits or gaps or choices:
+            lines = list(render(hits, gaps))
+            if choices:
+                lines.extend(suggestion_lines(args.surname, choices))
+            report = "\n".join(lines) + "\n"
             if args.save:
                 if args.save.suffix.lower() != ".md":
                     raise ValueError("Выберите новое имя файла Markdown с расширением .md.")

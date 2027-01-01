@@ -17,7 +17,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.10.0"}
+info = {"name": "archive-clues", "version": "1.11.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -66,6 +66,7 @@ tools = [
          {"region": text("Регион или название учреждения, например Тверская область.")}, ("region",)),
     tool("sergi_baptisms", "Только Верхние Серги, Введенская церковь, книга 1916 года. "
          "Нужно имя, фамилия отца, номер, скан или дата. В 136 строках прочитаны 57 фамилий. "
+         "Покажи все surname_suggestions отдельно от совпадений. Сохрани фамилию из запроса и предложи сверить сканы. "
          "При birth.disputed покажите все birth.readings и предупреждение, без выбора одной даты.",
          {"number": text("Номер, например М27, Ж48 или № 1. Без буквы проверяются оба ряда."),
           "scan": text("Ссылка на скан ГАСО без параметров или семь цифр, например 1343983. Поиск только в указателе."),
@@ -178,15 +179,21 @@ def lookup(name, args):
                 "Совпадение имён само по себе не подтверждает родство.")
         page = [record(row, why) for row, why in hits[start:start+size]]
     result = {"total": len(hits), "items": page}
-    gaps = []
+    gaps, choices = [], {}
     if name == "sergi_baptisms" and start == 0:
         gaps = find["missing_surnames"](book, hits, include_unread=include_unread, **data)
-    if page or gaps:
+        choices = find["surname_suggestions"](book, hits, **data)
+    if page or gaps or choices:
         result["scope"] = note
         if name == "sergi_baptisms":
             result["scope"] += " " + find["SURNAME_SCOPE"]
             if len({r["number"][1:] for r, _ in hits}) < len(hits):
                 result["scope"] += " Номера повторяются в мужском и женском рядах. Сверьте букву, имя ребёнка и родителей."
+        if choices:
+            result["surname_suggestions"] = [
+                {"surname": surname, "candidates": [record(row, why) for row, why in candidates]}
+                for surname, candidates in choices.items()]
+            result["scope"] += " Варианты surname_suggestions вне total. " + find["SUGGEST_NOTE"]
         if gaps:
             result["unread_surnames"] = [record(r, why) for r, why in gaps]
             result["scope"] += " В unread_surnames приведены отдельные строки вне total. " + find["GAP_NOTE"]

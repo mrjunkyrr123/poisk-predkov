@@ -629,6 +629,36 @@ class Search(unittest.TestCase):
         self.assertEqual(ids(), ['М41', 'М42'])
         self.assertEqual(ids(mother='Матрона'), ['М41'])
 
+    def test_optional_index(self):
+        from unittest.mock import patch
+        import hashlib
+        module = runpy.run_path(str(ROOT / 'install-memory.py'))
+        install = module['install']
+        self.assertEqual(module['URL'], 'https://moya-rodoslovnaya.ru/assets/cheboksary-names-5903.json')
+        self.assertEqual(module['TARGET'], REF / 'cheboksary-names-5903.json')
+        sample = b'{"ok":[]}'
+        with tempfile.TemporaryDirectory() as folder, patch.dict(module['MEMORY'], HASH=hashlib.sha256(sample).hexdigest()):
+            target = Path(folder).resolve() / 'sample.json'
+            with self.assertRaises(ValueError):
+                install(target, None)
+            with self.assertRaises(ValueError):
+                install(target, lambda: b'not the index')
+            self.assertFalse(target.exists())
+            self.assertTrue(install(target, lambda: sample))
+            self.assertFalse(install(target, lambda: self.fail('unexpected download')))
+            self.assertEqual(target.read_bytes(), sample)
+            target.write_bytes(b'other')
+            with self.assertRaises(ValueError):
+                install(target, lambda: self.fail('existing file'))
+            self.assertEqual(target.read_bytes(), b'other')
+            second = target.with_name('another.json')
+            def simultaneous():
+                second.write_bytes(b'keep')
+                return sample
+            with self.assertRaises(FileExistsError):
+                install(second, simultaneous)
+            self.assertEqual(second.read_bytes(), b'keep')
+
     def test_memory(self):
         memory = runpy.run_path(str(SCRIPTS / 'memory.py'))
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
@@ -645,11 +675,29 @@ class Search(unittest.TestCase):
         result = lookup(name, query)
         self.assertEqual(result['total'], 2)
         self.assertEqual([x['page'] for x in result['items']], [228, 293])
-        self.assertEqual([x['same_name'] for x in result['items']], [12, 12])
+        self.assertEqual([x['same_name'] for x in result['items']], [13, 13])
         self.assertEqual([x['same_name_year'] for x in result['items']], [2, 2])
         self.assertEqual(lookup(name, dict(first='Иван', middle='Павлович', village='Атлашево'))['total'], 2)
         self.assertEqual(lookup(name, dict(surname='Семёнов', village='Чиршкасы'))['total'], 4)
-        self.assertEqual(lookup(name, dict(surname='Иванов', offset=324))['total'], 335)
+        last = lookup(name, dict(surname='Иванов', offset=348))
+        self.assertEqual((last['total'], len(last['items'])), (353, 5))
+        self.assertNotIn('next_offset', last)
+        maria = lookup(name, dict(surname='Николаева', first='Мария', middle='Николаевна'))
+        self.assertEqual([(x['village'], x['year'], x['page'], x['same_name'], x['same_name_year'])
+                          for x in maria['items']], [('Шишкенеры', 1921, 53, 2, 1), ('Типнеры', 1919, 253, 2, 1)])
+        self.assertEqual(lookup(name, dict(first='Мария', middle='Николаевна', village='Типнеры'))['items'],
+                         maria['items'][1:])
+        self.assertTrue(maria['items'][0]['card'].endswith('#rvk-053r46'))
+        self.assertTrue(maria['items'][1]['card'].endswith('#rvk-253r61'))
+        md = memory['report'](maria['items'])
+        self.assertEqual(md.count('узнать цену'), 2)
+        for ref in ('053r46', '253r61'):
+            self.assertIn('poisk-predkov.html?from=mcbook#rvk-' + ref, md)
+        self.assertNotIn('узнать цену', memory['report'](last['items']))
+        self.assertEqual(memory['report']([]), '')
+        self.assertEqual(lookup(name, dict(surname='Самсонова', first='Галина'))['items'][0]['page'], 34)
+        self.assertEqual(execute('memory.py', '--surname', 'Николаева', '--first', 'Мария', '--middle', 'Николаевна'),
+                         memory['report'](maria['items']))
         self.assertEqual(lookup(name, dict(village='Атлашево', council='Ошибочный')), {'items': [], 'total': 0})
         self.assertEqual(execute('memory.py', '--surname', 'Иванов', '--first', 'Андрей', '--middle', 'Иванович',
                                  '--year', '1918'), memory['report'](result['items']))

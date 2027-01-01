@@ -9,14 +9,14 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1] / "references"
-FILE = "cheboksary-given-full.json"
-HASH = "d0fb9cede8fa47f4f259a8657bcf734a85509ba2c23a6ccd473a176a8cecf3a7"
+FILE = "cheboksary-names-5903.json"
+HASH = "8a070a700f836791ce0d10c7bb7d0e5c976fd2985fc84cb5e3b71e89e309a7f4"
 HEADINGS = "c2ebe6a58af90a16de62b61653bea388f98321f80c2e5a841741f3e14656ec23"
 PDF = "https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page="
 ATLAS = "https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=mcbook#rvk-"
-SCOPE = ("Книга Памяти Чебоксарского района, 1995. Неполный указатель по текстовому слою. "
+SCOPE = ("Книга Памяти Чебоксарского района, 1995. Неполный указатель по текстовому слою, 5 903 записи. "
          "Сверьте заголовок раздела и строку по изображению. Числа совпадений относятся ко всей книге в пределах указателя. "
-         "До проверки по донесениям не объединяйте строки по ФИО, году и военкомату.")
+         "Не объединяйте строки по ФИО, году и военкомату. Сверьте адрес и родственников по донесениям.")
 
 
 def norm(text):
@@ -87,6 +87,13 @@ def report(rows):
                       f"[PDF, стр. {r['page']}, {r['column']} колонка, около {r['percent_from_top']}% сверху]({r['scan']})",
                       f"В указателе с тем же ФИО — {r['same_name']}, с тем же ФИО и годом — {r['same_name_year']}.",
                       f"[Карточка для родных и сравнение]({r['card']})", ""])
+    if len(rows) <= 3:
+        lines.extend(["## Ручная сверка по запросу", "", "Выберите одну строку. На сайте откроется черновик письма с указанием страницы и колонки. Стоимость и срок согласуются до работы.", ""])
+        for row in rows:
+            ref = row["card"].split("#")[-1]
+            link = "https://moya-rodoslovnaya.ru/poisk-predkov.html?from=mcbook#" + ref
+            lines.append(f"- [{row['village']}, {row['year']}, стр. {row['page']}, {row['column']} колонка, {row['percent_from_top']}% · узнать цену]({link})")
+        lines.append("")
     lines.extend(["## Проверка с ИИ", "", "По каждому изображению выпиши заголовок раздела, ФИО, год рождения, "
                   "военкомат, звание, дату и причину выбытия. Отметь расхождения. Если скан не открыт, "
                   "не выдавай текст указателя за прочитанную запись. Для проверки родства найди адрес и имя родного в донесении.", ""])

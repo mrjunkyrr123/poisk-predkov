@@ -17,7 +17,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.6.0"}
+info = {"name": "archive-clues", "version": "1.7.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -29,7 +29,7 @@ def text(description, **extra):
 
 
 def tool(name, description, fields, required=()):
-    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 5701 if name == "cheboksary_memory" else 354,
+    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 5903 if name == "cheboksary_memory" else 354,
                         "description": "Для продолжения передай next_offset из прошлого ответа."}
     return {"name": name, "description": description,
             "inputSchema": {"type": "object", "properties": fields,
@@ -45,7 +45,7 @@ tools = [
           "second": text("Другая фамилия на том же снимке, например Боруцкого. Нужен также mark."),
           "street": text("Улица или фрагмент адреса ателье, например Миллионная.")}),
     tool("cheboksary_memory", "Книга Памяти Чебоксарского района, 1995. "
-         "Локальный неполный указатель. Нужен хотя бы один именной или географический признак. "
+         "Неполный указатель, 5 903 записи. Нужен хотя бы один именной или географический признак. "
          "В ZIP с сайта данные уже есть, для версии из GitHub добавьте указатель по MCP.md.",
          {"surname": text("Фамилия, например Иванов."), "first": text("Имя, например Андрей."),
           "middle": text("Отчество."), "village": text("Название села или деревни, например Кугеси."),

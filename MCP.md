@@ -1,6 +1,6 @@
 # Как искать предков в Codex и Claude Code
 
-Бесплатный навык archive-clues от проекта «Моя родословная». Версия 1.6.0 от 31 декабря 2026 года. [Альтернативная сборка с сайта, ZIP](https://moya-rodoslovnaya.ru/assets/archive-clues.zip).
+Бесплатный навык archive-clues от проекта «Моя родословная». Версия 1.7.0 от 1 января 2027 года. [Альтернативная сборка с сайта, ZIP](https://moya-rodoslovnaya.ru/assets/archive-clues.zip).
 
 <a id="claude-plugin"></a>
 
@@ -107,9 +107,17 @@ python -I -S -B -X utf8 archive-clues/scripts/photos.py --mark Фишер --seco
 
 ## Как найти участника войны по фамилии и деревне
 
-В [полном комплекте](https://moya-rodoslovnaya.ru/assets/archive-clues.zip) есть указатель к [Книге Памяти Чебоксарского района 1995 года](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf). В нём 5 701 строка из 189 разделов. Это неполная выборка по распознанному тексту. Поиск работает без сети. Ссылки на изображения открываются в интернете.
+В [полном комплекте](https://moya-rodoslovnaya.ru/assets/archive-clues.zip) есть указатель к [Книге Памяти Чебоксарского района 1995 года](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf). В нём 5 903 строки из 189 разделов. Это неполная выборка по распознанному тексту. Поиск работает без сети. Ссылки на изображения открываются в интернете.
 
-**Если вы установили навык из GitHub**, добавьте [файл указателя](https://moya-rodoslovnaya.ru/assets/cheboksary-given-full.json) в папку `archive-clues/references` под именем `cheboksary-given-full.json`. Из ZIP с сайта ничего добавлять не нужно. Для других типов поиска установка указателя необязательна.
+Если вы распаковали исходники GitHub, из корневой папки проекта можно установить указатель одной командой.
+
+~~~sh
+python -I -S -B install-memory.py --download
+~~~
+
+Команда обращается только за общим указателем на сайте проекта, проверяет контрольную сумму и сохраняет файл в папку навыка. Для повторной проверки без сети запустите её без аргументов. Старые файлы сохраняются. Если вы пользуетесь уже установленной копией навыка, положите файл в папку references именно этой копии и перезапустите помощника.
+
+**Для установки вручную** добавьте [файл указателя](https://moya-rodoslovnaya.ru/assets/cheboksary-names-5903.json) в папку `archive-clues/references` под именем `cheboksary-names-5903.json`. Из ZIP с сайта ничего добавлять не нужно. Для других типов поиска установка указателя необязательна.
 
 Запустите из папки с каталогом `archive-clues`. Для вывода на экран уберите `--save ivanov.md`. Существующие файлы остаются без изменений.
 
@@ -123,6 +131,14 @@ python -I -S -B archive-clues/scripts/memory.py --first Иван --middle Пав
 > Через cheboksary_memory найди все строки об Андрее Ивановиче Иванове 1918 года рождения. Сравни деревни, покажи страницы книги и ссылки на карточки. Оставь записи раздельными до проверки донесений.
 
 [Большое Янгильдино](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-228r84) и [Мерешпоси](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-293l59) дают две строки. В [первой](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page=228) указан рядовой, во [второй](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page=293) младший лейтенант. Указатель помогает найти эти страницы. Звания проверены на изображениях, поисковая программа их не считывает.
+
+Для проверки женской фамилии попробуйте поиск по двум полным тёзкам.
+
+~~~sh
+python -I -S -B archive-clues/scripts/memory.py --surname Николаева --first Мария --middle Николаевна --save maria.md
+~~~
+
+В [Шишкенерах](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-053r46) указан 1921 год рождения, в [Типнерах](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-253r61) 1919 год. Сверьте заголовки и строки на страницах 53 и 253 PDF. Военкомат совпадает. Записи сохраните раздельно, пока не найдёте документы об адресе семьи.
 
 Можно искать по одному или нескольким полям. `surname` — фамилия, `first` — имя, `middle` — отчество, `village` — село или деревня, `council` — сельсовет, `year` — год рождения. Для терминала добавьте перед полем два дефиса. Укажите хотя бы один признак помимо года. Слова сравниваются целиком, «ё» и «е» равнозначны. В MCP передавайте `next_offset` как `offset` для следующей страницы. `total` — размер выборки, `same_name` и `same_name_year` показывают число строк со сходными признаками во всём указателе, включая выбранную строку. Число записей не определяет число людей.
 

@@ -238,6 +238,10 @@ REVIEWED = {'М6':82,'Ж55':57,'Ж64':70,'М46':30,'М60':72,'М121':80,'Ж145':
 
 def review_note(row):
     n = row['number']
+    if n == 'М31':
+        return 'Имя отца спорное. В указателе Иосиф, при повторном чтении Иоанн. Проверьте по скану и другой записи этой семьи.'
+    if n == 'М123':
+        return 'Даты рождения и крещения в выписках расходятся. Сверьте обе цифры на скане.'
     if n not in REVIEWED:
         return ''
     text = f'Фамилия отца по повторному чтению. Слева в {REVIEWED[n]}% от верха скана.'
@@ -299,6 +303,8 @@ def find_records(book, *, number="", scan=None, child="", father="", mother="", 
             continue
         if not all(key(row[k]) in v or (
             k == "child" and row["number"] == "Ж168" and "пелагия" in v
+        ) or (
+            k == "father" and row["number"] == "М31" and v.intersection({"иоанн", "иван", "осип"})
         ) for k, v in names.items()):
             continue
         reasons = []
@@ -342,7 +348,8 @@ def gap_line(row):
     leaf = int(row["leaf"])
     born, baptized = (date.fromisoformat(row[k]) for k in ("birth", "baptism"))
     mother = row["mother"] or "имя не внесено"
-    return (f"- {row['number']} · {row['child']} · отец {row['father']} · мать {mother}. "
+    father = 'Иосиф или Иоанн (спорно, сверьте по скану)' if row["number"] == "М31" else row["father"]
+    return (f"- {row['number']} · {row['child']} · отец {father} · мать {mother}. "
             f"В указателе нет фамилии отца. Рождение {born:%d.%m.%Y}, крещение {baptized:%d.%m.%Y} "
             f"по старому стилю. [ГАСО, ф. 6, оп. 11, д. 403, л. {leaf} об. — {leaf+1}]({row['url']}) · "
             f"[Карточка и сверка записи]({card_url(row['number'])})")
@@ -367,6 +374,8 @@ def render(hits, gaps=()):
             yield "Совпадение по дате — " + " или ".join(reasons) + "."
         yield from date_lines(row)
         for col, label in (("father", "Имя отца"), ("mother", "Имя матери")):
+            if col=="father" and row["number"]=="М31":
+                continue  # Both readings appear in the review note.
             yield f"- {label} — " + (row[col] or "нет в указателе") + "."
         yield f"- [Карточка и сверка записи]({card_url(row['number'])})"
         if row["father_surname"]:
@@ -478,7 +487,7 @@ def batch(path, *, include_unread=False):
                     out.append(f"- Запрос {n}{why}.")
                 out.extend(date_lines(row))
                 for col, role in (("father", "Отец"), ("mother", "Мать")):
-                    if row[col]:
+                    if row[col] and not (col=="father" and row["number"]=="М31"):
                         out.append(f"- {role} — {row[col]}.")
                 if row["father_surname"]:
                     out.append(f"- Фамилия отца по указателю — {row['father_surname']}.")

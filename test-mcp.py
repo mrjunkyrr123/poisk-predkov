@@ -417,7 +417,7 @@ class Search(unittest.TestCase):
     def test_additions(self):
         mod=runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
         reviewed = {r['number'] for r in mod['book'] if mod['find']['review_note'](r)}
-        self.assertEqual(reviewed,set('М6 Ж55 Ж64 М46 М60 М121 Ж145 Ж168 М161'.split()))
+        self.assertEqual(reviewed,set('М6 Ж55 Ж64 М46 М60 М121 Ж145 Ж168 М161 М31 М123'.split()))
         for child in ('Пелагия','Клавдия'):
             hits=mod['lookup']('sergi_baptisms',dict(child=child,surname='Гаврилова'))
             self.assertEqual(hits['total'],1)
@@ -427,6 +427,21 @@ class Search(unittest.TestCase):
             self.assertIn('31%',item['review_note'])
         for n in ('М6','Ж64'):
             self.assertIn('Имя матери',mod['lookup']('sergi_baptisms',dict(number=n))['items'][0]['review_note'])
+
+    def test_disputed_father(self):
+        mod=runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))
+        fn=mod['lookup']
+        for name in ('Иосиф','Осип','Иван','Иоанн'):
+            item=fn('sergi_baptisms',dict(number='М31',father=name))['items'][0]
+            self.assertTrue(item['father_disputed'])
+            self.assertEqual(item['father_readings'],['Иосиф','Иоанн'])
+            self.assertIn('спорное',item['review_note'])
+            self.assertEqual(item['father'],'Иосиф')
+        for father in ('Александр','Петр'):
+            self.assertEqual(fn('sergi_baptisms',dict(number='М31',father=father))['total'],0)
+        gap=fn('sergi_baptisms',dict(child='Александр',father='Иван',surname='Версия',include_unread=True))
+        self.assertIn('М31',[x['number'] for x in gap['unread_surnames'] if x.get('father_disputed')])
+        self.assertIn('расходятся',fn('sergi_baptisms',dict(number='М123'))['items'][0]['review_note'])
 
     def test_surnames(self):
         lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']

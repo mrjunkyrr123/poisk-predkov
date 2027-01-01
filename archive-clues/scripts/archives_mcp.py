@@ -116,6 +116,9 @@ def record(row, reasons):
     note = find["review_note"](row)
     if note:
         result["review_note"] = note
+    if n == "М31":
+        result["father_readings"] = ["Иосиф", "Иоанн"]
+        result["father_disputed"] = True
     for key in ("birth", "baptism"):
         pairs = [{"old": old.isoformat(), "new": (old + find["SHIFT"]).isoformat()}
                  for old in find["readings"](row, key)]

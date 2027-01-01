@@ -312,6 +312,10 @@ node test-birth-years.cjs
 
 ## Как найти награды ВОВ по фамилии и году рождения
 
+[Запрос о призыве по одной записи](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github#kadr) можно подготовить и без сети. Сохраните описание одного награждения военного времени в first.txt. Команда с `--request` выведет черновик. Для сохранения в Markdown добавьте `> request.md` в оболочке с выводом UTF-8. Скрипт ничего не отправляет.
+
+Если название военкомата отсутствует, черновик уточняет, где искать документы о поступлении на службу. Год в строке «в РККА с» и место рождения не определяют дату и место призыва. Сверьте данные с наградным листом и отдельно проверьте, где сейчас хранятся документы.
+
 [Сравнить две записи «Подвига народа»](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github) · [Пройти по ссылкам на приказы](https://moya-rodoslovnaya.ru/nagrady-po-familii.html?from=github#case)
 
 На [портале](https://podvignaroda.ru/?#tab=navPeople_search) запросы «Никулин Алексей Никитич 1923» и «Никулин Алексей Никитович 1923» 30 декабря 2026 года вернули по три документа. Без отчества нашёлся 51 документ. Медаль и орден оказались под разными отчествами. В [учётной карточке](https://podvignaroda.ru/?#id=1274835631&tab=navDetailManCard) есть ссылки на оба награждения. Для проверки посмотрите пункт 11 на кадре 30 [октябрьского дела](https://podvignaroda.ru/?#id=36246343&tab=navDetailDocument) и строку 26 на кадре 10 [февральского](https://podvignaroda.ru/?#id=21754020&tab=navDetailDocument).
@@ -320,6 +324,7 @@ node test-birth-years.cjs
 
 ```sh
 node awards.js first.txt second.txt
+node awards.js --request first.txt
 node test-awards.cjs
 ```
 

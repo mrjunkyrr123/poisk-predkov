@@ -7,7 +7,7 @@ const AwardCards=(()=>{
   function parse(raw){
     const text=raw.replace(/[\u00a0\u202f\t]/g,' ').replace(/\r/g,'').trim();
     if(text.length>30000)throw Error('Скопируйте одну карточку целиком, без соседних документов.');
-    const lines=text.split('\n').map(l=>l.trim().replace(/ +/g,' ')).filter(Boolean);
+    const lines=text.replace(/[ ]+(?=(?:Место (?:призыва|службы|рождения)|Звание|Дата подвига|№ записи):)/giu,'\n').split('\n').map(l=>l.trim().replace(/ +/g,' ')).filter(Boolean);
     const ids=[...text.matchAll(/(?:№|номер)\s*записи\s*:?\s*(\d{4,13})(?!\d)/giu)];
     if(ids.length>1)throw Error('В одном поле несколько номеров записи. Разделите документы.');
     if(/перечень наград/iu.test(text))
@@ -27,7 +27,8 @@ const AwardCards=(()=>{
         throw Error('Для записи 1985 года нужны место рождения, номер документа и полная дата в одной карточке.');
       return {id:ids.length?ids[0][1]:'',values:[...heads[0].slice(1),place,documentNo,issued],jubilee:true};
     }
-    const station=read(/Место призыва:\s*(.+)$/iu);
+    const since=read(/^в РККА с ((?:(?:\d\d|__)\.){0,2}(?:18|19)\d\d)(?: год(?:а)?| г\.?)?$/iu);
+    const station=read(/^Место призыва:\s*(.+)$/iu);
     const unit=read(/^Место службы:\s*(.+)$/iu);
     if(!station&&!unit)throw Error('Добавьте «Место службы» или «Место призыва» из описания награждения вместе с подписями полей.');
     const rank=read(/^Звание:\s*(.+)$/iu);
@@ -40,7 +41,24 @@ const AwardCards=(()=>{
     const rvk=station.split(',')[0].trim();
     const id=ids.length?ids[0][1]:'';
     const values=[...heads[0].slice(1),/(?:рвк|гвк|овк)$/iu.test(rvk)?rvk:'',code('ап|сп|иптап|гап|пап|тап|сап|мп|тп|иап|шап|бап'),code('сд|ад|тд|вдд|кд|иад|шад|бад'),rank,event];
-    return {id,values,station,unit};
+    return {id,values,station,unit,since};
+  }
+  function request(card){
+    if(card.jubilee)throw Error('Для запроса о призыве нужна запись военного времени. В юбилейной карточке указано место рождения.');
+    const {station,unit,values:v,since,id}=card;
+    const named=!!v[4]&&/^[а-яё][а-яё .0-9-]* (?:рвк|гвк|овк)$/iu.test(v[4]);
+    if(!named&&!unit)throw Error('Добавьте место службы или название военкомата из описания.');
+    if([station,unit].some(s=>s&&!/^[а-яё0-9 .,/№()«»"–—-]+$/iu.test(s)))
+      throw Error('Проверьте обозначения части и места призыва. Скопируйте их без ссылок и разметки.');
+    return ['Здравствуйте!','',
+      'Ищу сведения о службе. В описании награждения указан '+v.slice(0,3).join(' ')+', '+v[3]+' года рождения.',
+      ...(since?['В графе «в РККА с» указано '+since+'.']:[]),
+      ...(unit?['Место службы по записи — '+unit+'.']:[]),
+      ...(station?['В графе «Место призыва» записано «'+station+'».']:[]),
+      ...(id?['Источник — «Подвиг народа», запись № '+id+'.',link(id)]:[]),'',
+      named?'Подскажите, где хранятся списки призванных указанного военкомата? Можно ли проверить дату призыва и куда направили военнослужащего?':
+      'По этому описанию я не могу определить военкомат. Подскажите, в каких документах можно уточнить основание и место поступления на службу?',
+      'Если сведения хранятся у вас, как получить выписку или копию и чем нужно подтвердить родство? Если они у другого учреждения, подскажите, куда обратиться.','','Спасибо!'].join('\n');
   }
   function compare(a,b){
     if((a.id&&a.id===b.id)||(!a.id&&!b.id&&JSON.stringify(a)===JSON.stringify(b)))
@@ -66,6 +84,7 @@ const AwardCards=(()=>{
     if(diff(4))warnings.push('Военкоматы различаются. Сверьте место рождения и дату призыва.');
     if([5,6].some(diff))warnings.push('В частях есть различия. Проверьте даты службы и возможный перевод по документам.');
     if(same(4)&&same(5)&&same(6)&&norm(a.station)===norm(b.station)&&![0,1,3].some(diff))warnings.push('Совпали военкомат, полк и дивизия. В более позднем наградном листе найдите прежнюю награду и сверьте номер, дату и составителя приказа.');
+    else if(!a.values[4]&&!b.values[4]&&same(5))warnings.push('Полк совпал. Военкомат по этим описаниям определить нельзя. Сверьте строки о прежних наградах с номерами и датами приказов.');
     else if(![4,5,6].some(diff))warnings.push('Для проверки нужны дополнительные сведения. Найдите военкомат, полк и дивизию в самом документе.');
     if(same(4)&&a.station&&b.station&&norm(a.station)!==norm(b.station))warnings.push('Сокращённые названия военкоматов совпали, но описания места призыва различаются. Проверьте регион.');
     warnings.push('Звание и дата подвига могут меняться. Для вывода о родстве нужна отдельная связь с вашей семьёй.');
@@ -89,7 +108,7 @@ const AwardCards=(()=>{
     return ['# Сравнение двух описаний награждения','',
       'Сравнение выполнено по скопированному тексту. Сканы проверяются отдельно.','',
       ...[a,b].flatMap((card,i)=>['## Документ '+(i+1),'',card.id?'[Запись '+card.id+']('+link(card.id,card.jubilee)+')':'Ссылка на источник не заполнена.',
-        '',...(card.jubilee?[]:['- Место призыва — '+clean(card.station),'- Место службы — '+clean(card.unit)]),'']),
+        '',...(card.jubilee?[]:[...(card.since?['- В РККА с '+clean(card.since)]:[]),'- Место призыва — '+clean(card.station),'- Место службы — '+clean(card.unit)]),'']),
       '| Поле | 1 | 2 | Сравнение |','|---|---|---|---|',
       ...rows.map(r=>'| '+[r.label,clean(r.x),clean(r.y),r.status].join(' | ')+' |'),'','## Что проверить','',
       ...warnings.map(t=>'- '+t),'','## Задание для ИИ','',
@@ -97,19 +116,20 @@ const AwardCards=(()=>{
       a.jubilee?'Перепиши каждую карточку 1985 года отдельно. Сохрани написание ФИО, год и место рождения, номер документа, дату и номер записи. Проверь названия населённых пунктов. Не объединяй людей по совпадению имени и года. Не додумывай отсутствующие сведения.':'Прочитай каждый документ отдельно. Сохрани написание ФИО, год рождения, военкомат, часть. В позднем листе найди сведения о прежних наградах. Приведи вид награды, подразделение, номер и дату приказа с указанием строки. Сверь с ранним приказом. Не исправляй расхождения и не объединяй людей по одному имени. Если снимка нет, отметь, что его не проверял.','',
       '[Повторить сравнение](https://moya-rodoslovnaya.ru/nagrady-po-familii.html#compare)'].join('\n');
   }
-  return {parse,compare,markdown,queries,link};
+  return {parse,compare,markdown,queries,link,request};
 })();
 if(typeof module!=='undefined')module.exports=AwardCards;
 if(typeof module!=='undefined'&&typeof require==='function'&&require.main===module){
   try{
-    if(process.argv.length!==4)throw Error('Запуск командой node awards.js first.txt second.txt');
+    const single=process.argv[2]==='--request';
+    if(process.argv.length!==4)throw Error('Запустите node awards.js first.txt second.txt или node awards.js --request first.txt');
     const fs=require('node:fs');
-    const cards=process.argv.slice(2).map(p=>{
+    const cards=process.argv.slice(single?3:2).map(p=>{
       const s=fs.statSync(p);
-      if(!s.isFile()||s.size>120000)throw Error('Нужны два небольших текстовых файла в UTF-8.');
+      if(!s.isFile()||s.size>120000)throw Error('Нужен небольшой текстовый файл в UTF-8.');
       return AwardCards.parse(fs.readFileSync(p,'utf8'));
     });
-    console.log(AwardCards.markdown(...cards));
+    console.log(single?AwardCards.request(cards[0]):AwardCards.markdown(...cards));
   }catch(err){
     console.error(err.code?'Не удалось прочитать файл. Проверьте путь и права доступа.':err.message);
     process.exitCode=1;

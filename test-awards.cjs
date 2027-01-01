@@ -52,3 +52,30 @@ assert.throws(()=>compare(k,k));
  assert.equal(rows[6].status,'совпадает');
 }
 console.log('PASS 1985 entries, separate birthplaces, correct links, mixed type rejection');
+// Four public award entries with a shared line for enlistment and unit.
+const pilots=[
+  "Аверьянов Константин Антонович 1922г.р.\nЗвание: гв. лейтенант\nв РККА с 1940 года Место службы: 7 гв. шап\nДата подвига: 06.11.1943,12.12.1943,09.05.1944,26.06.1944\n№ записи: 150000208",
+  "Аверьянов Константин Антонович 1922г.р.\nЗвание: гв. ст. лейтенант\nв РККА с 1940 года Место службы: 7 гв. шап 230 шад\nДата подвига: 04.09.1944,12.09.1944\n№ записи: 34998614",
+  "Аверьянов Константин Антонович 1922г.р.\nЗвание: гв. лейтенант\nв РККА с 1940 года Место службы: 7 гв. шап 4 ВА\nДата подвига: 11.01.1944,12.04.1944,08.05.1944,09.05.1944\n№ записи: 30985076",
+  "Аверьянов Константин Антонович 1922г.р.\nЗвание: гв. мл. лейтенант\nв РККА с 1940 года Место службы: 7 гв. шап 230 шад\nДата подвига: 23.07.1943,08.08.1943-09.08.1943,22.07.1943\n№ записи: 17125468"
+];
+const batch=[examples[0],examples[2],...pilots];
+console.log(batch.filter(x=>{try{return !!parse(x)}catch{return false}}).length+'/6 accepted');
+const air=pilots.map(parse);
+assert(air.every(x=>x.values[5]==='7 гв. шап'&&!x.values[4]&&x.since==='1940'));
+assert.equal(air[1].values[6],'230 шад');
+const {request}=require('./awards.js');
+assert(request(air[0]).includes('1940')&&!request(air[0]).includes('34998614'));
+assert(!request(air[0]).includes('Кадр'));
+assert(request(a).includes('Дубьязский РВК')&&!request(a).includes('Ширинский'));
+assert(request(c).includes('Ширинский РВК')&&request(c).includes('11.1941')&&!request(c).includes('Дубьязский'));
+assert.throws(()=>request(j));
+assert.throws(()=>parse(pilots[0]+' Место службы: 15 сп'));
+assert.throws(()=>parse(pilots[0].replace('шап','шап Место службы: 15 сп')));
+assert.throws(()=>request(parse(pilots[0].replace('7 гв. шап','<script>'))));
+const kadr=parse(pilots[0].replace('Место службы:', 'Место рождения: Дмитров Место призыва: Кадр. Место службы:'));
+assert.equal(kadr.station,'Кадр.');
+assert(!request(kadr).includes('Дмитров')&&request(kadr).includes('Кадр.'));
+assert.equal(kadr.values[4],'');
+assert.equal(parse(examples[1].replace('\nМесто службы',' Место службы')).station,b.station);
+console.log('PASS service year, unit, separate enquiries and ambiguous evidence');

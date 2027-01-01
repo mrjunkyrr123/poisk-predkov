@@ -8,7 +8,7 @@
 - **[Составить запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)** по фамилии и месту. Попросите ссылки на документы и сверьте ответ с оригиналами.
 - **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. Попробуйте «Покровское», затем выберите уезд и стан. В указателе 12 уездов.
 - **[Перенести дерево из Familio, Famiry или «Древа Жизни»](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github)** через GEDCOM. Есть и [перенос из люди.json](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#people-json).
-- **[Скачать девять инструментов](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github&slot=start)** для работы без интернета · ZIP, 228 КБ. Распакуйте архив целиком и откройте `00-START.html`. Для пробы есть вымышленное дерево `example.ged`. Нейросеть в комплект не входит.
+- **[Скачать десять инструментов](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github&slot=start)** для работы без интернета · ZIP, 241 КБ. Распакуйте архив целиком и откройте `00-START.html`. Для пробы есть вымышленное дерево `example.ged` и две выписки для сравнения, `first.md` и `second.md`. Нейросеть в комплект не входит.
 
 **Codex и Claude Code** · [Установить навык](MCP.md#install) · [Подключить MCP](MCP.md) · [Пример задания](<Для ИИ.md>)
 
@@ -726,7 +726,7 @@ node cli.cjs "D:\Семья\дерево.ged" "D:\Семья\перенос-01"
 
 **Василий и Анна встречаются в десяти записях. У кого из отцов фамилия Скачков?**
 
-1. Распакуйте [ZIP с девятью инструментами](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github) и откройте `dist/prompts.html` в браузере. Нужен только этот файл. В списке выберите задание № 8.
+1. Распакуйте [ZIP с десятью инструментами](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github) и откройте `dist/prompts.html` в браузере. Нужен только этот файл. В списке выберите задание № 8.
 2. Скопируйте задание в новый чат с нейросетью. Дайте ей только задание. В самой странице есть решение.
 3. Вставьте первые три строки ответа в окно проверки. Вы увидите, какие номера пропущены, где появились лишние и обоснован ли вывод о родстве. Скачайте разбор со ссылками на сканы в Markdown.
 

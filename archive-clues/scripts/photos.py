@@ -10,7 +10,7 @@ import unicodedata
 DATA = Path(__file__).resolve().parents[1] / 'references' / 'photos.json'
 SITE = 'https://moya-rodoslovnaya.ru/'
 SOURCE = 'ghstudio'
-SCOPE = ('50 описаний из 15 городов по коллекции «История России в документах». Сверьте обе стороны своего снимка. '
+SCOPE = ('54 описания из 15 городов по коллекции «История России в документах». Сверьте обе стороны своего снимка. '
          'Адрес ателье не доказывает место съёмки или проживания семьи. Имя дарителя не определяет, кто на портрете.')
 ROLES = {'фотограф': 'Ателье', 'фотография': 'Ателье', 'фотографа': 'Ателье',
          'ателье': 'Ателье', 'фотоателье': 'Ателье', 'литография': 'Литография',
@@ -38,7 +38,7 @@ def label(text):
             initials = tokens.pop() + initials
     if not tokens or len(initials) > 2 or not (initials + ''.join(tokens)).isalpha():
         raise ValueError('Для каждой надписи укажите одну фамилию или название ателье. Можно с инициалами.')
-    return role, initials, tokens
+    return role, initials, ['рембрандт'] if tokens == ['rembrandt'] else tokens
 
 
 def matches(clue, entry):
@@ -49,8 +49,26 @@ def matches(clue, entry):
             any(words(alias) == tokens for alias in forms.split('|')))
 
 
+STUDIO_PHONES = {19427: '3939', 19513: '3939', 22490: '660', 26306: '22120', 24544: '1700'}
+
+
+def split_street(text):
+    if text is None:
+        return [], ''
+    if not isinstance(text, str) or not text.strip() or len(text) > 100:
+        raise ValueError('Укажите адрес или телефон с бланка.')
+    text = re.sub('[–—‑−‐]', '-', text.strip().lower())
+    match = re.search(r'(?:^|[\s,;])(?:телефонъ?|тел\.?|telefon|tel\.?)\s*№?\s*(\d{1,5}(?:\s*-\s*\d{1,3})?)(?=$|[\s,;.])', text)
+    if match:
+        rest = text[:match.start()] + ' ' + text[match.end():]
+        return address_keys(rest.strip()) if rest.strip() else [], re.sub(r'\D', '', match[1])
+    if re.fullmatch(r'\d{2,3}\s*-\s*\d{2}', text):
+        return [], re.sub(r'\D', '', text)
+    return address_keys(text), ''
+
+
 def address_keys(text):
-    return [re.sub(r'(ск|н)(ая|ой|ую)$', r'\1', t) for t in words(text)
+    return [re.sub(r'(ск|н)(ая|ой|ую)$', r'\1', t) for t in ('земельного' if x == 'земельнаго' else 'кантакузиных' if x == 'контакузиных' else x for x in words(text))
             if t not in ('ул', 'улица', 'дом', 'д', 'пл', 'г')]
 
 
@@ -63,14 +81,16 @@ def search(mark=None, second=None, street=None):
     if second is not None and mark is None:
         raise ValueError('Вторую надпись укажите вместе с первой.')
     clues = [label(s) for s in (mark, second) if s is not None]
-    keys = address_keys(street) if street is not None else []
-    if (street is not None and (not keys or any(k.isalpha() and len(k) < 2 for k in keys))
-            or not clues and not any(len(k) >= 4 and k.isalpha() for k in keys)):
+    keys, phone = split_street(street)
+    if (street is not None and ((not keys and not phone) or any(k.isalpha() and len(k) < 2 for k in keys))
+            or not clues and not phone and not any(len(k) >= 4 and k.isalpha() for k in keys)):
         raise ValueError('Нужна фамилия или хотя бы четыре буквы адреса ателье.')
     if len(clues) == 2 and clues[0] == clues[1]:
         raise ValueError('Повтор одной надписи не даёт второго признака.')
     results = []
     for number, city, place, note, entries in _load():
+        if phone and STUDIO_PHONES.get(number) != phone:
+            continue
         # Keep each branch address together, even on a shared mount.
         locations = place.split(' / ') if place else []
         matching = []
@@ -91,7 +111,7 @@ def search(mark=None, second=None, street=None):
         marks = [{'name': row[0], 'role': row[3], 'matched': any(i in group for group in indices)}
                  for i, row in enumerate(entries)]
         results.append({'id': number, 'url': f'https://www.hisdoc.ru/photos/{number}/',
-                        'studio': ' и '.join(r[0] for r in entries if r[3] == 'Ателье'),
+                        'studio': '«Рембрандт» И. И. Попова' if any(r[3] == 'Ателье · фотограф' for r in entries) else ' и '.join(r[0] for r in entries if r[3] == 'Ателье'),
                         'studio_city': city, 'address': place, 'matched_addresses': matching,
                         'marks': marks, 'note': note, 'address_filter': bool(keys)})
     return results
@@ -123,7 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=SCOPE, allow_abbrev=False)
     parser.add_argument('--mark', help='Например, Орловъ')
     parser.add_argument('--second', help='Другая надпись на том же бланке, например Боруцкого')
-    parser.add_argument('--street', help='Улица или часть адреса ателье')
+    parser.add_argument('--street', help='Адрес или телефон ателье, например тел. 39-39')
     parser.add_argument('--save', type=Path, help='Новый отчёт .md только при наличии совпадения')
     args = parser.parse_args()
     try:

@@ -20,7 +20,12 @@ const t=require('./transfer.js'),m=require('./media-files.js');
  assert.equal(m.compare([{kind:'path',line:9,name:'a',path:'root/a'}],collision)[0].state,'multiple');
  const partial=['','0 HEAD','1 GEDC','2 VERS 7.0','0 @F@ FAM','1 CHIL @VOID@',
     '0 @I@ INDI','1 FAMS @VOID@','0 @M@ OBJE','1 FILE media/a.jpg','2 TRAN media/a.png','0 TRLR'].join('\r\n');
- await assert.rejects(t.convert(partial));
+ const detached=await t.convert(partial);
+ assert.equal(detached.changes.people.length,1);
+ assert.equal(detached.changes.links.length,0);
+ assert.match(detached.warnings.join(' '),/пустых ссылок.* — 2/);
+ await assert.rejects(t.convert(partial.replace('FAMS @VOID@','FAMS @MISSING@')),/Несогласованная/);
+ assert.deepEqual(t.attachmentRows(partial.replace('FAMS @VOID@','FAMS @MISSING@')),detached.attachments);
  assert.deepEqual(t.attachmentRows(partial),[{line:10,kind:'path'},{line:11,kind:'path'}]);
  assert.deepEqual(t.attachmentRows('0 HEAD\n0 @M@ OBJE\n1 FILE https://host.test/photo\n0 TRLR'),[{line:3,kind:'web'}]);
  assert.throws(()=>t.attachmentRows('0 HEAD\n0 @M@ OBJE\n1 FILE a.jpg'));

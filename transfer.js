@@ -42,8 +42,26 @@ const Transfer=(()=>{
  function parse(text,reviewOnly=false){
    const {roots,ids,stats}=structure(text);
    const people=roots.filter(x=>x.tag==='INDI'),families=roots.filter(x=>x.tag==='FAM');
-   if(!people.length||people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
-   for(const rec of people.concat(families))if(!rec.id)throw Error('Нет номера карточки на строке '+rec.line+'.');
+   if(!people.length)throw Error('В GEDCOM нет карточек людей. Выберите выгрузку с данными дерева.');
+   if(people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
+   const version7=/^7(?:\.\d+){0,2}$/.test(get(one(roots[0],'GEDC'),'VERS'));
+   let anonymous=0,emptyPointers=0;
+   if(version7&&ids.has('@VOID@'))throw Error('В GEDCOM 7 пустая ссылка не может служить номером карточки.');
+   for(const rec of people.concat(families)){
+     if(!rec.id){
+       if(!version7)throw Error('Нет номера карточки на строке '+rec.line+'.');
+       // GEDCOM 7 permits unreferenced records without an Xref. Symbols
+       // cannot collide with any real or missing textual pointer.
+       rec.id=Symbol();ids.set(rec.id,rec);anonymous++;
+     }
+     if(version7){
+       const roles=rec.tag==='FAM'?['HUSB','WIFE','CHIL']:['FAMC','FAMS'];
+       rec.kids=rec.kids.filter(t=>{
+         if(t.value!=='@VOID@'||!roles.includes(t.tag))return true;
+         emptyPointers++;return false;
+       });
+     }
+   }
    for(const f of families){
      f.children=new Set(many(f,'CHIL').map(x=>x.value));
      f.adults=new Set([...many(f,'HUSB'),...many(f,'WIFE')].map(x=>x.value));
@@ -67,7 +85,7 @@ const Transfer=(()=>{
      }
      for(const key of r.adoptions.keys())if(!ids.get(key)?.children?.has(r.id))r.special=true;
    }
-   return {people,families,ids,stats,roots};
+   return {people,families,ids,stats,roots,anonymous,emptyPointers};
  }
  // A household, an adoption and a birth are different facts. A note can
  // flag a conflict but cannot establish a relationship or identify an adult.
@@ -161,7 +179,7 @@ const Transfer=(()=>{
    text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
    const offset=(text.slice(0,text.length-text.trimStart().length).match(/\n/g)||[]).length;
    text=text.trim();
-   const {people,families,ids,stats,roots}=parse(text);
+   const {people,families,ids,stats,roots,anonymous,emptyPointers}=parse(text);
    const attachments=mediaChecklist(roots,ids,offset),marriages=new Map();
    const flags=roleChecks({people,families,ids}),reviews=[];
    const childFamilies=new Map();
@@ -172,6 +190,8 @@ const Transfer=(()=>{
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
    const prefix='person-ged-'+Array.from(new Uint8Array(digest).slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')+'-';
    const byId=new Map(),warnings=new Set(),seen=new Set(),parents=new Map();
+   if(anonymous)warnings.add('GEDCOM 7 · записей без кода — '+anonymous+'. Учитываем их отдельно, без сопоставления по имени.');
+   if(emptyPointers)warnings.add('GEDCOM 7 · пустых ссылок на семью или человека — '+emptyPointers+'. По ним связи не добавлялись.');
    const changes={version:3,people:[],links:[],profiles:{},albums:{},evidence:{},trash:{}};
    for(const [i,r] of people.entries()){
      const n=one(r,'NAME'),pieces=(n?.value||'').split('/');

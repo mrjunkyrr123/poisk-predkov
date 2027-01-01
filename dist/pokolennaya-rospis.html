@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JjuzZn6rP2zwNSDInXTpAsSvtjmEOBrT2LYMKyV3D3E='; style-src 'sha256-LvriojugixsaMgO0JHCuVrY3YspbgZGRjNgiLDLcJgc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jjoshAbysVjQB7A19sb8iKUuamWWAeruSowZfNektqs='; style-src 'sha256-LvriojugixsaMgO0JHCuVrY3YspbgZGRjNgiLDLcJgc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Веер предков и поколенная роспись из GEDCOM бесплатно</title>
 <meta name="description" content="Постройте веерное дерево из GEDCOM. Сравните две ветки, повторяющиеся имена и общих предков. Скачайте схему в SVG или ветки в Markdown. Файл остаётся на устройстве.">
@@ -115,8 +115,8 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <div><small>Без регистрации · бесплатно</small>
 <h1>Веер предков <em>и роспись</em></h1>
 <p>Откройте дерево из GEDCOM. Посмотрите, сколько поколений в каждой ветке и у каких связей стоит проверить документы. Скачайте схему или список родственников.</p>
-<div class="buttons"><input id="file" type="file" accept=".ged,.gedcom"><label for="file" class="button primary">Выбрать файл .ged</label><button id="demo">Открыть пример</button></div>
-<p class="fine">До 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
+<div class="buttons"><input id="file" type="file" accept=".ged,.gedcom,.zip,.gdz"><label for="file" class="button primary">Выбрать .ged или ZIP</label><button id="demo">Открыть пример</button></div>
+<p class="fine">Можно открыть ZIP с одним деревом или GEDZIP (.gdz). Дерево до 6 МБ и 2 000 человек. Файл остаётся на устройстве.</p>
 <button type="button" id="common-demo">Сравнить две ветки и найти общую прапрабабушку →</button>
 <p class="fine">Ещё нет файла? <a href="https://moya-rodoslovnaya.ru/#sketch" id="start-sketch" target="_blank" rel="noopener noreferrer">Составить дерево на три поколения</a>. Укажите хотя бы одного родителя и скачайте GEDCOM.</p>
 <button id="clear" hidden>Очистить данные</button><div role="alert" id="err"></div>
@@ -189,7 +189,7 @@ article{margin:10px 0;background:#fffdf6;border-left:3px solid #6b9477;padding:1
 <details><summary>Как проверить, что в дереве 19 поколений?</summary><p>Если считать себя первым поколением, до девятнадцатого нужно пройти 18 связей. Столько может быть в одной ветке, даже когда в остальных неизвестны уже бабушки и дедушки. Скачайте самую длинную ветку в Markdown. Проверьте каждую пару по документам.</p><p>Веер показывает до шести поколений одновременно. Чтобы продолжить, выберите предка и поставьте его в центр. В списке один человек учтён в ближайшем поколении. Веер показывает каждое его место, поэтому длина отдельных цепочек может отличаться.</p></details>
 <details><summary>Могут ли крёстные оказаться братом и сестрой?</summary><p>В записи о крещении Михаила в 1916 году указано, чьи дети Павел и Антонина. Откройте обе ветки и переключитесь с отца на мать. Проверьте формулировку по снимку книги. В другом документе роль крёстного сама по себе родства не доказывает.</p><a href="?example=book#m148" target="_blank" rel="noopener noreferrer">Открыть пример из Верхних Серёг ↗</a></details>
 <details><summary>Как проверить пример с Анной?</summary><p>Откройте пример с Еленой. У Анны под № 3 в учебном файле указаны родители № 6 и № 7, но нет ссылки на запись о её рождении. Разверните третье поколение. Обе связи отмечены для сверки. Теперь выберите Михаила под № 6 и переключитесь на потомков. Увидите Анну и её дочь Елену. Имена вымышлены.</p></details>
-<details><summary>Где взять файл семейного дерева?</summary><p>Выберите текстовую выгрузку GEDCOM. Если скачан ZIP, распакуйте его и найдите файл .ged. <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#guide">Инструкции для Familio, Famiry и «Древа Жизни»</a>. Там же можно <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#sheet">распечатать схему на А4</a>.</p></details>
+<details><summary>Где взять файл семейного дерева?</summary><p>Выберите текстовую выгрузку GEDCOM. Если в ZIP один файл .ged, выберите ZIP целиком. Если деревьев несколько, распакуйте архив и выберите нужное. <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#guide">Инструкции для Familio, Famiry и «Древа Жизни»</a>. Там же можно <a href="https://moya-rodoslovnaya.ru/assets/pereezd.html#sheet">распечатать схему на А4</a>.</p></details>
 <details><summary>Почему некоторые люди пропущены?</summary><p>В выбранном направлении учитываются только связи ребёнка с родителями. Братья, сёстры и супруги сами по себе в этот список не входят. Для включения связи требуются встречные записи ребёнка и семьи. В схеме с главной страницы каждый родитель записан отдельно. Обе связи попадут в роспись, если при выгрузке вы отметили родство по рождению. Неоднозначные семьи и оспоренные связи проверьте отдельно. Приёмные связи помечены.</p></details>
 <details><summary>Как использовать роспись с ИИ?</summary><p>Файл Markdown открывается в обычном текстовом редакторе. В нём есть номера строк GEDCOM, список проверок и задание для чтения документа. Для ИИ подготовьте обезличенный фрагмент со всеми нужными заголовками. Проверьте цитаты по скану. Программа работает без подключения к модели.</p><a href="https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html">Как проверить расшифровку по скану →</a></details>
 </section>
@@ -246,8 +246,26 @@ const Transfer=(()=>{
  function parse(text,reviewOnly=false){
    const {roots,ids,stats}=structure(text);
    const people=roots.filter(x=>x.tag==='INDI'),families=roots.filter(x=>x.tag==='FAM');
-   if(!people.length||people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
-   for(const rec of people.concat(families))if(!rec.id)throw Error('Нет номера карточки на строке '+rec.line+'.');
+   if(!people.length)throw Error('В GEDCOM нет карточек людей. Выберите выгрузку с данными дерева.');
+   if(people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
+   const version7=/^7(?:\.\d+){0,2}$/.test(get(one(roots[0],'GEDC'),'VERS'));
+   let anonymous=0,emptyPointers=0;
+   if(version7&&ids.has('@VOID@'))throw Error('В GEDCOM 7 пустая ссылка не может служить номером карточки.');
+   for(const rec of people.concat(families)){
+     if(!rec.id){
+       if(!version7)throw Error('Нет номера карточки на строке '+rec.line+'.');
+       // GEDCOM 7 permits unreferenced records without an Xref. Symbols
+       // cannot collide with any real or missing textual pointer.
+       rec.id=Symbol();ids.set(rec.id,rec);anonymous++;
+     }
+     if(version7){
+       const roles=rec.tag==='FAM'?['HUSB','WIFE','CHIL']:['FAMC','FAMS'];
+       rec.kids=rec.kids.filter(t=>{
+         if(t.value!=='@VOID@'||!roles.includes(t.tag))return true;
+         emptyPointers++;return false;
+       });
+     }
+   }
    for(const f of families){
      f.children=new Set(many(f,'CHIL').map(x=>x.value));
      f.adults=new Set([...many(f,'HUSB'),...many(f,'WIFE')].map(x=>x.value));
@@ -271,7 +289,7 @@ const Transfer=(()=>{
      }
      for(const key of r.adoptions.keys())if(!ids.get(key)?.children?.has(r.id))r.special=true;
    }
-   return {people,families,ids,stats,roots};
+   return {people,families,ids,stats,roots,anonymous,emptyPointers};
  }
  // A household, an adoption and a birth are different facts. A note can
  // flag a conflict but cannot establish a relationship or identify an adult.
@@ -365,7 +383,7 @@ const Transfer=(()=>{
    text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
    const offset=(text.slice(0,text.length-text.trimStart().length).match(/\n/g)||[]).length;
    text=text.trim();
-   const {people,families,ids,stats,roots}=parse(text);
+   const {people,families,ids,stats,roots,anonymous,emptyPointers}=parse(text);
    const attachments=mediaChecklist(roots,ids,offset),marriages=new Map();
    const flags=roleChecks({people,families,ids}),reviews=[];
    const childFamilies=new Map();
@@ -376,6 +394,8 @@ const Transfer=(()=>{
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
    const prefix='person-ged-'+Array.from(new Uint8Array(digest).slice(0,12),b=>b.toString(16).padStart(2,'0')).join('')+'-';
    const byId=new Map(),warnings=new Set(),seen=new Set(),parents=new Map();
+   if(anonymous)warnings.add('GEDCOM 7 · записей без кода — '+anonymous+'. Учитываем их отдельно, без сопоставления по имени.');
+   if(emptyPointers)warnings.add('GEDCOM 7 · пустых ссылок на семью или человека — '+emptyPointers+'. По ним связи не добавлялись.');
    const changes={version:3,people:[],links:[],profiles:{},albums:{},evidence:{},trash:{}};
    for(const [i,r] of people.entries()){
      const n=one(r,'NAME'),pieces=(n?.value||'').split('/');
@@ -452,6 +472,110 @@ const Transfer=(()=>{
  return {decode,parse,convert,MAX,attachmentRows,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
+;
+'use strict';
+// Browser-only GEDCOM reader. Read directory metadata and one entry, never create
+// paths or unpack the other entries. Classic ZIP only (APPNOTE 4.3.7, 4.3.12, 4.3.16).
+const GedInput=(()=>{
+ const invalid='Не удалось проверить ZIP. Сохраните исходник и выберите отдельно распакованный файл .ged.';
+ const large='Для проверки выберите дерево до 6 МБ после распаковки.';
+ const locked='Дерево защищено паролем. Распакуйте архив у себя и выберите .ged. Пароль здесь не нужен.';
+ function check(ok){if(!ok)throw Error(invalid)}
+ async function part(file,start,size){
+   check(start>=0&&size>=0&&start+size<=file.size);
+   const v=new DataView(await file.slice(start,start+size).arrayBuffer());
+   check(v.byteLength===size);
+   return v;
+ }
+ const short=(v,i)=>v.getUint16(i,true);
+ const word=(v,i)=>v.getUint32(i,true);
+ const table=Uint32Array.from({length:256},(_,c)=>{
+   for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);
+   return c;
+ });
+ function crc(bytes){
+   let c=0xffffffff;
+   for(const b of bytes)c=(c>>>8)^table[(c^b)&255];
+   return (c^0xffffffff)>>>0;
+ }
+ async function inflate(blob,size){
+   let ds;
+   try{ds=new DecompressionStream('deflate-raw')}
+   catch{throw Error('Браузер не поддерживает распаковку. Выберите извлечённый файл .ged.')}
+   const reader=blob.stream().pipeThrough(ds).getReader();
+   const bytes=new Uint8Array(size);
+   let pos=0;
+   try{
+     for(;;){
+       const {done,value}=await reader.read();
+       if(done)break;
+       check(value.byteLength<=size-pos);
+       bytes.set(value,pos);pos+=value.byteLength;
+     }
+     check(pos===size);
+     return bytes;
+   }catch{
+     await reader.cancel().catch(()=>{});
+     throw Error(invalid);
+   }finally{reader.releaseLock()}
+ }
+ async function archived(file,max,gdz){
+   if(file.size>0xffffffff)throw Error('Для большого архива выберите извлечённый файл .ged.');
+   const offset=Math.max(0,file.size-65557);
+   const tail=await part(file,offset,file.size-offset);
+   let end=tail.byteLength-22;
+   while(end>=0&&(word(tail,end)!==0x06054b50||end+22+short(tail,end+20)!==tail.byteLength))end--;
+   check(end>=0);
+   const count=short(tail,end+10),len=word(tail,end+12),start=word(tail,end+16);
+   check(!short(tail,end+4)&&!short(tail,end+6)&&short(tail,end+8)===count);
+   check(start+len===offset+end&&len<=8*1024*1024&&count<65535&&count*46<=len);
+   const dir=await part(file,start,len);
+   let i=0,entry;
+   for(let n=0;n<count;n++){
+     check(i+46<=len&&word(dir,i)===0x02014b50&&!short(dir,i+34));
+     const k=short(dir,i+28),next=i+46+k+short(dir,i+30)+short(dir,i+32);
+     check(k&&next<=len);
+     // Match ASCII extensions on bytes. Only inspect names locally, never display them.
+     const name=new Uint8Array(dir.buffer,i+46,k);
+     const path=new TextDecoder('windows-1252').decode(name).replaceAll('\\','/');
+     const candidate=gdz?path==='gedcom.ged':/\.(?:ged|gedcom)$/i.test(path)&&
+        !/(?:^|\/)(?:__MACOSX\/|\._[^/]*$)/i.test(path);
+     if(candidate){
+       if(entry)throw Error('В ZIP несколько деревьев. Распакуйте архив и выберите нужный файл .ged.');
+       check(!path.includes('\0')&&!path.split('/').some(s=>!s||s==='.'||s==='..')&&!/^[a-z]:/i.test(path));
+       entry={name,flags:short(dir,i+8),method:short(dir,i+10),crc:word(dir,i+16),
+              packed:word(dir,i+20),size:word(dir,i+24),at:word(dir,i+42)};
+     }
+     i=next;
+   }
+   check(i===len);
+   if(!entry)throw Error(gdz?'В GEDZIP нужен gedcom.ged в корне архива.':'В ZIP нет файла .ged или .gedcom. Выберите архив с выгрузкой дерева.');
+   const {flags,method,packed,size,at,name}=entry;
+   if(flags&0x2041)throw Error(locked);
+   if(size>max||packed>max+65536)throw Error(large);
+   check(size&&packed&&!(flags&~0x080e)&&(method===0||method===8)&&at+30<=start);
+   const header=await part(file,at,30);
+   check(word(header,0)===0x04034b50&&short(header,6)===flags&&short(header,8)===method);
+   if(!(flags&8))check(word(header,14)===entry.crc&&word(header,18)===packed&&word(header,22)===size);
+   const data=at+30+name.length+short(header,28);
+   check(short(header,26)===name.length&&data+packed<=start);
+   const local=await part(file,at+30,name.length);
+   check(name.every((b,j)=>b===local.getUint8(j)));
+   const blob=file.slice(data,data+packed);
+   if(method===0)check(packed===size);
+   const bytes=method===0?new Uint8Array(await blob.arrayBuffer()):await inflate(blob,size);
+   check(bytes.length===size&&crc(bytes)===entry.crc);
+   return bytes.buffer;
+ }
+ async function read(file,max){
+   const zipped=/\.(zip|gdz)$/i.test(file.name);
+   if(!zipped&&file.size>max)throw Error(large);
+   const buffer=zipped?await archived(file,max,/\.gdz$/i.test(file.name)):await file.arrayBuffer();
+   return {buffer,zipped};
+ }
+ return {read};
+})();
+if(typeof module!=='undefined')module.exports=GedInput;
 ;
 'use strict';
 // A source on an event is a lead. It never authenticates the parent.
@@ -1326,9 +1450,9 @@ async function run(file,shared=false){
  reset();
  const seq=serial;
  try{
-   if(file&&file.size>Transfer.MAX)throw Error('Выберите файл до 6 МБ.');
+   const input=file?await GedInput.read(file,Transfer.MAX):null;
    const record=shared==='m148';
-   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared==='branches'?
+   const raw=file?Transfer.decode(input.buffer):record?SharedRoots.record():shared==='branches'?
      SharedRoots.example().replace('Нина','Анна').replace('Мария','Анна'):shared?SharedRoots.example():FamilySheet.example();
    if(seq!==serial)return;
    let names=[];

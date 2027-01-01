@@ -31,6 +31,7 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ el('unpacked').hidden=true;el('save-ged').onclick=null;
  el('note-again').hidden=true;el('note-again').onclick=null;
  el('note-fix').hidden=true;el('note-lines').textContent='';
  el('note-check').onclick=el('note-save').onclick=null;
@@ -439,8 +440,8 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
  reset();const current=ticket;
  let buffer;
  try {
-   if(file&&file.size>Transfer.MAX)throw Error('Выберите ветку до 6 МБ.');
-   if(file)buffer=await file.arrayBuffer();
+   const input=file?await GedInput.read(file,Transfer.MAX):null;
+   buffer=input?.buffer;
    if(ticket!==current)return;
    const text=file?Transfer.decode(buffer):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='roles'?roleExample:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
@@ -449,6 +450,10 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
    if(ticket!==current)return;
    const {people,links}=changes;
    const sample=repair==='sample',own=!!file&&!sample;
+   if(input?.zipped){
+     el('unpacked').hidden=false;
+     el('save-ged').onclick=()=>download('Исходное дерево.ged',buffer,'application/octet-stream');
+   }
    if(sample||repair==='copy'){
      el('note-again').hidden=false;
      el('note-again').onclick=()=>download('Проверка примечаний.ged',buffer,'application/octet-stream');

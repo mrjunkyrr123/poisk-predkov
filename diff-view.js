@@ -65,8 +65,7 @@ const CompareView=(()=>{
    const data=[];
    for(const [i,file] of files.entries()){
      try{
-       if(file.size>Transfer.MAX)throw Error('Максимум 6 МБ на файл.');
-       const buf=await file.arrayBuffer();
+       const {buffer:buf}=await GedInput.read(file,Transfer.MAX);
        if(seq!==current)return;
        data.push(GedDiff.scan(Transfer.decode(buf),Transfer));
      }catch(e){

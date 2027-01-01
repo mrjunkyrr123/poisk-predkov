@@ -12,8 +12,8 @@
 <a id="without-file" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#familiya" target="_blank" rel="noopener noreferrer">Нет файла? Начать с фамилии ↗</a>
 <a id="before-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки ↗</a>
 </div>
-<section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
-<p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<section class="pick" id="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom,.zip,.gdz"><label for="file">Выбрать .ged или ZIP</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
+<p class="muted">Откройте .ged, ZIP с одним деревом или GEDZIP (.gdz). До 6 МБ и 2 000 человек в самом дереве. Имена и заметки остаются на устройстве.</p>
 <details id="people-json">
 <summary>Из люди.json в GEDCOM · дерево из чата с ИИ</summary>
 <p>Для файла по образцу «Родословная by Tetyurkin». Посмотрите, чем обоснована каждая связь, и отметьте только проверенных по документу родителей.</p>
@@ -36,9 +36,9 @@
 </details>
 <details id="compare">
 <summary>Сравнить два файла GEDCOM перед обновлением дерева</summary>
-<p>Даже при равном числе людей карточки могут отличаться. Выберите старую и новую выгрузку одного дерева. Каждый файл до 6 МБ и 2 000 человек. Сравнение работает на устройстве.</p>
-<div class="row"><input type="file" id="diff-old" accept=".ged,.gedcom"><label for="diff-old">1. Старый файл</label>
-<input type="file" id="diff-new" accept=".ged,.gedcom"><label for="diff-new">2. Новый файл</label>
+<p>Даже при равном числе людей карточки могут отличаться. Выберите старую и новую выгрузку одного дерева. Можно сравнить .ged, ZIP и GEDZIP в любой паре. Каждое дерево до 6 МБ и 2 000 человек. Сравнение работает на устройстве.</p>
+<div class="row"><input type="file" id="diff-old" accept=".ged,.gedcom,.zip,.gdz"><label for="diff-old">1. Старый файл</label>
+<input type="file" id="diff-new" accept=".ged,.gedcom,.zip,.gdz"><label for="diff-new">2. Новый файл</label>
 <button id="diff-demo">Попробовать на примере</button></div>
 <button id="diff-style">Два разных года, один день · пример</button>
 <p id="diff-msg" role="status"></p>
@@ -73,7 +73,7 @@
 <p class="try"><b>Можно ли проследить родство до прадеда?</b><br>В учебной ветке четыре поколения. Найдите шаг, на котором теряется след документов.</p>
 <button id="branch">Проверить четыре поколения</button>
 <button id="quay">Оценки источников в дереве ИИ</button>
-<details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. Если скачан ZIP, распакуйте его и выберите .ged. Сохраните исходник отдельно.</p></details>
+<details><summary>Как скачать дерево из Familio?</summary><p>Откройте <a href="https://gedcom.familio.org/export_ged/" target="_blank" rel="noopener noreferrer">выгрузку GEDCOM ↗</a> в своём аккаунте. Нажмите «Создать». Когда выгрузка будет готова, скачайте её из списка. ZIP с одним файлом .ged можно выбрать целиком. Сохраните исходник отдельно.</p></details>
 <details><summary>Как скачать дерево из Famiry?</summary><p>На доске дерева откройте «Загрузить» → «Данные» → «Экспорт GEDCOM». Для выгрузки нужен расширенный тариф Famiry. <a href="https://famiry.ru/blog/p/346-backup" target="_blank" rel="noopener noreferrer">Инструкция Famiry ↗</a></p><p>Выберите полученный .ged. Если у вас только PDF или картинка, попробуйте учебный пример. Для проверки файла платить здесь не нужно.</p></details>
 <details id="note-repair"><summary>Файл GEDCOM не открывается из-за примечания?</summary>
 <p>Выберите .ged выше. Для GEDCOM 5.5 и 5.5.1 в UTF-8 проверим, не разделилась ли буква между строками и есть ли HTML-абзацы без номера уровня. Такое встречается в выгрузках MyHeritage. Если получится восстановить текст, предложим отдельную копию.</p>
@@ -86,6 +86,9 @@
 <div class="row"><button id="note-check" type="button">Проверить копию</button><button id="note-save" type="button">Скачать копию .ged</button></div>
 </div></section>
 <div id="result" hidden><h2 id="status" tabindex="-1"></h2>
+<div id="unpacked" hidden>
+<p>Открыли дерево из архива. Фотографии остались внутри. Сохраните исходный архив и, если нужен личный кабинет, скачайте файл дерева с именами.</p>
+<button type="button" id="save-ged">Скачать исходный .ged с именами</button></div>
 <button type="button" id="note-again" hidden>Скачать копию с правкой .ged</button>
 <section id="roles-review" hidden aria-labelledby="role-title">
 <small>Проверка связей</small>
@@ -190,7 +193,7 @@
 <p>Заметки, документы, фото и ссылки на них, даты браков, дополнительные имена, прочие нестандартные поля и события не копируются. Фамилии из поля _MARNM сохраняются в тексте карточки. Сохраните их отдельно. Ссылка на фото может перестать работать.</p><div id="warnings"></div>
 <p>Совпадение имени не объединяет людей. Перед переносом сравните исходный GEDCOM в разделе «Связи» общего архива. В изменённой выгрузке номера карточек могут отличаться.</p></section>
 <section id="personal"><h2>Создать личный архив</h2>
-<p>Откройте личный кабинет. В форме создания архива укажите название, выберите тот же .ged и человека, с которого откроется дерево. Подтвердите сохранение. Добавить файл в действующее дерево личного кабинета пока нельзя.</p>
+<p>Откройте личный кабинет. В форме создания архива укажите название, выберите исходный .ged (для ZIP скачайте его выше) и человека, с которого откроется дерево. Подтвердите сохранение. Добавить файл в действующее дерево личного кабинета пока нельзя.</p>
 <p>Если в файле есть неоднозначные поля или приёмные связи, кабинет остановит перенос для проверки.</p>
 <a href="https://moya-rodoslovnaya.ru/family.html#register" target="_blank" rel="noopener noreferrer">Открыть личный кабинет ↗</a></section>
 <section id="out"><h2>Добавить в общий архив</h2>
@@ -202,5 +205,5 @@
 <p>Подготовьте ссылку на лист и один вопрос. Стоимость и срок согласуем до начала работы. Дерево и имена к письму не прикладываются.</p>
 <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Запросить цену сверки ↗</a></section></div>
 <footer>Бесплатно · перенос, подбор архивов и план проверки. Внешние сайты открываются только по выбранной ссылке. Подбор по имени доступен для 354 записей Введенской церкви Верхних Серёг за 1916 год.</footer></main>
-<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="media-files.js"></script><script src="ged-notes.js"></script><script src="people-json.js"></script><script src="app.js"></script>
+<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="ged-input.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="media-files.js"></script><script src="ged-notes.js"></script><script src="people-json.js"></script><script src="app.js"></script>
 </body></html>

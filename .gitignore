@@ -30,6 +30,8 @@
 !/example.ged
 !/example.js
 !/transfer.js
+!/ged-input.js
+!/test-ged-input.cjs
 !/ged-notes.js
 !/test-ged-notes.cjs
 !/lineage.js

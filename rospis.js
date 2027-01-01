@@ -30,9 +30,9 @@ async function run(file,shared=false){
  reset();
  const seq=serial;
  try{
-   if(file&&file.size>Transfer.MAX)throw Error('Выберите файл до 6 МБ.');
+   const input=file?await GedInput.read(file,Transfer.MAX):null;
    const record=shared==='m148';
-   const raw=file?Transfer.decode(await file.arrayBuffer()):record?SharedRoots.record():shared==='branches'?
+   const raw=file?Transfer.decode(input.buffer):record?SharedRoots.record():shared==='branches'?
      SharedRoots.example().replace('Нина','Анна').replace('Мария','Анна'):shared?SharedRoots.example():FamilySheet.example();
    if(seq!==serial)return;
    let names=[];

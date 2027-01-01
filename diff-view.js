@@ -17,7 +17,12 @@ const CompareView=(()=>{
    $('clear').hidden=false;
    msg.textContent=(demo?'Пример · имена вымышлены. ':'')+GedDiff.summary(r)+(r.rows.length?'':' В проверенных полях отличий не выявлено.');
    $('tip').textContent=GedDiff.help;
-   $('price').href=document.getElementById('before-price').href;
+   const date=GedDiff.hasDate(r);
+   const price=new URL(document.getElementById('before-price').href);
+   if(date)price.searchParams.set('via','geddate');
+   $('price').href=price.href;
+   $('price').textContent=date?'Уточнить дату по скану · узнать цену ↗':'Есть скан? Узнать цену сверки одной записи ↗';
+   $('price').hidden=!r.rows.length;
    let named=demo;
    function render(){
      $('show').textContent=named?'Скрыть имена и данные':'Показать имена и данные';
@@ -79,9 +84,15 @@ const CompareView=(()=>{
    clear();
    present(GedDiff.compare(...[false,true].map(n=>GedDiff.scan(GedDiff.example(n),Transfer))),true);
  };
+ $('style').onclick=()=>{
+   clear();
+   present(GedDiff.compare(...[false,true].map(n=>GedDiff.scan(GedDiff.styleExample(n),Transfer))),true);
+   msg.scrollIntoView({block:'start'});
+ };
  function open(demo){
    document.getElementById('compare').open=true;
-   if(demo)$('demo').click();
+   if(demo===true)$('demo').click();
+   if(demo==='style')return $('style').click();
    document.getElementById('compare').scrollIntoView();
  }
  return {clear,open};

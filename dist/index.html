@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zawJZ2roYWgduegb0mW5moiDvZj+yVLMRF38JyHKcdM='; style-src 'sha256-J1hMrVQ8MiwGrYcxCPUaNnvlPIXe/zmMK4ZSnlXLKvU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x/H2k5WHaw3WZSWX7B9vKwE3CZjio8zauS3zEHFgARw='; style-src 'sha256-J1hMrVQ8MiwGrYcxCPUaNnvlPIXe/zmMK4ZSnlXLKvU='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}
@@ -112,6 +112,7 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <div class="row"><input type="file" id="diff-old" accept=".ged,.gedcom"><label for="diff-old">1. Старый файл</label>
 <input type="file" id="diff-new" accept=".ged,.gedcom"><label for="diff-new">2. Новый файл</label>
 <button id="diff-demo">Попробовать на примере</button></div>
+<button id="diff-style">Два разных года, один день · пример</button>
 <p id="diff-msg" role="status"></p>
 <div id="diff-result" hidden>
 <div class="row"><button id="diff-show" aria-pressed="false">Показать имена и данные</button><button id="diff-save" class="primary">Скачать без имён · MD</button></div>
@@ -122,6 +123,7 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <button id="diff-clear" hidden>Очистить сравнение</button>
 <details><summary>Как сопоставляются карточки?</summary>
 <p>Сравниваем уникальные коды UID или _UID, если они сохранены и точно совпадают. Номера отражают порядок в каждом файле. Даже если номера совпали, это могут быть разные люди. Без общего кода совпадение имени и даты рождения даёт только подсказку. Похожие карточки вынесены в отдельную группу, даже если их коды различаются. Тёзок автоматически не объединяем.</p>
+<p>Для одного и того же события с общей уникальной меткой проверяем полные даты по старому и новому стилю. Диапазон старого стиля от начала 1700 года до 31 января 1918 года. Без явного указания обоих календарей подсказка требует проверки по документу. Исходные файлы не меняются.</p>
 <p>Проверяем имя, пол, даты и места рождения, крещения и смерти, состав взрослых в семьях ребёнка. Вид родства, документы и остальные поля в это сравнение не входят. <a href="https://gedcom.familio.org/" target="_blank" rel="noopener noreferrer">Условия повторного импорта в Familio ↗</a></p></details>
 </details>
 <button id="role-demo">Отец или отчим? Проверить пример</button>
@@ -2057,6 +2059,43 @@ const GedDiff=(()=>{
  const fields=['имя','пол','дата рождения','место рождения','дата крещения','место крещения','дата смерти','место смерти'];
  const read=(node,tags)=>node.kids.filter(n=>tags.includes(n.tag));
  const values=(node,tags)=>read(node,tags).map(n=>n.value);
+ // Check a possible calendar conversion only within one event of a UID pair.
+ const months='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
+ function exact(text){
+   const m=/^(?:(?:@#D(JULIAN|GREGORIAN)@|(JULIAN|GREGORIAN)) +)?([0-9]{1,2}) +([A-Z]{3}) +([0-9]{4})$/.exec(text);
+   if(!m)return;
+   const cal=m[1]||m[2]||'',d=+m[3],month=months.indexOf(m[4]),y=+m[5];
+   if(month<0||y<1700||y>1918||d<1)return;
+   const leap=y%4===0&&(cal==='JULIAN'||y%100!==0||y%400===0);
+   if(d>[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month])return;
+   return {cal,d,month,y,stamp:Date.UTC(y,month,d)};
+ }
+ function calendar(a,b){
+   const x=exact(a),y=exact(b);
+   if(!x||!y||x.stamp===y.stamp)return '';
+   const [old,modern]=x.stamp<y.stamp?[x,y]:[y,x];
+   if(old.cal==='GREGORIAN'||modern.cal==='JULIAN'||old.stamp>Date.UTC(1918,0,31))return '';
+   // Century leap days change the offset starting on Julian March 1.
+   const year=old.y-(old.month<2?1:0);
+   const shift=Math.floor(year/100)-Math.floor(year/400)-2;
+   if(Date.UTC(old.y,old.month,old.d+shift)!==modern.stamp)return '';
+   if(old.cal==='JULIAN'&&modern.cal==='GREGORIAN')return 'один день по явно указанным календарям';
+   if(old.cal==='JULIAN')return 'один день, если запись без метки читать по григорианскому календарю';
+   return 'возможен пересчёт старого стиля в новый, проверьте календарь в источнике';
+ }
+ function advice(row,i){
+   if(row.kind!=='changed'||![2,4,6].includes(i))return '';
+   const a=row.a.dates[i],b=row.b.dates[i];
+   return a&&b&&a[0]===b[0]?calendar(a[1],b[1]):'';
+ }
+ function hasDate(r){
+   return r.rows.some(row=>row.kind==='changed'&&row.changes.some(key=>[2,4,6].includes(fields.indexOf(key))));
+ }
+ const checkDate='Приложу обезличенный фрагмент документа. Прочитай обе графы с заголовками, выпиши дату каждого события дословно. Раздели рождение, крещение и смерть. Если календарь известен, покажи пересчёт и укажи основание. При сомнении сохрани обе версии. Назови страницу и строку.';
+ function styleExample(newer){
+   return ['0 HEAD','1 SOUR DEMO','1 CHAR UTF-8','0 @I1@ INDI','1 _UID DEMO-STYLE','1 NAME Мария /Примерова/','1 BIRT',
+     '2 DATE '+(newer?'@#DGREGORIAN@ 12 JAN 1916':'@#DJULIAN@ 30 DEC 1915'),'0 TRLR'].join('\n');
+ }
  function scan(text,parser){
    const {people,families,ids}=parser.parse(text);
    const uids=new Map(),hints=new Map();
@@ -2068,12 +2107,17 @@ const GedDiff=(()=>{
      const names=read(p,['NAME']).map(n=>[n.value,...read(n,['GIVN','SURN','NPFX','NSFX','SPFX','NICK','_MARNM']).map(x=>[x.tag,x.value])]);
      const fact=(tags,sub)=>read(p,tags).flatMap(n=>values(n,[sub]).map(v=>[n.tag,v]));
      const fields=[[...names,...values(p,['_MARNM']).map(v=>['_MARNM',v])],values(p,['SEX'])];
-     for(const tags of [['BIRT'],['CHR','BAPM'],['DEAT']])for(const sub of ['DATE','PLAC'])fields.push(fact(tags,sub));
+     const dates={};
+     for(const tags of [['BIRT'],['CHR','BAPM'],['DEAT']]){
+       const events=read(p,tags),raw=events.length===1?read(events[0],['DATE']):[];
+       if(raw.length===1&&!raw[0].kids.length)dates[fields.length]=[events[0].tag,raw[0].value];
+       for(const sub of ['DATE','PLAC'])fields.push(fact(tags,sub));
+     }
      const keys=[...new Set(values(p,['UID','_UID']).filter(Boolean))];
      const name=names[0]?.[0]||'';
      const hint=names.length===1&&name.replaceAll('/','').trim()&&fields[2].length===1&&fields[2][0][1]?
        JSON.stringify([name,fields[2][0][1]]):null;
-     const c={number:i+1,line:p.line,name,keys,hint,fields,adults:new Set()};
+     const c={number:i+1,line:p.line,name,keys,hint,fields,dates,adults:new Set()};
      for(const key of keys)add(uids,key,c);
      if(hint)add(hints,hint,c);
      return c;
@@ -2136,7 +2180,8 @@ const GedDiff=(()=>{
      (named&&row.kind==='manual'&&c.fields[2].length?' · '+c.fields[2][0][1]:'');
    function describe(key){
      const idx=fields.indexOf(key);
-     if(!named)return key;
+     const note=advice(row,idx),suffix=note?' · '+note:'';
+     if(!named)return key+suffix;
      if(key.includes('взрослых')){
        const list=c=>[...c.adults].map(a=>'№ '+a.number).join(', ')||'—';
        return key+' ('+list(row.a)+' → '+list(row.b)+')';
@@ -2145,10 +2190,10 @@ const GedDiff=(()=>{
      const show=c=>c.fields[idx].map(v=>{
        if(!Array.isArray(v))return v;
        if(idx===0)return v.flat().join(' ');
-       const date=v[1].replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/g,m=>['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']['JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.indexOf(m)/4]);
+       const date=v[1].replace(/^(?:@#DJULIAN@|JULIAN) +/,'ст. ст. · ').replace(/^(?:@#DGREGORIAN@|GREGORIAN) +/,'н. ст. · ').replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/g,m=>['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']['JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.indexOf(m)/4]);
        return (v[0]==='CHR'?'CHR · ':v[0]==='BAPM'?'BAPM · ':'')+(idx%2===0?date:v[1]);
      }).join(', ')||'—';
-     return key+' «'+show(row.a)+'» → «'+show(row.b)+'»';
+     return key+' «'+show(row.a)+'» → «'+show(row.b)+'»'+suffix;
    }
    return [row.a&&part('Было',row.a),row.b&&part('Стало',row.b)].filter(Boolean).join(' → ')+(row.changes?' · '+row.changes.map(describe).join(', '):'');
  }
@@ -2163,6 +2208,8 @@ const GedDiff=(()=>{
      for(const row of g.items)out.push('- [ ] '+line(row));
      out.push('');
    }
+   if(hasDate(result))out.push('## Проверка даты по скану','',checkDate,'',
+      '[Узнать цену сверки одной даты](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move&via=geddatefile#sverka)','');
    return out.join('\n');
  }
  function example(newer){
@@ -2174,7 +2221,7 @@ const GedDiff=(()=>{
    return ['0 HEAD','1 SOUR DEMO','1 CHAR UTF-8',...cards.flatMap(([id,name,date,key])=>
      ['0 @'+id+'@ INDI','1 _UID DEMO-'+key,'1 NAME '+name,'1 BIRT','2 DATE '+date]),'0 TRLR'].join('\n');
  }
- return {scan,compare,groups,summary,line,help,markdown,example};
+ return {scan,compare,groups,summary,line,help,markdown,example,styleExample,hasDate,calendar};
 })();
 if(typeof module!=='undefined')module.exports=GedDiff;
 ;
@@ -2197,7 +2244,12 @@ const CompareView=(()=>{
    $('clear').hidden=false;
    msg.textContent=(demo?'Пример · имена вымышлены. ':'')+GedDiff.summary(r)+(r.rows.length?'':' В проверенных полях отличий не выявлено.');
    $('tip').textContent=GedDiff.help;
-   $('price').href=document.getElementById('before-price').href;
+   const date=GedDiff.hasDate(r);
+   const price=new URL(document.getElementById('before-price').href);
+   if(date)price.searchParams.set('via','geddate');
+   $('price').href=price.href;
+   $('price').textContent=date?'Уточнить дату по скану · узнать цену ↗':'Есть скан? Узнать цену сверки одной записи ↗';
+   $('price').hidden=!r.rows.length;
    let named=demo;
    function render(){
      $('show').textContent=named?'Скрыть имена и данные':'Показать имена и данные';
@@ -2259,9 +2311,15 @@ const CompareView=(()=>{
    clear();
    present(GedDiff.compare(...[false,true].map(n=>GedDiff.scan(GedDiff.example(n),Transfer))),true);
  };
+ $('style').onclick=()=>{
+   clear();
+   present(GedDiff.compare(...[false,true].map(n=>GedDiff.scan(GedDiff.styleExample(n),Transfer))),true);
+   msg.scrollIntoView({block:'start'});
+ };
  function open(demo){
    document.getElementById('compare').open=true;
-   if(demo)$('demo').click();
+   if(demo===true)$('demo').click();
+   if(demo==='style')return $('style').click();
    document.getElementById('compare').scrollIntoView();
  }
  return {clear,open};
@@ -2954,6 +3012,7 @@ el('demo').onclick=()=>run(null);
 el('role-demo').onclick=()=>run(null,false,'roles');
 el('role-own').onclick=()=>el('file').click();
 if(location.hash==='#compare'||location.hash==='#compare-demo')CompareView.open(location.hash==='#compare-demo');
+if(location.hash==='#compare-style')CompareView.open('style');
 if(location.hash==='#step')el('role-demo').click();
 el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');
 el('media-own').onclick=()=>el('file').click();

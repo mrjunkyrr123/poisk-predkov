@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Как узнать город по старой фотографии · Поиск фотоателье по фамилии</title>
 <meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. Поиск по 891 разделу указателя фотографов и 54 снимкам.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-94VORJQslXw27LyVn3qniy0GvLK870g0iZF+HxC/5ns='; style-src 'sha256-h3ftCyNvCGs53OtOUvpWQI4rQPvJmxlZg7joc2K3Vwk='; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PyAwgu3Pxcze/TJJKqn9DdtE4hdJH2CSheaqq+YT8t8='; style-src 'sha256-h3ftCyNvCGs53OtOUvpWQI4rQPvJmxlZg7joc2K3Vwk='; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
 <style>
@@ -172,7 +172,7 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 </div>
 <div class="actions"><button type="button" id="find-mark">Сравнить надписи</button><button type="button" id="reset-mark">Очистить</button></div>
 <a id="directory-fast" hidden href="#manual">Сверить адрес в другом справочнике ↓</a>
-<div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Дьяговченко</button><button type="button">Рембрандт</button></div>
+<div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Капустину</button><button type="button">Дьяговченко</button><button type="button">Рембрандт</button></div>
 <button id="studio-example" type="button">Найти ателье Куракина и Шмырова</button>
 <div id="dve-familii"><button id="pair-demo" type="button">Орлов и Покорный</button><span>Чьё ателье на Миллионной улице?</span></div>
 <p role="status" id="match-count"></p>
@@ -204,7 +204,7 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <div class="row"><strong>Д. И. Орлов · Тверь</strong><small>Фотограф. В адресе есть дом Губченко.</small></div>
 <div class="row"><strong>И. Покорный · Москва</strong><small>Литография. Здесь напечатали бланк.</small></div>
 <p><a href="https://www.hisdoc.ru/photos/23188/" target="_blank" rel="noopener noreferrer">Сверить надпись на парном фото ↗</a></p>
-<p>На <a href="https://www.hisdoc.ru/photos/21994/" target="_blank" rel="noopener noreferrer">снимке из Шуи ↗</a> подпись М. Орлова стоит в посвящении. Фотограф — И. Боруцкий.</p>
+<p>На <a href="https://www.hisdoc.ru/photos/21994/" target="_blank" rel="noopener noreferrer">снимке из Шуи ↗</a> М. Орлов обращается к другу Феде Капустину. Слова «Феде Капустину» говорят, кому предназначался снимок. Фотограф — И. Боруцкий.</p>
 <p>По обоим бланкам можно проверить город ателье. Остаётся установить, где жила семья.</p>
 <a href="#check-photo">Перейти к своей надписи ↓</a></section>
 <aside><span class="tag">Три фотографа в Твери</span><h2>Кто из Орловых?</h2>
@@ -312,7 +312,7 @@ function splitStudioClue(value){
 }
 const mounts=[
  [23188,"Тверь","Трёхсвятская, угол Мироносенского бульвара · дом Губченко","Москва указана у литографии.",[["Д. И. Орлов","Орлов|Орлова","ДИ","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
- [21994,"Шуя","Миллионная улица","В названии ателье есть слово «Московская». Сверьте город рядом с адресом.",[["И. Боруцкий","Боруцкий|Боруцкого|Боруцкаго","И","Ателье"],["М. Орлов","Орлов|Орлова","М","Дарственная надпись · подпись дарителя"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [21994,"Шуя","Миллионная улица","Ателье «Большая Московская фотография» находилось в Шуе. М. Орлов подарил снимок Феде Капустину. По посвящению нельзя установить, кто на портрете.",[["И. Боруцкий","Боруцкий|Боруцкого|Боруцкаго","И","Ателье"],["М. Орлов","Орлов|Орлова","М","Дарственная надпись · подпись дарителя"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"],["Федя Капустин","Капустин|Капустину|Феде Капустину|Федя Капустин","Ф","Получатель · «Феде Капустину»"]]],
  [24626,"Тверь","Косая и Трёхсвятская · дом Панова","Сверьте перекрёсток. На Трёхсвятской работали разные фотографы.",[["С. Кринский","Кринский|Кринского|Кринскаго","С","Ателье"]]],
  [21894,"Тверь","Трёхсвятская · дом Пановых","Сравните с адресом С. Кринского.",[["И. А. Тачалов","Тачалов|Тачалова","ИА","Ателье"]]],
  [24769,"Москва","Кузнецкий Мост, 11","Слово «бывшая» относится к прежнему ателье.",[["К. А. Фишер","Фишер|Фишера","КА","Ателье"],["И. Дьяговченко","Дьяговченко","И","Прежнее ателье · указано после «бывшая»"]]],
@@ -638,7 +638,7 @@ function findMark(demo=false,stay=false,chosen=''){
   }
  }
  if(numberClue)out.push('','Номер телефона мог повторяться. Сравните город, перекрёсток и название дома на каждом бланке отдельно.');
- out.push('','## Задание для ИИ','','Сравни фотографии по надписям. Отдели название ателье от литографии, прежнего владельца и дарителя. Для каждого вывода процитируй слова, которые действительно читаются. Укажи сомнительные буквы. Не переноси на мой снимок даты и имена людей с образца.');
+ out.push('','## Задание для ИИ','','Сравни фотографии по надписям. Отдели название ателье от литографии, прежнего владельца, дарителя и получателя. Приведи отдельно имена из посвящения и подпись к портрету. Для каждого вывода процитируй слова, которые действительно читаются. Укажи сомнительные буквы. Не переноси на мой снимок даты и имена людей с образца.');
  if(second||numberClue||cityMatch){
   pairOrder=!!second&&!demo;
   nextOffer.href=by('price').href;nextOffer.textContent='Узнать цену сверки своей надписи ↗';

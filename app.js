@@ -35,6 +35,8 @@ function reset(){
  el('note-fix').hidden=true;el('note-lines').textContent='';
  el('note-check').onclick=el('note-save').onclick=null;
  clearMediaFiles();
+ el('media-only').hidden=true;
+ if(el('media-only').contains(el('media')))el('matches').before(el('media'));
  CompareView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
@@ -241,12 +243,12 @@ function showBranch(index,people,names){
 }
 const mediaDemo=example.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/snapshot.jpg\n1 OBJE\n2 FILE media/portrait.jpg\n1 OBJE @M1@');
 function clearMediaFiles(){
- el('media-check').hidden=el('media-actions').hidden=true;
+ el('media-check').hidden=el('media-actions').hidden=el('media-copy').hidden=el('media-mode').hidden=true;
  el('media-report').replaceChildren();
- for(const id of ['media-pick','media-folder']){
+ for(const id of ['media-pick','media-folder','media-second']){
    el(id).value='';el(id).onchange=null;
  }
- for(const id of ['media-md','media-test','media-forget'])el(id).onclick=null;
+ for(const id of ['media-md','media-test','media-forget','media-copy-test'])el(id).onclick=null;
 }
 function setupMediaFiles(rows,demo,text){
  if(!rows.some(r=>r.kind==='path'))return;
@@ -257,30 +259,52 @@ function setupMediaFiles(rows,demo,text){
  el('media-directory').hidden=!('webkitdirectory' in el('media-folder'));
  el('media-hint').textContent=demo?
    'В учебной папке есть один портрет. Проверьте, совпадает ли путь к нему с записью в дереве.':
-   'Если вы копировали фото из «Древа Жизни», выберите папку .files рядом с .ged. Браузер может запросить разрешение на загрузку. Сверка идёт на устройстве, без отправки и чтения содержимого. При выборе отдельных файлов сравним только имена.';
+   'Если вы копировали фото из «Древа Жизни», выберите папку .files рядом с .ged. Браузер может запросить разрешение на загрузку. Сверка идёт на устройстве, без отправки и чтения содержимого. Сравним пути и размеры. Для отдельных файлов проверим имена и пустые файлы.';
+ let original=null;
+ const second=el('media-second');
+ el('media-copy-test').hidden=!demo;
+ second.hidden=demo;
+ second.nextElementSibling.hidden=demo;
  function forget(){
+   original=null;
    el('media-report').replaceChildren();
+   el('media-mode').hidden=el('media-copy').hidden=true;
    el('media-actions').hidden=true;el('media-md').onclick=null;
  }
- function check(files){
-   if(!files.length)return;
-   forget();
-   const checked=MediaFiles.compare(targets,files);
+ function check(files,folder,backup=false){
+   if(!files.length||backup&&!original)return;
+   if(!backup)forget();
+   el('media-report').replaceChildren();
+   let checked;
+   if(backup){
+     checked=MediaFiles.compare(targets,files,original);
+   }else{
+     const rows=MediaFiles.snapshot(targets,files);
+     if(folder)original=rows;
+     checked=rows.map(({line,state})=>({line,state}));
+   }
+   el('media-copy').hidden=!original||!demo&&el('media-directory').hidden;
+   el('media-mode').hidden=false;
+   el('media-mode').textContent=backup?'Резервная копия · вторая папка':folder?'Исходная папка':'Отдельные файлы';
    for(const [state,title] of Object.entries(MediaFiles.status)){
      const list=checked.filter(r=>r.state===state);
      if(!list.length)continue;
      const item=append('media-report','li',title+' · '+list.length);
+     if(['empty','emptyName','changed'].includes(state))item.className='media-risk';
      const line=document.createElement('span');
      line.textContent=(list.length>1?'Строки ':'Строка ')+list.slice(0,5).map(r=>r.line).join(', ')+(list.length>5?'…':'');
      item.append(line);
    }
    el('media-actions').hidden=false;
-   el('media-md').onclick=()=>download('Сверка вложений.md',MediaFiles.markdown(checked),'text/markdown;charset=utf-8');
+   el('media-md').onclick=()=>download(backup?'Проверка копии.md':'Сверка вложений.md',MediaFiles.markdown(checked,backup),'text/markdown;charset=utf-8');
  }
  el('media-forget').onclick=forget;
- if(demo)el('media-test').onclick=()=>check([{name:'portrait.jpg',webkitRelativePath:'media/portrait.jpg'}]);
- else for(const id of ['media-folder','media-pick'])el(id).onchange=e=>{
-   try{check(e.target.files)}finally{e.target.value=''}
+ if(demo){
+   const portrait={name:'portrait.jpg',webkitRelativePath:'media/portrait.jpg'};
+   el('media-test').onclick=()=>check([{...portrait,size:4560}],true);
+   el('media-copy-test').onclick=()=>check([{...portrait,size:0}],true,true);
+ }else for(const id of ['media-folder','media-pick','media-second'])el(id).onchange=e=>{
+   try{check(e.target.files,id!=='media-pick',id==='media-second')}finally{e.target.value=''}
  };
 }
 function showMedia(rows,demo,text){
@@ -480,6 +504,20 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
      if(info){noteFix(info,repair==='broken');return}
    }
    el('error').textContent=e.message;
+   if(file&&buffer&&!repair&&el('result').hidden){
+     let text,rows;
+     try{
+       text=Transfer.decode(buffer);
+       rows=Transfer.attachmentRows(text);
+     }catch{return}
+     if(!rows.length)return;
+     // Keep the transfer controls hidden and clear any prior document.
+     reset();
+     el('error').textContent=e.message;
+     el('media-only').append(el('media'));
+     el('media-only').hidden=el('clear').hidden=false;
+     showMedia(rows,false,text);
+   }
  }
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};

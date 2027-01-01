@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oYvCeJ2HemcO1vWRQvfk7VSTKOrKjiKZM46c5Aecrek='; style-src 'sha256-WPrp6L6lQjvr71f6QaSULNAznXjBvN4qXlFf/igpQdE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zawJZ2roYWgduegb0mW5moiDvZj+yVLMRF38JyHKcdM='; style-src 'sha256-J1hMrVQ8MiwGrYcxCPUaNnvlPIXe/zmMK4ZSnlXLKvU='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}
@@ -50,6 +50,10 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #media-check{background:#e8f1e9;padding:clamp(14px,3vw,24px);border-radius:14px;margin:18px 0}
 #media-check h3{margin:0;color:#143f33;font:26px Georgia,serif}
 #media-hint{margin:10px 0 16px;font-size:16px}
+#media-copy{border-top:1px solid #becfc3;padding:10px 0;margin-top:12px}
+#media-copy p{font-size:16px;margin:2px 0 12px}
+#media-mode{font-weight:700;color:#143f33;margin:16px 0 8px}
+#media-report .media-risk{color:#8e3915}
 #media-report{list-style:none;padding:0;margin:0}
 #media-report li{padding-top:10px;border-top:1px solid #becfc3;font-size:16px;font-weight:600}
 #media-report span{display:block;font-size:15px;font-weight:400}
@@ -145,6 +149,7 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <p>Выберите .ged выше. Для GEDCOM 5.5 и 5.5.1 в UTF-8 проверим, не разделилась ли буква между строками и есть ли HTML-абзацы без номера уровня. Такое встречается в выгрузках MyHeritage. Если получится восстановить текст, предложим отдельную копию.</p>
 <button type="button" id="note-demo">Проверить на учебном файле</button></details>
 <p id="error" role="alert"></p>
+<div id="media-only" hidden><p>Перенос недоступен. Можно отдельно проверить вложения. Карточки и связи не импортированы.</p></div>
 <div id="note-fix" hidden><h2 tabindex="-1" id="note-title">Можно проверить копию</h2>
 <p id="note-lines"></p>
 <p>Сверьте исправленные строки с исходником. Копия содержит всё дерево и личные заметки. Файлы остаются на вашем устройстве.</p>
@@ -206,9 +211,15 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <span id="media-directory"><input type="file" id="media-folder" webkitdirectory multiple><label for="media-folder">Выбрать папку</label></span>
 <span><input type="file" id="media-pick" multiple><label for="media-pick">Выбрать файлы</label></span>
 </div></div>
+<div id="media-copy" hidden>
+<p>Есть резервная копия? Выберите вторую папку. Для одинаковых путей сравним размеры файлов.</p>
+<input type="file" id="media-second" webkitdirectory multiple><label for="media-second">Сравнить с копией</label>
+<button id="media-copy-test" hidden>Проверить учебную копию</button>
+</div>
+<p id="media-mode" role="status" hidden></p>
 <ul id="media-report" aria-live="polite"></ul>
 <div id="media-actions" hidden>
-<p class="muted">Совпадение пути не гарантирует, что снимок правильный и открывается. Сверьте оригинал перед переносом.</p>
+<p class="muted">Даже при совпадении пути и размера содержимое может различаться. Откройте важные снимки и сверьте их с оригиналами.</p>
 <div class="row"><button id="media-md">Скачать сверку · MD</button><button id="media-forget">Очистить сверку</button></div>
 </div></div>
 <div id="media-demo" hidden><p>Учебный пример. В нём специально пропущено одно вложение.</p><div class="row"><button id="media-own" class="primary">Выбрать свой файл .ged</button><button id="media-source">Скачать пример .ged</button></div></div>
@@ -1534,7 +1545,7 @@ const Transfer=(()=>{
  const many=(r,t)=>r?.kids.filter(x=>x.tag===t)||[];
  const one=(r,t)=>many(r,t)[0];
  const get=(r,t)=>one(r,t)?.value||'';
- function parse(text,reviewOnly=false){
+ function structure(text){
    const roots=[],stack=[],ids=new Map(),stats=new Map();
    if(text.length>MAX||text.includes('\0'))throw Error('Проверьте размер и кодировку GEDCOM.');
    let count=0;
@@ -1554,6 +1565,15 @@ const Transfer=(()=>{
    if(roots[0]?.tag!=='HEAD'||roots.at(-1)?.tag!=='TRLR'||stats.get('HEAD')!==1||stats.get('TRLR')!==1)throw Error('Нужен полный текстовый файл .ged с началом HEAD и концом TRLR.');
    const enc=get(roots[0],'CHAR');
    if(enc&&!/^(UTF-?8|UNICODE|UTF-?16|ASCII)$/i.test(enc))throw Error('Сохраните копию GEDCOM в UTF-8.');
+   return {roots,ids,stats};
+ }
+ function attachmentRows(text){
+   // A multimedia inventory is not evidence that the file can be imported.
+   const {roots,ids}=structure(text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'));
+   return mediaChecklist(roots,ids,0);
+ }
+ function parse(text,reviewOnly=false){
+   const {roots,ids,stats}=structure(text);
    const people=roots.filter(x=>x.tag==='INDI'),families=roots.filter(x=>x.tag==='FAM');
    if(!people.length||people.length>(reviewOnly?5000:2000)||families.length>(reviewOnly?25000:6000))throw Error('Нужна ветка от 1 до 2 000 человек и до 6 000 семей.');
    for(const rec of people.concat(families))if(!rec.id)throw Error('Нет номера карточки на строке '+rec.line+'.');
@@ -1758,7 +1778,7 @@ const Transfer=(()=>{
    if(typeof inspect==='function')result.lineage=inspect({people,ids,changes,byId,childFamilies,offset,source:get(roots[0],'SOUR')});
    return result;
  }
- return {decode,parse,convert,MAX,mediaLabels,mediaMarkdown,reviewChildren};
+ return {decode,parse,convert,MAX,attachmentRows,mediaLabels,mediaMarkdown,reviewChildren};
 })();
 if(typeof module!=='undefined')module.exports=Transfer;
 ;
@@ -2248,15 +2268,20 @@ const CompareView=(()=>{
 })();
 ;
 'use strict';
-// A single folder selection. Do not fetch, open or copy attachments. Return line numbers only.
+// Only file metadata. Retain sizes in memory for a second selection, never in the report.
 const MediaFiles=(()=>{
  const status={
+   empty:'Пустой файл по указанному пути, сохраните его заново',
+   emptyName:'По имени найден пустой файл, проверьте оригинал и путь',
+   changed:'Размер в копии отличается, проверьте оба файла',
+   noBase:'Путь в копии найден, но нет точного исходного файла для сравнения',
    missing:'Имя файла не найдено в выбранной папке',
    multiple:'Несколько совпадений, сверьте вложение вручную',
    name:'Совпало только имя файла, проверьте путь',
    review:'Путь требует ручной проверки',
    web:'Ссылка в интернете, проверьте отдельно',
-   exact:'Совпал относительный путь'
+   exact:'Совпал относительный путь',
+   equal:'В обеих папках совпали путь и размер'
  };
  function targets(text,rows){
    const lines=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
@@ -2273,7 +2298,7 @@ const MediaFiles=(()=>{
      return {line,kind,name,path:local?parts.join('/'):''};
    });
  }
- function compare(rows,files){
+ function snapshot(rows,files){
    const paths=new Map(),names=new Map(),fold=s=>s.normalize('NFC').toLowerCase();
    function put(map,key,i){
      const prev=map.get(key);
@@ -2293,11 +2318,25 @@ const MediaFiles=(()=>{
      if(kind!=='path')return {line,state:kind};
      const found=path?paths.get(path):undefined,similar=names.get(fold(name));
      const state=found===-1?'multiple':found!==undefined?'exact':similar===-1?'multiple':similar!==undefined?'name':'missing';
+     if(state!=='exact'&&state!=='name')return {line,state};
+     const size=files[state==='exact'?found:similar].size;
+     if(size===0)return {line,state:state==='exact'?'empty':'emptyName'};
+     return Number.isSafeInteger(size)&&size>0?{line,state,size}:{line,state:'review'};
+   });
+ }
+ function compare(rows,files,original=null){
+   const previous=original&&new Map(original.map(r=>[r.line,r]));
+   return snapshot(rows,files).map(({line,state,size})=>{
+     if(previous&&state==='exact'){
+       const before=previous.get(line);
+       state=before?.state!=='exact'?'noBase':before.size===size?'equal':'changed';
+     }
      return {line,state};
    });
  }
- function markdown(rows){
-   const lines=['# Фотографии и документы в GEDCOM','',
+ function markdown(rows,backup=false){
+   const lines=[backup?'# Резервная копия вложений GEDCOM':'# Фотографии и документы в GEDCOM','',
+     backup?'Результаты для второй папки. Размеры сравнивались только при точном совпадении пути в обеих папках. Одинаковый размер не гарантирует одинаковое содержимое.':'Пустые файлы отмечены отдельно.',
      'Сравнение путей по выбранному списку файлов. Содержимое и доступность снимков не проверялись. Одна фотография может быть упомянута несколько раз.',
      'Откройте копию .ged в редакторе с нумерацией строк. Перед переносом проверьте оригиналы и оставьте резервную копию.',''];
    for(const [state,title] of Object.entries(status)){
@@ -2306,7 +2345,7 @@ const MediaFiles=(()=>{
    }
    return lines.join('\n');
  }
- return {targets,compare,markdown,status};
+ return {targets,snapshot,compare,markdown,status};
 })();
 if(typeof module!=='undefined')module.exports=MediaFiles;
 ;
@@ -2425,6 +2464,8 @@ function reset(){
  el('note-fix').hidden=true;el('note-lines').textContent='';
  el('note-check').onclick=el('note-save').onclick=null;
  clearMediaFiles();
+ el('media-only').hidden=true;
+ if(el('media-only').contains(el('media')))el('matches').before(el('media'));
  CompareView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
@@ -2631,12 +2672,12 @@ function showBranch(index,people,names){
 }
 const mediaDemo=example.replace('1 NOTE Приватная заметка','1 OBJE\n2 FILE https://example.invalid/snapshot.jpg\n1 OBJE\n2 FILE media/portrait.jpg\n1 OBJE @M1@');
 function clearMediaFiles(){
- el('media-check').hidden=el('media-actions').hidden=true;
+ el('media-check').hidden=el('media-actions').hidden=el('media-copy').hidden=el('media-mode').hidden=true;
  el('media-report').replaceChildren();
- for(const id of ['media-pick','media-folder']){
+ for(const id of ['media-pick','media-folder','media-second']){
    el(id).value='';el(id).onchange=null;
  }
- for(const id of ['media-md','media-test','media-forget'])el(id).onclick=null;
+ for(const id of ['media-md','media-test','media-forget','media-copy-test'])el(id).onclick=null;
 }
 function setupMediaFiles(rows,demo,text){
  if(!rows.some(r=>r.kind==='path'))return;
@@ -2647,30 +2688,52 @@ function setupMediaFiles(rows,demo,text){
  el('media-directory').hidden=!('webkitdirectory' in el('media-folder'));
  el('media-hint').textContent=demo?
    'В учебной папке есть один портрет. Проверьте, совпадает ли путь к нему с записью в дереве.':
-   'Если вы копировали фото из «Древа Жизни», выберите папку .files рядом с .ged. Браузер может запросить разрешение на загрузку. Сверка идёт на устройстве, без отправки и чтения содержимого. При выборе отдельных файлов сравним только имена.';
+   'Если вы копировали фото из «Древа Жизни», выберите папку .files рядом с .ged. Браузер может запросить разрешение на загрузку. Сверка идёт на устройстве, без отправки и чтения содержимого. Сравним пути и размеры. Для отдельных файлов проверим имена и пустые файлы.';
+ let original=null;
+ const second=el('media-second');
+ el('media-copy-test').hidden=!demo;
+ second.hidden=demo;
+ second.nextElementSibling.hidden=demo;
  function forget(){
+   original=null;
    el('media-report').replaceChildren();
+   el('media-mode').hidden=el('media-copy').hidden=true;
    el('media-actions').hidden=true;el('media-md').onclick=null;
  }
- function check(files){
-   if(!files.length)return;
-   forget();
-   const checked=MediaFiles.compare(targets,files);
+ function check(files,folder,backup=false){
+   if(!files.length||backup&&!original)return;
+   if(!backup)forget();
+   el('media-report').replaceChildren();
+   let checked;
+   if(backup){
+     checked=MediaFiles.compare(targets,files,original);
+   }else{
+     const rows=MediaFiles.snapshot(targets,files);
+     if(folder)original=rows;
+     checked=rows.map(({line,state})=>({line,state}));
+   }
+   el('media-copy').hidden=!original||!demo&&el('media-directory').hidden;
+   el('media-mode').hidden=false;
+   el('media-mode').textContent=backup?'Резервная копия · вторая папка':folder?'Исходная папка':'Отдельные файлы';
    for(const [state,title] of Object.entries(MediaFiles.status)){
      const list=checked.filter(r=>r.state===state);
      if(!list.length)continue;
      const item=append('media-report','li',title+' · '+list.length);
+     if(['empty','emptyName','changed'].includes(state))item.className='media-risk';
      const line=document.createElement('span');
      line.textContent=(list.length>1?'Строки ':'Строка ')+list.slice(0,5).map(r=>r.line).join(', ')+(list.length>5?'…':'');
      item.append(line);
    }
    el('media-actions').hidden=false;
-   el('media-md').onclick=()=>download('Сверка вложений.md',MediaFiles.markdown(checked),'text/markdown;charset=utf-8');
+   el('media-md').onclick=()=>download(backup?'Проверка копии.md':'Сверка вложений.md',MediaFiles.markdown(checked,backup),'text/markdown;charset=utf-8');
  }
  el('media-forget').onclick=forget;
- if(demo)el('media-test').onclick=()=>check([{name:'portrait.jpg',webkitRelativePath:'media/portrait.jpg'}]);
- else for(const id of ['media-folder','media-pick'])el(id).onchange=e=>{
-   try{check(e.target.files)}finally{e.target.value=''}
+ if(demo){
+   const portrait={name:'portrait.jpg',webkitRelativePath:'media/portrait.jpg'};
+   el('media-test').onclick=()=>check([{...portrait,size:4560}],true);
+   el('media-copy-test').onclick=()=>check([{...portrait,size:0}],true,true);
+ }else for(const id of ['media-folder','media-pick','media-second'])el(id).onchange=e=>{
+   try{check(e.target.files,id!=='media-pick',id==='media-second')}finally{e.target.value=''}
  };
 }
 function showMedia(rows,demo,text){
@@ -2870,6 +2933,20 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
      if(info){noteFix(info,repair==='broken');return}
    }
    el('error').textContent=e.message;
+   if(file&&buffer&&!repair&&el('result').hidden){
+     let text,rows;
+     try{
+       text=Transfer.decode(buffer);
+       rows=Transfer.attachmentRows(text);
+     }catch{return}
+     if(!rows.length)return;
+     // Keep the transfer controls hidden and clear any prior document.
+     reset();
+     el('error').textContent=e.message;
+     el('media-only').append(el('media'));
+     el('media-only').hidden=el('clear').hidden=false;
+     showMedia(rows,false,text);
+   }
  }
 }
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};

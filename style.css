@@ -45,6 +45,10 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #media-check{background:#e8f1e9;padding:clamp(14px,3vw,24px);border-radius:14px;margin:18px 0}
 #media-check h3{margin:0;color:#143f33;font:26px Georgia,serif}
 #media-hint{margin:10px 0 16px;font-size:16px}
+#media-copy{border-top:1px solid #becfc3;padding:10px 0;margin-top:12px}
+#media-copy p{font-size:16px;margin:2px 0 12px}
+#media-mode{font-weight:700;color:#143f33;margin:16px 0 8px}
+#media-report .media-risk{color:#8e3915}
 #media-report{list-style:none;padding:0;margin:0}
 #media-report li{padding-top:10px;border-top:1px solid #becfc3;font-size:16px;font-weight:600}
 #media-report span{display:block;font-size:15px;font-weight:400}

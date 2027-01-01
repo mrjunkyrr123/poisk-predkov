@@ -57,6 +57,7 @@
 <p>Выберите .ged выше. Для GEDCOM 5.5 и 5.5.1 в UTF-8 проверим, не разделилась ли буква между строками и есть ли HTML-абзацы без номера уровня. Такое встречается в выгрузках MyHeritage. Если получится восстановить текст, предложим отдельную копию.</p>
 <button type="button" id="note-demo">Проверить на учебном файле</button></details>
 <p id="error" role="alert"></p>
+<div id="media-only" hidden><p>Перенос недоступен. Можно отдельно проверить вложения. Карточки и связи не импортированы.</p></div>
 <div id="note-fix" hidden><h2 tabindex="-1" id="note-title">Можно проверить копию</h2>
 <p id="note-lines"></p>
 <p>Сверьте исправленные строки с исходником. Копия содержит всё дерево и личные заметки. Файлы остаются на вашем устройстве.</p>
@@ -118,9 +119,15 @@
 <span id="media-directory"><input type="file" id="media-folder" webkitdirectory multiple><label for="media-folder">Выбрать папку</label></span>
 <span><input type="file" id="media-pick" multiple><label for="media-pick">Выбрать файлы</label></span>
 </div></div>
+<div id="media-copy" hidden>
+<p>Есть резервная копия? Выберите вторую папку. Для одинаковых путей сравним размеры файлов.</p>
+<input type="file" id="media-second" webkitdirectory multiple><label for="media-second">Сравнить с копией</label>
+<button id="media-copy-test" hidden>Проверить учебную копию</button>
+</div>
+<p id="media-mode" role="status" hidden></p>
 <ul id="media-report" aria-live="polite"></ul>
 <div id="media-actions" hidden>
-<p class="muted">Совпадение пути не гарантирует, что снимок правильный и открывается. Сверьте оригинал перед переносом.</p>
+<p class="muted">Даже при совпадении пути и размера содержимое может различаться. Откройте важные снимки и сверьте их с оригиналами.</p>
 <div class="row"><button id="media-md">Скачать сверку · MD</button><button id="media-forget">Очистить сверку</button></div>
 </div></div>
 <div id="media-demo" hidden><p>Учебный пример. В нём специально пропущено одно вложение.</p><div class="row"><button id="media-own" class="primary">Выбрать свой файл .ged</button><button id="media-source">Скачать пример .ged</button></div></div>

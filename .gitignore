@@ -117,3 +117,6 @@
 !/reading/build.cjs
 !/reading/run.cjs
 !/reading/test.cjs
+!/census-pair.js
+!/test-census-pair.cjs
+!/census-pair.md

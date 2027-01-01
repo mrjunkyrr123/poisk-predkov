@@ -255,6 +255,12 @@ node branch-impact.js branch-parallel.csv P-01 --line=4 --pairs
 
 The read-only checker follows parent links from a subject towards ancestors. Parallel relationships remain distinct. Removing a single row preserves reachability if any other active row connects the same parent and child. Use `--pairs` to remove the entire pair for comparison. With pedigree collapse, the same person can be reached through several branches. Removing a whole pair can cut off anyone only if that parent has one reachable child in this graph. For such a link, the affected people are precisely the parent's subtree in the dominator tree. The program builds that tree in topological order, using lowest common ancestors of the already processed children. Each affected set is a slice of a single traversal. A 15,000-row register fits the input limit if it is UTF-8, at most 6 MiB and within the CSV field limit. The tests compare the counts and actual IDs against repeated removal and traversal.
 
+## Перепись Томской губернии 1916 года
+
+[Сравнить две карточки из Familio в браузере](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github#census) · [Инструкция для ИИ и проверяемый пример](census-pair.md)
+
+Егор Даниилович и Даниил Иванович Черкашины записаны в одном селении. Подходит ли отчество для связи в дереве? Сравните номера семей и роли в указателе. Оригинал листа ещё нужно проверить. Для запуска примера на компьютере выполните `node census-pair.js`. Имена и номера своих карточек не попадают в файл выводов.
+
 ## Проверка родства после поиска в Claude Code или Codex
 
 [Попробовать без файлов](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github) · [Два экземпляра одной метрики 1862 года](https://moya-rodoslovnaya.ru/vtoroy-ekzemplyar-metricheskoy-knigi.html#proof)

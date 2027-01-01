@@ -2,8 +2,8 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Как узнать город по старой фотографии · Поиск фотоателье по фамилии</title>
-<meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. Поиск по 891 разделу указателя фотографов и 50 примерам.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ajTH0CRGLwa9vTK3+5hRjooXUOwZn73B+6uHk7WXiU='; style-src 'sha256-No5eVBoQ4S7Gesqqutd6plYQVwYwU6o46KO6TX4OkEs='; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. Поиск по 891 разделу указателя фотографов и 54 снимкам.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-94VORJQslXw27LyVn3qniy0GvLK870g0iZF+HxC/5ns='; style-src 'sha256-h3ftCyNvCGs53OtOUvpWQI4rQPvJmxlZg7joc2K3Vwk='; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
 <style>
@@ -69,6 +69,9 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #copy-pair{background:none;color:#165342;min-height:44px;padding:8px 0;border:none;text-decoration:underline;text-underline-offset:4px;text-align:left}
 #pair-status{margin:0 0 10px;overflow-wrap:anywhere}
 #match-count{scroll-margin:18px}
+#city-choice[hidden]{display:none}
+#city-choice{max-width:28rem;margin:10px 0 16px}
+#photo-city{min-height:44px}
 #mounts .match-roles{font-size:16px;padding-left:12px;border-left:3px solid #bc9259;margin:10px 0}
 #mounts .match-roles p{margin:6px 0}
 @media(max-width:820px){#marks-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#marks-fields label:last-child{grid-column:1/-1}}
@@ -165,14 +168,15 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <div id="marks-fields">
 <label>Фамилия или название ателье<input id="mark" placeholder="Например, Орловъ" maxlength="85" autocomplete="off" spellcheck="false"></label>
 <label>Вторая фамилия, если видна<input id="mark-two" placeholder="Например, Покорного" maxlength="85" autocomplete="off" spellcheck="false"></label>
-<label>Адрес или телефон ателье<input id="street" placeholder="Сретенка или тел. 39-39" maxlength="80" autocomplete="off" spellcheck="false"></label>
+<label>Город, адрес или телефон ателье<input id="street" placeholder="Шуя, Миллионная или тел. 39-39" maxlength="80" autocomplete="off" spellcheck="false"></label>
 </div>
 <div class="actions"><button type="button" id="find-mark">Сравнить надписи</button><button type="button" id="reset-mark">Очистить</button></div>
 <a id="directory-fast" hidden href="#manual">Сверить адрес в другом справочнике ↓</a>
 <div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Дьяговченко</button><button type="button">Рембрандт</button></div>
 <button id="studio-example" type="button">Найти ателье Куракина и Шмырова</button>
 <div id="dve-familii"><button id="pair-demo" type="button">Орлов и Покорный</button><span>Чьё ателье на Миллионной улице?</span></div>
-<p role="status" id="match-count"></p><section id="studio-result" aria-labelledby="studio-summary" hidden>
+<p role="status" id="match-count"></p>
+<label id="city-choice" hidden>Город ателье<select id="photo-city" aria-controls="mounts"></select></label><section id="studio-result" aria-labelledby="studio-summary" hidden>
 <span class="tag">Указатель HisDoc</span>
 <h3 id="studio-summary" role="status"></h3>
 <ul id="studio-list"></ul>
@@ -379,16 +383,30 @@ function labelFits({kind,initials,surname},[,aliases,letters,role]){
  return role.startsWith(kind)&&aliases.split('|').some(a=>tokens(a).join(' ')===surname)&&
    (!initials||letters.split('|').some(a=>tokens(a).join('').startsWith(initials)));
 }
+// Only complete studio city names. An imprint may name a printer in a different city.
+const cityNames=[...new Set(mounts.flatMap(row=>row[1].split(' или ')))];
+function cityAndStreet(keys){
+ for(const city of cityNames){
+  const words=tokens(city);
+  for(const start of [0,keys.length-words.length]){
+   if(start>=0&&words.every((w,i)=>w===keys[start+i])){
+    return [city,keys.slice(0,start).concat(keys.slice(start+words.length))];
+   }
+  }
+ }
+ return ['',keys];
+}
 function matchMounts(label,street,second=''){
  const clues=[label,second].filter(Boolean).map(markClue);
  if(second&&!label)return {message:'Перенесите фамилию в первое поле или укажите обе.'};
  if(clues.some(c=>!c))return {message:'В каждое поле впишите одну фамилию. Можно добавить инициалы, например «Д. И. Орлов».'};
  if(second&&JSON.stringify(clues[0])===JSON.stringify(clues[1]))return {message:'Оставьте одну фамилию или введите другую во второе поле.'};
  const addressClue=splitStudioClue(street);
- const keys=tokens(addressClue.street).filter(t=>!['ул','улица','дом','д','пл','г'].includes(t)).map(stem);
+ const [wantedCity,parts]=cityAndStreet(tokens(addressClue.street).filter(t=>!['ул','улица','дом','д','пл','г','город'].includes(t)));
+ const keys=parts.map(stem);
  function stem(t){return t.replace(/^земельнаго$/,'земельного').replace(/^контакузиных$/,'кантакузиных').replace(/(ск|н)(ая|ой|ую)$/u,'$1')}
- if(addressClue.street&&(!keys.length&&!addressClue.phone||keys.some(t=>t.length===1&&!/^\d$/.test(t)))||
-    !label&&!addressClue.phone&&!keys.some(t=>t.length>=4&&/^\p{L}+$/u.test(t))){
+ if(addressClue.street&&(!keys.length&&!addressClue.phone&&!wantedCity||keys.some(t=>t.length===1&&!/^\d$/.test(t)))||
+    !label&&!wantedCity&&!addressClue.phone&&!keys.some(t=>t.length>=4&&/^\p{L}+$/u.test(t))){
   return {message:'Укажите фамилию или хотя бы четыре буквы адреса ателье.'};
  }
  const hits=[];
@@ -396,6 +414,8 @@ function matchMounts(label,street,second=''){
   if(addressClue.phone&&studioPhones.get(id)!==addressClue.phone)continue;
   const addresses=place.split(' / ');
   const matching=addresses.filter(address=>{
+   // On a two-city mount the city belongs to one specific address.
+   if(wantedCity&&(city.includes(' или ')?address.split(' · ')[0]:city)!==wantedCity)return false;
    const part=tokens(address).map(stem);
    return keys.every(k=>part.some(t=>/\d/.test(k)?k===t:t.startsWith(k)));
   });
@@ -417,7 +437,7 @@ function matchMounts(label,street,second=''){
    hits.push({main,title,detail,hint,id,url});
   }
  }
- return {hits};
+ return {hits,wantedCity};
 }
 const groups=['Ателье и фотографы','Другие роли на снимке'];
 const pairURL='https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html#dve-familii';
@@ -475,7 +495,7 @@ async function suggestStudio(mark,second,street,demo,hasPhotos,version){
   const tail=by('match-actions').nextElementSibling===by('mounts')?by('mounts'):by('match-actions');
   tail.after(panel);
   }else (by('directory-fast').hidden?by('find-mark').parentElement:by('directory-fast')).after(panel);
- const caution=(street?'Адрес здесь не учитывается. ':'')+'Откройте раздел и сравните адрес на бланке. По одному названию город съёмки установить нельзя.';
+ const caution=(street?'Адрес здесь не учитывается. Город нужно сверить отдельно. ':'')+'Откройте раздел и сравните адрес на бланке. По одному названию город съёмки установить нельзя.';
  by('studio-warning').textContent=caution;
  const md=['# '+heading,'','    '+labels.join(' · '),'',caution,'','[Указатель фотографов HisDoc](https://www.hisdoc.ru/photographs/) · 31 декабря 2026 года',''];
  for(const row of rows){
@@ -507,6 +527,8 @@ async function suggestStudio(mark,second,street,demo,hasPhotos,version){
 }
 let pairExample=false,studioDemo=false,pairOrder=false,taskVersion=0;
 function clearMatches(){
+ by('city-choice').hidden=true;
+ by('photo-city').replaceChildren();
  by('directory-fast').hidden=true;
  taskVersion++;pairExample=false;studioDemo=false;pairOrder=false;
  by('studio-result').hidden=true;by('studio-list').replaceChildren();by('studio-save').onclick=by('studio-price').onclick=null;
@@ -515,10 +537,26 @@ function clearMatches(){
  by('match-actions').hidden=true;by('save-mark').onclick=null;
  nextOffer.onclick=null;nextOffer.href='#offer';nextOffer.textContent='Узнать цену ручной сверки ↓';
 }
-function findMark(demo=false,stay=false){
+function findMark(demo=false,stay=false,chosen=''){
  clearMatches();
- const mark=clean(by('mark').value),second=clean(by('mark-two').value),street=clean(by('street').value);
- const {message,hits}=matchMounts(mark,street,second);
+ const mark=clean(by('mark').value),second=clean(by('mark-two').value),typed=clean(by('street').value);
+ const initial=matchMounts(mark,typed,second);
+ const cities=new Set();
+ if(!typed&&initial.hits?.length&&!(demo&&second)){
+  const numbers=new Set(initial.hits.map(item=>item.id));
+  for(const [id,city] of mounts)if(numbers.has(id))for(const c of city.split(' или '))cities.add(c);
+ }
+ const selected=cities.size>1&&cities.has(chosen)?chosen:'';
+ const street=selected||typed;
+ const {message,hits}=selected?matchMounts(mark,street,second):initial;
+ if(cities.size>1){
+  const menu=by('photo-city');
+  menu.add(new Option('Все города · '+cities.size,''));
+  for(const c of [...cities].sort((a,b)=>a.localeCompare(b,'ru')))menu.add(new Option(c,c));
+  menu.value=selected;
+  menu.onchange=()=>{findMark(demo,true,menu.value);menu.focus({preventScroll:true})};
+  by('city-choice').hidden=false;
+ }
  const note=by('match-count');
  if(message){note.textContent=message;return}
  if(!demo){count('ph_check');count('ph_mount_try');if(second)count('ph_pair')}
@@ -548,7 +586,9 @@ function findMark(demo=false,stay=false){
   note.textContent=second?'Уберите адрес или проверьте фамилии по одной. Ниже есть справочник по губерниям.':'Попробуйте одну фамилию без инициалов или откройте справочник ниже.';
   return;
  }
+ const cityMatch=!!(selected||initial.wantedCity);
  if(!demo)count('ph_mount_hit');
+ if(cityMatch&&!demo)count('ph_city_hit');
  if(second&&!demo)count('ph_pair_hit');
  if(second&&demo&&tokens(mark).join(' ')==='орлов'){
   pairExample=true;
@@ -558,7 +598,7 @@ function findMark(demo=false,stay=false){
  }else note.textContent=second?'Снимков с обеими фамилиями — '+hits.length+'. Сравните роли и адрес.':'Снимков для сравнения — '+hits.length+'. Адрес ателье ещё не подтверждает место съёмки.';
  if(numberClue)note.textContent='По телефону и другим признакам найдено снимков — '+hits.length+'. Номер мог повторяться в разных городах. Сверьте адрес и фамилию.';
  const box=by('mounts');
- const out=['# Надпись на старой фотографии','','    Фамилия — '+(mark||'—'),...(second?['    Вторая фамилия — '+second]:[]),'    Адрес или телефон — '+(street||'—'),'',
+ const out=['# Надпись на старой фотографии','','    Фамилия — '+(mark||'—'),...(second?['    Вторая фамилия — '+second]:[]),(selected?'    Город ателье — ':'    Адрес или телефон — ')+(street||'—'),'',
  'Подборка для сравнения содержит 54 снимка из коллекции «История России в документах». В поиске учтены варианты написания фамилий. Адрес ателье не подтверждает место съёмки или место жительства семьи.'];
  for(const [i,group] of (second?['Обе надписи на одном снимке']:groups).entries()){
   const items=hits.filter(h=>h.main===(i===0));
@@ -599,13 +639,13 @@ function findMark(demo=false,stay=false){
  }
  if(numberClue)out.push('','Номер телефона мог повторяться. Сравните город, перекрёсток и название дома на каждом бланке отдельно.');
  out.push('','## Задание для ИИ','','Сравни фотографии по надписям. Отдели название ателье от литографии, прежнего владельца и дарителя. Для каждого вывода процитируй слова, которые действительно читаются. Укажи сомнительные буквы. Не переноси на мой снимок даты и имена людей с образца.');
- if(second||splitStudioClue(street).phone){
+ if(second||numberClue||cityMatch){
   pairOrder=!!second&&!demo;
   nextOffer.href=by('price').href;nextOffer.textContent='Узнать цену сверки своей надписи ↗';
   out.push('','[Узнать цену сверки своей надписи]('+by('price').href+')');
  }
  if(hits.length>3)box.before(by('match-actions'));else box.after(by('match-actions'));
- nextOffer.onclick=demo?null:()=>count('ph_mount_offer');
+ nextOffer.onclick=demo?null:()=>{count('ph_mount_offer');if(cityMatch)count('ph_city_price')};
  by('match-actions').hidden=false;
  if(!stay&&(note.getBoundingClientRect().top<0||note.getBoundingClientRect().bottom+210>innerHeight))note.scrollIntoView({block:'start'});
  by('save-mark').onclick=()=>{
@@ -927,7 +967,7 @@ remButtons.forEach((button,i)=>{
 });
 by('imprint-price').href=by('price').href;
 by('imprint-price').onclick=by('price').onclick=()=>count('ph_price');
-areaLink();render(true);count('ph_view');
+areaLink();render(true);document.addEventListener('DOMContentLoaded',()=>count('ph_view'),{once:true});
 const shuya=by('shuya');
 function openShuya(){
  shuya.hidden=!campaign&&location.hash!=='#shuya';

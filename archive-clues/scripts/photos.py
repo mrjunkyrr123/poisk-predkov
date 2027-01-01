@@ -69,7 +69,7 @@ def split_street(text):
 
 def address_keys(text):
     return [re.sub(r'(ск|н)(ая|ой|ую)$', r'\1', t) for t in ('земельного' if x == 'земельнаго' else 'кантакузиных' if x == 'контакузиных' else x for x in words(text))
-            if t not in ('ул', 'улица', 'дом', 'д', 'пл', 'г')]
+            if t not in ('ул', 'улица', 'дом', 'д', 'пл', 'г', 'город')]
 
 
 @lru_cache(maxsize=1)
@@ -77,13 +77,25 @@ def _load():
     return json.loads(DATA.read_text('utf8'))
 
 
+def city_and_street(keys):
+    """Match full names at either end of the address, never the printer's location."""
+    for city in dict.fromkeys(c for row in _load() for c in row[1].split(' или ')):
+        parts = words(city)
+        if keys[:len(parts)] == parts:
+            return city, keys[len(parts):]
+        if keys[-len(parts):] == parts:
+            return city, keys[:-len(parts)]
+    return '', keys
+
+
 def search(mark=None, second=None, street=None):
     if second is not None and mark is None:
         raise ValueError('Вторую надпись укажите вместе с первой.')
     clues = [label(s) for s in (mark, second) if s is not None]
     keys, phone = split_street(street)
-    if (street is not None and ((not keys and not phone) or any(k.isalpha() and len(k) < 2 for k in keys))
-            or not clues and not phone and not any(len(k) >= 4 and k.isalpha() for k in keys)):
+    wanted_city, keys = city_and_street(keys)
+    if (street is not None and ((not keys and not phone and not wanted_city) or any(k.isalpha() and len(k) < 2 for k in keys))
+            or not clues and not wanted_city and not phone and not any(len(k) >= 4 and k.isalpha() for k in keys)):
         raise ValueError('Нужна фамилия или хотя бы четыре буквы адреса ателье.')
     if len(clues) == 2 and clues[0] == clues[1]:
         raise ValueError('Повтор одной надписи не даёт второго признака.')
@@ -92,10 +104,14 @@ def search(mark=None, second=None, street=None):
         if phone and STUDIO_PHONES.get(number) != phone:
             continue
         # Keep each branch address together, even on a shared mount.
+        if wanted_city and wanted_city not in city.split(' или '):
+            continue
         locations = place.split(' / ') if place else []
         matching = []
-        if keys:
+        if keys or (wanted_city and ' или ' in city):
             for part in locations:
+                if wanted_city and ' или ' in city and part.split(' · ')[0] != wanted_city:
+                    continue
                 address = address_keys(part)
                 if all(any((word == key if any(c.isdigit() for c in key) else word.startswith(key))
                            for word in address) for key in keys):
@@ -113,7 +129,7 @@ def search(mark=None, second=None, street=None):
         results.append({'id': number, 'url': f'https://www.hisdoc.ru/photos/{number}/',
                         'studio': '«Рембрандт» И. И. Попова' if any(r[3] == 'Ателье · фотограф' for r in entries) else ' и '.join(r[0] for r in entries if r[3] == 'Ателье'),
                         'studio_city': city, 'address': place, 'matched_addresses': matching,
-                        'marks': marks, 'note': note, 'address_filter': bool(keys)})
+                        'marks': marks, 'note': note, 'address_filter': bool(matching)})
     return results
 
 
@@ -143,7 +159,7 @@ def main():
     parser = argparse.ArgumentParser(description=SCOPE, allow_abbrev=False)
     parser.add_argument('--mark', help='Например, Орловъ')
     parser.add_argument('--second', help='Другая надпись на том же бланке, например Боруцкого')
-    parser.add_argument('--street', help='Адрес или телефон ателье, например тел. 39-39')
+    parser.add_argument('--street', help='Город, адрес или телефон ателье, например Шуя, Миллионная')
     parser.add_argument('--save', type=Path, help='Новый отчёт .md только при наличии совпадения')
     args = parser.parse_args()
     try:

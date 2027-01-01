@@ -38,6 +38,7 @@ function reset(){
  el('media-only').hidden=true;
  if(el('media-only').contains(el('media')))el('matches').before(el('media'));
  CompareView.clear();
+ PeopleView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
  el('sergey-options').replaceChildren();el('sergey-verdict').textContent='';
@@ -520,6 +521,91 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
    }
  }
 }
+// Read the JSON locally. Do not retain file names, ids or personal fields in the checklist.
+const PeopleView=(()=>{
+ const $=key=>el('pj-'+key);
+ const show=(box,tag,label)=>{
+   const node=document.createElement(tag);node.textContent=label;box.append(node);return node;
+ };
+ let model=null,selected=new Set(),shown=false,visible=20,seq=0;
+ function clear(){
+   seq++;model=null;selected=new Set();shown=false;visible=20;
+   $('file').value='';$('result').hidden=true;
+   for(const k of ['cards','list','count','status','error'])$(k).replaceChildren();
+   $('cards').parentNode.open=false;
+ }
+ function count(){
+   $('count').textContent=selected.size?'Связей для переноса — '+selected.size+' из '+model.edges.length+'.':'Пока выбраны только карточки без связей.';
+   $('error').textContent='';
+ }
+ function draw(){
+   $('names').textContent=shown?'Скрыть личные данные':'Показать имена и источники';
+   $('names').setAttribute('aria-pressed',String(shown));
+   const person=n=>'№\u00a0'+(n+1)+(shown?' '+model.people[n].name:'');
+   $('cards').replaceChildren();$('list').replaceChildren();
+   for(const [i,p] of model.people.entries()){
+     show($('cards'),'p',person(i)+(shown&&p.years?' · '+p.years:'')+(p.unparsed?' · годы не перенесутся':''));
+   }
+   for(const [i,e] of model.edges.slice(0,visible).entries()){
+     const box=document.createElement('article');
+     show(box,'b',person(e.child)+' · '+e.role+' '+person(e.parent));
+     show(box,'p','Оценка в файле — '+e.level+'. '+e.note);
+     if(shown){
+       if(e.why)show(box,'p',e.why);
+       if(e.source)show(box,'p','Источник · '+e.source);
+     }
+     const label=document.createElement('label'),check=document.createElement('input');
+     check.type='checkbox';check.checked=selected.has(i);
+     check.onchange=()=>{if(check.checked)selected.add(i);else selected.delete(i);count()};
+     label.append(check,'Подтверждаю родство по рождению');
+     box.append(label);$('list').append(box);
+   }
+   $('note').hidden=!model.edges.length;
+   $('more').hidden=visible>=model.edges.length;
+   count();
+ }
+ function present(raw,demo){
+   model=PeopleJSON.parse(raw);shown=demo;
+   const skipped=model.people.filter(p=>p.unparsed).length;
+   $('status').textContent=(demo?'Вымышленный пример. ':'')+'Карточек — '+model.people.length+'. Связей — '+model.edges.length+'.'+
+    (skipped?' Без переноса неточных или неполных годов — '+skipped+'.':'');
+   $('result').hidden=false;draw();
+ }
+ $('file').onchange=async e=>{
+   const f=e.target.files[0];if(!f)return;
+   clear();const current=seq;
+   if(f.size>PeopleJSON.limit){$('status').textContent='Выберите JSON до 6 МБ.';return}
+   let raw;
+   try{raw=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())}
+   catch{if(current===seq)$('status').textContent='Сохраните файл в UTF-8 и повторите выбор.';return}
+   if(current!==seq)return;
+   try{present(raw,false)}catch(err){$('status').textContent=err.message}
+ };
+ $('demo').onclick=()=>{clear();present(PeopleJSON.example(),true);$('status').scrollIntoView()};
+ $('clear').onclick=()=>{clear();$('file').focus()};
+ $('names').onclick=()=>{shown=!shown;draw()};
+ $('more').onclick=()=>{visible+=20;draw()};
+ $('md').onclick=()=>{if(model)download('Проверка родства.md',PeopleJSON.review(model,selected),'text/markdown;charset=utf-8')};
+ $('save').onclick=async()=>{
+   if(!model)return;
+   const current=seq,choice=new Set(selected),file=PeopleJSON.gedcom(model,choice);
+   try{
+     const {changes,warnings}=await Transfer.convert(file);
+     if(current!==seq)return;
+     if(choice.size!==selected.size||[...choice].some(i=>!selected.has(i)))return;
+     if(warnings.length||changes.people.length!==model.people.length||changes.links.length!==choice.size||changes.links.some(x=>x.type!=='parent'))
+       throw Error('Несовпадение при проверке связей. Оставьте исходный JSON.');
+     download('Дерево из JSON.ged',file,'application/octet-stream');
+   }catch{if(current===seq)$('error').textContent='Не удалось проверить перенос. Сохраните исходный JSON и проверьте связи.'}
+ };
+ $('price').href=el('role-price').href;
+ if(location.hash==='#people-json'||location.hash==='#people-example'){
+   el('people-json').open=true;
+   if(location.hash==='#people-example')$('demo').click();
+   else el('people-json').scrollIntoView();
+ }
+ return {clear};
+})();
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('role-demo').onclick=()=>run(null,false,'roles');

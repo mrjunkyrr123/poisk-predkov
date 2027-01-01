@@ -43,6 +43,9 @@
 !/branch-totals.js
 !/test-branch-totals.cjs
 !/ged-diff.js
+!/people-json.js
+!/test-people-json.cjs
+!/people-json.md
 !/diff-view.js
 !/test-ged-diff.cjs
 !/fan-example.svg

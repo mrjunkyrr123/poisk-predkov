@@ -34,9 +34,13 @@ const Lineage=(()=>{
  // The three-generation sketch keeps each explicitly confirmed birth parent
  // in a separate family to avoid adding a spouse. Accept only that simple
  // structure, never infer a second parent from competing family records.
- function sketchParents(child,all,ids){
+ function sketchParents(child,all,ids,fromJSON){
+   // A parent can have several children in separate single-parent families.
+   const simple=k=>['NAME','SEX','FAMC','FAMS'].includes(k.tag)||
+      (fromJSON&&['BIRT','DEAT'].includes(k.tag)&&!k.value&&k.kids.length===1&&k.kids[0].tag==='DATE'&&
+       !k.kids[0].kids.length&&/^[1-9][0-9]{3}$/.test(k.kids[0].value));
    if(all?.size!==2||child.childRefs.size!==2||child.special||child.adoptions.size||
-     child.kids.some(k=>!['NAME','SEX','FAMC','FAMS'].includes(k.tag)))return null;
+     child.kids.some(k=>!simple(k)))return null;
    const byParent=new Map(),roles=new Set();
    for(const fid of all){
      const refs=child.childRefs.get(fid),f=ids.get(fid);
@@ -46,8 +50,8 @@ const Lineage=(()=>{
      const [parent,link]=f.kids;
      if(!['HUSB','WIFE'].includes(parent.tag)||parent.kids.length||link.tag!=='CHIL'||link.value!==child.id||link.kids.length)return null;
      const adult=ids.get(parent.value);
-     if(adult?.tag!=='INDI'||adult.special||adult.kids.some(k=>!['NAME','SEX','FAMC','FAMS'].includes(k.tag)))return null;
-     const back=fields(adult,'FAMS');
+     if(adult?.tag!=='INDI'||adult.special||adult.kids.some(k=>!simple(k)))return null;
+     const back=fields(adult,'FAMS').filter(k=>!fromJSON||k.value===fid);
      if(back.length!==1||back[0].value!==fid||back[0].kids.length)return null;
      byParent.set(parent.value,fid);roles.add(parent.tag);
    }
@@ -79,7 +83,7 @@ const Lineage=(()=>{
      const all=childFamilies.get(child.id);
      let fid;
      if(all?.size===1&&child.childRefs.size===1)fid=child.childRefs.keys().next().value;
-     else if(source==='MOYAROD'&&type==='parent')fid=sketchParents(child,all,ids)?.get(adult.id);
+     else if((source==='MOYAROD'||source==='MOYAJ')&&type==='parent')fid=sketchParents(child,all,ids,source==='MOYAJ')?.get(adult.id);
      if(!fid)continue;
      const refs=child.childRefs.get(fid);
      if(refs.length!==1||!ids.get(fid).adults.has(adult.id))continue;

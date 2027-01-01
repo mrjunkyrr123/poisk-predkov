@@ -1,4 +1,17 @@
 *{box-sizing:border-box}
+#people-json{border-top:1px solid #d5c9ad;padding-top:5px;margin-top:12px;scroll-margin:10px}
+#people-json>summary,#pj-count{font-weight:650}
+#people-json button,#people-json label{max-width:100%;padding:11px 14px}
+#pj-list article{margin:12px 0;padding:14px;background:#eef3e9;border-radius:10px}
+#pj-list article p,#pj-cards p{margin:5px 0;font-size:16px;white-space:pre-wrap}
+#pj-list label{display:flex;text-align:left;background:#fffdf6;color:#184d3e;align-items:center;gap:12px;margin-top:12px;cursor:pointer}
+#pj-list input{position:static;opacity:1;width:20px;height:20px;flex-shrink:0;accent-color:#124a39}
+#pj-list label:has(:checked){background:#124a39;color:white}
+#pj-list label:focus-within{outline:3px solid #bc8545}
+#pj-status:not(:empty){border-left:3px solid #aa7831;padding:10px 14px;background:#f5eddb}
+#pj-error{color:#8e3817}
+#pj-cards{max-height:300px;overflow:auto}
+#pj-price{display:block;font-weight:600;margin-bottom:12px}
 #compare{border-block:1px solid #d5c9ad;padding:5px 0;margin:10px 0;scroll-margin:10px}
 #compare>summary,#diff-list summary{font-weight:650}
 #compare>details{font-size:15px}

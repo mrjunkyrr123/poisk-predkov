@@ -1,9 +1,22 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x/H2k5WHaw3WZSWX7B9vKwE3CZjio8zauS3zEHFgARw='; style-src 'sha256-J1hMrVQ8MiwGrYcxCPUaNnvlPIXe/zmMK4ZSnlXLKvU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LqEC1NQs1ekn10AzIO3HRK8WA0t0LghGYBnVPb41ZT4='; style-src 'sha256-w9VjopPw+6PWLbsrL2jOYimdarAnj0d9YFencUPst0w='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}
+#people-json{border-top:1px solid #d5c9ad;padding-top:5px;margin-top:12px;scroll-margin:10px}
+#people-json>summary,#pj-count{font-weight:650}
+#people-json button,#people-json label{max-width:100%;padding:11px 14px}
+#pj-list article{margin:12px 0;padding:14px;background:#eef3e9;border-radius:10px}
+#pj-list article p,#pj-cards p{margin:5px 0;font-size:16px;white-space:pre-wrap}
+#pj-list label{display:flex;text-align:left;background:#fffdf6;color:#184d3e;align-items:center;gap:12px;margin-top:12px;cursor:pointer}
+#pj-list input{position:static;opacity:1;width:20px;height:20px;flex-shrink:0;accent-color:#124a39}
+#pj-list label:has(:checked){background:#124a39;color:white}
+#pj-list label:focus-within{outline:3px solid #bc8545}
+#pj-status:not(:empty){border-left:3px solid #aa7831;padding:10px 14px;background:#f5eddb}
+#pj-error{color:#8e3817}
+#pj-cards{max-height:300px;overflow:auto}
+#pj-price{display:block;font-weight:600;margin-bottom:12px}
 #compare{border-block:1px solid #d5c9ad;padding:5px 0;margin:10px 0;scroll-margin:10px}
 #compare>summary,#diff-list summary{font-weight:650}
 #compare>details{font-size:15px}
@@ -106,6 +119,26 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 </div>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<details id="people-json">
+<summary>Из люди.json в GEDCOM · дерево из чата с ИИ</summary>
+<p>Для файла по образцу «Родословная by Tetyurkin». Посмотрите, чем обоснована каждая связь, и отметьте только проверенных по документу родителей.</p>
+<div class="row"><input type="file" id="pj-file" accept=".json,application/json"><label for="pj-file">Выбрать люди.json</label><button id="pj-demo">Пример · мать или крёстная?</button></div>
+<p class="muted">До 6 МБ, UTF-8. Файл остаётся на устройстве. Имена в вашем списке сначала скрыты.</p>
+<p id="pj-status" role="status"></p>
+<div id="pj-result" hidden>
+<div class="row"><button id="pj-names" aria-pressed="false">Показать имена и источники</button><button id="pj-clear">Очистить</button></div>
+<p id="pj-note">Отметьте связь, только если сверили её по документу. Приёмных родителей, отчима и мачеху здесь не отмечайте.</p>
+<div id="pj-list"></div>
+<button id="pj-more" hidden>Показать ещё</button>
+<details><summary>Какие карточки будут в файле</summary><div id="pj-cards"></div></details>
+<p id="pj-count" role="status"></p>
+<p>В .ged попадут <strong>все имена</strong>, точные пары годов рождения и смерти и только отмеченные связи. Супружеские пары не создаются. Фамилии отдельно не выделяются. Сохраните исходный JSON со всеми пояснениями и ссылками.</p>
+<div class="row"><button id="pj-save" class="primary">Скачать .ged с именами</button><button id="pj-md">План без имён · MD</button></div>
+<p>Выберите скачанный .ged выше, чтобы проверить перенос. Для нового дерева откройте <a href="https://moya-rodoslovnaya.ru/family.html#register" target="_blank" rel="noopener noreferrer">личный кабинет ↗</a> и укажите файл при создании архива.</p>
+<a id="pj-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену проверки родства ↗</a>
+<p id="pj-error" role="alert"></p>
+</div>
+</details>
 <details id="compare">
 <summary>Сравнить два файла GEDCOM перед обновлением дерева</summary>
 <p>Даже при равном числе людей карточки могут отличаться. Выберите старую и новую выгрузку одного дерева. Каждый файл до 6 МБ и 2 000 человек. Сравнение работает на устройстве.</p>
@@ -1820,9 +1853,13 @@ const Lineage=(()=>{
  // The three-generation sketch keeps each explicitly confirmed birth parent
  // in a separate family to avoid adding a spouse. Accept only that simple
  // structure, never infer a second parent from competing family records.
- function sketchParents(child,all,ids){
+ function sketchParents(child,all,ids,fromJSON){
+   // A parent can have several children in separate single-parent families.
+   const simple=k=>['NAME','SEX','FAMC','FAMS'].includes(k.tag)||
+      (fromJSON&&['BIRT','DEAT'].includes(k.tag)&&!k.value&&k.kids.length===1&&k.kids[0].tag==='DATE'&&
+       !k.kids[0].kids.length&&/^[1-9][0-9]{3}$/.test(k.kids[0].value));
    if(all?.size!==2||child.childRefs.size!==2||child.special||child.adoptions.size||
-     child.kids.some(k=>!['NAME','SEX','FAMC','FAMS'].includes(k.tag)))return null;
+     child.kids.some(k=>!simple(k)))return null;
    const byParent=new Map(),roles=new Set();
    for(const fid of all){
      const refs=child.childRefs.get(fid),f=ids.get(fid);
@@ -1832,8 +1869,8 @@ const Lineage=(()=>{
      const [parent,link]=f.kids;
      if(!['HUSB','WIFE'].includes(parent.tag)||parent.kids.length||link.tag!=='CHIL'||link.value!==child.id||link.kids.length)return null;
      const adult=ids.get(parent.value);
-     if(adult?.tag!=='INDI'||adult.special||adult.kids.some(k=>!['NAME','SEX','FAMC','FAMS'].includes(k.tag)))return null;
-     const back=fields(adult,'FAMS');
+     if(adult?.tag!=='INDI'||adult.special||adult.kids.some(k=>!simple(k)))return null;
+     const back=fields(adult,'FAMS').filter(k=>!fromJSON||k.value===fid);
      if(back.length!==1||back[0].value!==fid||back[0].kids.length)return null;
      byParent.set(parent.value,fid);roles.add(parent.tag);
    }
@@ -1865,7 +1902,7 @@ const Lineage=(()=>{
      const all=childFamilies.get(child.id);
      let fid;
      if(all?.size===1&&child.childRefs.size===1)fid=child.childRefs.keys().next().value;
-     else if(source==='MOYAROD'&&type==='parent')fid=sketchParents(child,all,ids)?.get(adult.id);
+     else if((source==='MOYAROD'||source==='MOYAJ')&&type==='parent')fid=sketchParents(child,all,ids,source==='MOYAJ')?.get(adult.id);
      if(!fid)continue;
      const refs=child.childRefs.get(fid);
      if(refs.length!==1||!ids.get(fid).adults.has(adult.id))continue;
@@ -2486,6 +2523,121 @@ const GedNotes=(()=>{
 if(typeof module!=='undefined')module.exports=GedNotes;
 ;
 'use strict';
+// Independent reader for the public people-file example in Roman Tetyurkin's
+// rodoslovnaya-by-tetyurkin (see people-json.md). No model, network or file I/O.
+const PeopleJSON=(()=>{
+ const limit=6*1024*1024;
+ const levels=new Set(['твёрдо','вероятно','версия','семья','отчество']);
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const text=x=>typeof x==='string'?x.trim():'';
+ const unsafe=/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u;
+ const id=x=>typeof x==='string'&&x.length>0&&x.length<=160&&x===x.trim()&&!unsafe.test(x);
+ // JSON.parse alone silently keeps only the last repeated key. Walk validated
+ // JSON tokens and reject duplicates, including escaped spellings of a key.
+ function uniqueKeys(raw){
+   const stack=[];
+   for(const m of raw.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)){
+     const token=m[0];
+     if(token==='{'){
+       if(stack.length>=32)throw Error('Слишком много вложенных объектов.');
+       stack.push(new Set());
+     }else if(token==='}')stack.pop();
+     else{
+       let i=m.index+token.length;
+       while(i<raw.length&&/\s/.test(raw[i]))i++;
+       if(raw[i]!==':')continue;
+       const name=JSON.parse(token),set=stack.at(-1);
+       if(set.has(name))throw Error('В одном объекте JSON есть повторяющиеся поля. Проверьте копию файла.');
+       set.add(name);
+     }
+   }
+ }
+ function parse(raw){
+   if(typeof raw!=='string'||raw.length>limit||new TextEncoder().encode(raw).length>limit)throw Error('Выберите JSON до 6 МБ.');
+   raw=raw.replace(/^\uFEFF/,'');
+   let data;
+   try{data=JSON.parse(raw)}catch{throw Error('Проверьте синтаксис JSON. Нужен файл из помощника без разметки чата.')}
+   if(!obj(data)||!Array.isArray(data.люди)||!data.люди.length||data.люди.length>2000)
+     throw Error('Нужен список «люди» из 1–2 000 карточек в формате люди.json.');
+   uniqueKeys(raw);
+   const ids=new Map(),edges=[];
+   const people=data.люди.map((p,i)=>{
+     const n=i+1,name=text(p?.имя);
+     if(!obj(p)||!id(p.id)||ids.has(p.id))throw Error('Карточка № '+n+'. Нужен уникальный текстовый id.');
+     if(!name||name.length>120||unsafe.test(p.имя)||/[/@]/.test(name)||new TextEncoder().encode(name).length>240)
+       throw Error('Карточка № '+n+'. Проверьте имя. Нужна одна строка до 120 знаков без / и @.');
+     ids.set(p.id,i);
+     const years=text(p.годы);
+     const m=/^([1-9]\d{3})\s*[–—-]\s*([1-9]\d{3})$/.exec(years);
+     const pair=m&&+m[1]<=+m[2]?m.slice(1):null;
+     return {name,years,dates:pair,unparsed:!pair&&p.годы!=null&&p.годы!==''};
+   });
+   const roles=new Map(),parents=people.map(()=>[]),degree=new Int32Array(people.length);
+   for(const [child,p] of data.люди.entries())for(const role of ['отец','мать']){
+     const r=p[role];if(r==null)continue;
+     const at='Карточка № '+(child+1)+', поле «'+role+'». ';
+     if(!obj(r)||!id(r.id)||!ids.has(r.id))throw Error(at+'Укажите id существующей карточки родителя.');
+     const parent=ids.get(r.id);
+     if(parent===child)throw Error(at+'Человек указан собственным родителем.');
+     if(roles.has(parent)&&roles.get(parent)!==role)throw Error(at+'Одна карточка встречается и как отец, и как мать.');
+     roles.set(parent,role);
+     const token=text(r.уровень).toLowerCase().replace(/^твердо$/,'твёрдо');
+     const level=levels.has(token)?token:'не указан или неизвестен';
+     const why=text(r.почему),source=text(r.источник);
+     const indirect=/^(?:там же|тот же|та же|см\.? выше|то же|выше|нет|неизвест[ае]н?|[-—?])[.!]?$/iu.test(source);
+     const note=!source?'Добавьте источник.':indirect?'Уточните ссылку на документ и лист.':!why?'Укажите основание родства.':
+       level==='твёрдо'?'Сверьте с оригиналом, даже если составитель уверен.':'Сначала проверьте родство по документу.';
+     edges.push({child,parent,role,why,source,level,note});
+     parents[child].push(parent);degree[parent]++;
+   }
+   const order=[];
+   for(let i=0;i<people.length;i++)if(!degree[i])order.push(i);
+   for(const c of order)for(const p of parents[c])if(--degree[p]===0)order.push(p);
+   if(order.length!==people.length)throw Error('В списке есть цикл. Человек оказался своим предком. Проверьте ссылки на родителей.');
+   return {people,edges};
+ }
+ function gedcom(model,selected){
+   if(!(selected instanceof Set)||[...selected].some(k=>!Number.isInteger(k)||!model.edges[k]))throw Error('Проверьте номера выбранных связей.');
+   const rows=['0 HEAD','1 SOUR MOYAJ','1 SUBM @S1@','1 GEDC','2 VERS 5.5.1','2 FORM LINEAGE-LINKED','1 CHAR UTF-8','0 @S1@ SUBM','1 NAME Составитель дерева'];
+   const persons=model.people.map((p,i)=>{
+     const r=['0 @I'+(i+1)+'@ INDI','1 NAME '+p.name];
+     if(p.dates)r.push('1 BIRT','2 DATE '+p.dates[0],'1 DEAT','2 DATE '+p.dates[1]);
+     return r;
+   });
+   const families=[];
+   // One explicitly reviewed parent and child per family. No inferred spouses.
+   for(const [i,e] of model.edges.entries())if(selected.has(i)){
+     const fam='@F'+(families.length+1)+'@';
+     persons[e.parent].push('1 FAMS '+fam);
+     persons[e.child].push('1 FAMC '+fam,'2 PEDI birth');
+     families.push(['0 '+fam+' FAM','1 '+(e.role==='отец'?'HUSB':'WIFE')+' @I'+(e.parent+1)+'@','1 CHIL @I'+(e.child+1)+'@']);
+   }
+   for(const group of [...persons,...families])rows.push(...group);
+   return [...rows,'0 TRLR',''].join('\r\n');
+ }
+ function review(model,selected){
+   const out=['# Проверка родительских связей из люди.json','',
+    'Карточек — '+model.people.length+'. Из '+model.edges.length+' связей для GEDCOM отмечено '+selected.size+'.',
+    'Номер — место в списке «люди», начиная с единицы. Сверяйте с исходной версией файла. Оценка составителя сама по себе родство не подтверждает.',''];
+   for(const [i,e] of model.edges.entries()){
+     out.push('- ['+(selected.has(i)?'x':' ')+'] № '+(e.child+1)+' · '+e.role+' № '+(e.parent+1)+' · '+e.level+'. '+(selected.has(i)?'Отмечено вручную для переноса.':e.note));
+   }
+   const skip=model.people.flatMap((p,i)=>p.unparsed?['№ '+(i+1)]:[]);
+   if(skip.length)out.push('','Годы остались только в исходнике у карточек '+skip.join(', ')+'.');
+   return [...out,'','## Что проверить по скану','',
+    'Приложу обезличенный фрагмент. Выпиши номер записи, графу, слова о родстве, шифр и лист. Проверь соседние строки. Различай родителей, крёстных и других членов семьи. Если данных мало, оставь вопрос открытым и укажи следующий документ.',''].join('\n');
+ }
+ function example(){
+   return JSON.stringify({люди:[
+    {id:'a',имя:'Анна Примерова',годы:'1898–1971',отец:{id:'b',уровень:'твёрдо',источник:'Учебный лист 4, запись 12',почему:'Иван назван отцом в графе родителей.'},мать:{id:'c',уровень:'версия',источник:'там же',почему:'Марфа записана крёстной. Материнство не подтверждено.'}},
+    {id:'b',имя:'Иван Примеров',годы:'ок. 1870 – ?'},
+    {id:'c',имя:'Марфа Примерова'}]},null,2);
+ }
+ return {parse,gedcom,review,example,limit};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=PeopleJSON;
+;
+'use strict';
 const el=id=>document.getElementById(id);
 // Only fixed public channels. No requests, persistent tracking, URLs or names.
 const sourceChannel=(()=>{
@@ -2525,6 +2677,7 @@ function reset(){
  el('media-only').hidden=true;
  if(el('media-only').contains(el('media')))el('matches').before(el('media'));
  CompareView.clear();
+ PeopleView.clear();
  ++ticket;
  el('sergey-task').hidden=el('sergey-next').hidden=true;
  el('sergey-options').replaceChildren();el('sergey-verdict').textContent='';
@@ -3007,6 +3160,91 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
    }
  }
 }
+// Read the JSON locally. Do not retain file names, ids or personal fields in the checklist.
+const PeopleView=(()=>{
+ const $=key=>el('pj-'+key);
+ const show=(box,tag,label)=>{
+   const node=document.createElement(tag);node.textContent=label;box.append(node);return node;
+ };
+ let model=null,selected=new Set(),shown=false,visible=20,seq=0;
+ function clear(){
+   seq++;model=null;selected=new Set();shown=false;visible=20;
+   $('file').value='';$('result').hidden=true;
+   for(const k of ['cards','list','count','status','error'])$(k).replaceChildren();
+   $('cards').parentNode.open=false;
+ }
+ function count(){
+   $('count').textContent=selected.size?'Связей для переноса — '+selected.size+' из '+model.edges.length+'.':'Пока выбраны только карточки без связей.';
+   $('error').textContent='';
+ }
+ function draw(){
+   $('names').textContent=shown?'Скрыть личные данные':'Показать имена и источники';
+   $('names').setAttribute('aria-pressed',String(shown));
+   const person=n=>'№\u00a0'+(n+1)+(shown?' '+model.people[n].name:'');
+   $('cards').replaceChildren();$('list').replaceChildren();
+   for(const [i,p] of model.people.entries()){
+     show($('cards'),'p',person(i)+(shown&&p.years?' · '+p.years:'')+(p.unparsed?' · годы не перенесутся':''));
+   }
+   for(const [i,e] of model.edges.slice(0,visible).entries()){
+     const box=document.createElement('article');
+     show(box,'b',person(e.child)+' · '+e.role+' '+person(e.parent));
+     show(box,'p','Оценка в файле — '+e.level+'. '+e.note);
+     if(shown){
+       if(e.why)show(box,'p',e.why);
+       if(e.source)show(box,'p','Источник · '+e.source);
+     }
+     const label=document.createElement('label'),check=document.createElement('input');
+     check.type='checkbox';check.checked=selected.has(i);
+     check.onchange=()=>{if(check.checked)selected.add(i);else selected.delete(i);count()};
+     label.append(check,'Подтверждаю родство по рождению');
+     box.append(label);$('list').append(box);
+   }
+   $('note').hidden=!model.edges.length;
+   $('more').hidden=visible>=model.edges.length;
+   count();
+ }
+ function present(raw,demo){
+   model=PeopleJSON.parse(raw);shown=demo;
+   const skipped=model.people.filter(p=>p.unparsed).length;
+   $('status').textContent=(demo?'Вымышленный пример. ':'')+'Карточек — '+model.people.length+'. Связей — '+model.edges.length+'.'+
+    (skipped?' Без переноса неточных или неполных годов — '+skipped+'.':'');
+   $('result').hidden=false;draw();
+ }
+ $('file').onchange=async e=>{
+   const f=e.target.files[0];if(!f)return;
+   clear();const current=seq;
+   if(f.size>PeopleJSON.limit){$('status').textContent='Выберите JSON до 6 МБ.';return}
+   let raw;
+   try{raw=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())}
+   catch{if(current===seq)$('status').textContent='Сохраните файл в UTF-8 и повторите выбор.';return}
+   if(current!==seq)return;
+   try{present(raw,false)}catch(err){$('status').textContent=err.message}
+ };
+ $('demo').onclick=()=>{clear();present(PeopleJSON.example(),true);$('status').scrollIntoView()};
+ $('clear').onclick=()=>{clear();$('file').focus()};
+ $('names').onclick=()=>{shown=!shown;draw()};
+ $('more').onclick=()=>{visible+=20;draw()};
+ $('md').onclick=()=>{if(model)download('Проверка родства.md',PeopleJSON.review(model,selected),'text/markdown;charset=utf-8')};
+ $('save').onclick=async()=>{
+   if(!model)return;
+   const current=seq,choice=new Set(selected),file=PeopleJSON.gedcom(model,choice);
+   try{
+     const {changes,warnings}=await Transfer.convert(file);
+     if(current!==seq)return;
+     if(choice.size!==selected.size||[...choice].some(i=>!selected.has(i)))return;
+     if(warnings.length||changes.people.length!==model.people.length||changes.links.length!==choice.size||changes.links.some(x=>x.type!=='parent'))
+       throw Error('Несовпадение при проверке связей. Оставьте исходный JSON.');
+     download('Дерево из JSON.ged',file,'application/octet-stream');
+   }catch{if(current===seq)$('error').textContent='Не удалось проверить перенос. Сохраните исходный JSON и проверьте связи.'}
+ };
+ $('price').href=el('role-price').href;
+ if(location.hash==='#people-json'||location.hash==='#people-example'){
+   el('people-json').open=true;
+   if(location.hash==='#people-example')$('demo').click();
+   else el('people-json').scrollIntoView();
+ }
+ return {clear};
+})();
 el('file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
 el('demo').onclick=()=>run(null);
 el('role-demo').onclick=()=>run(null,false,'roles');

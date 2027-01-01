@@ -14,6 +14,26 @@
 </div>
 <section class="pick"><div class="row"><input type="file" id="file" accept=".ged,.gedcom"><label for="file">Выбрать файл .ged</label><button id="demo">Показать пример</button><button id="sheet-demo">Дерево на А4</button><button id="clear" hidden>Очистить</button></div>
 <p class="muted">До 6 МБ и 2 000 человек. Файл читается на устройстве. Имена и заметки на сервер не отправляются.</p>
+<details id="people-json">
+<summary>Из люди.json в GEDCOM · дерево из чата с ИИ</summary>
+<p>Для файла по образцу «Родословная by Tetyurkin». Посмотрите, чем обоснована каждая связь, и отметьте только проверенных по документу родителей.</p>
+<div class="row"><input type="file" id="pj-file" accept=".json,application/json"><label for="pj-file">Выбрать люди.json</label><button id="pj-demo">Пример · мать или крёстная?</button></div>
+<p class="muted">До 6 МБ, UTF-8. Файл остаётся на устройстве. Имена в вашем списке сначала скрыты.</p>
+<p id="pj-status" role="status"></p>
+<div id="pj-result" hidden>
+<div class="row"><button id="pj-names" aria-pressed="false">Показать имена и источники</button><button id="pj-clear">Очистить</button></div>
+<p id="pj-note">Отметьте связь, только если сверили её по документу. Приёмных родителей, отчима и мачеху здесь не отмечайте.</p>
+<div id="pj-list"></div>
+<button id="pj-more" hidden>Показать ещё</button>
+<details><summary>Какие карточки будут в файле</summary><div id="pj-cards"></div></details>
+<p id="pj-count" role="status"></p>
+<p>В .ged попадут <strong>все имена</strong>, точные пары годов рождения и смерти и только отмеченные связи. Супружеские пары не создаются. Фамилии отдельно не выделяются. Сохраните исходный JSON со всеми пояснениями и ссылками.</p>
+<div class="row"><button id="pj-save" class="primary">Скачать .ged с именами</button><button id="pj-md">План без имён · MD</button></div>
+<p>Выберите скачанный .ged выше, чтобы проверить перенос. Для нового дерева откройте <a href="https://moya-rodoslovnaya.ru/family.html#register" target="_blank" rel="noopener noreferrer">личный кабинет ↗</a> и укажите файл при создании архива.</p>
+<a id="pj-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену проверки родства ↗</a>
+<p id="pj-error" role="alert"></p>
+</div>
+</details>
 <details id="compare">
 <summary>Сравнить два файла GEDCOM перед обновлением дерева</summary>
 <p>Даже при равном числе людей карточки могут отличаться. Выберите старую и новую выгрузку одного дерева. Каждый файл до 6 МБ и 2 000 человек. Сравнение работает на устройстве.</p>
@@ -182,5 +202,5 @@
 <p>Подготовьте ссылку на лист и один вопрос. Стоимость и срок согласуем до начала работы. Дерево и имена к письму не прикладываются.</p>
 <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=move#sverka" target="_blank" rel="noopener noreferrer">Запросить цену сверки ↗</a></section></div>
 <footer>Бесплатно · перенос, подбор архивов и план проверки. Внешние сайты открываются только по выбранной ссылке. Подбор по имени доступен для 354 записей Введенской церкви Верхних Серёг за 1916 год.</footer></main>
-<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="media-files.js"></script><script src="ged-notes.js"></script><script src="app.js"></script>
+<script src="book.js"></script><script src="sources.js"></script><script src="transfer.js"></script><script src="lineage.js"></script><script src="sheet.js"></script><script src="example.js"></script><script src="ged-diff.js"></script><script src="diff-view.js"></script><script src="media-files.js"></script><script src="ged-notes.js"></script><script src="people-json.js"></script><script src="app.js"></script>
 </body></html>

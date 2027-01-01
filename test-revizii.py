@@ -33,6 +33,24 @@ class Unit(unittest.TestCase):
         self.assertIn('К какой описи', text)
         self.assertIsNone(self.rows[1].guide())
 
+    def test_catalog(self):
+        self.assertEqual(len(set(t.CARDS.values())), 70)
+        for link in t.CARDS.values():
+            self.assertRegex(link, r'^[0-9]{14}/[0-9]{14}/$')
+        for n, place, case, district, other, card in [
+            (2553, 'Доброе', 162, 'Владимирский', 'Двинский', '10000002593014'),
+            (2397, '', 4307, 'Кашинский', 'Ярославский', '10000006829014'),
+        ]:
+            row = t.Record(n, 107 if n == 2553 else 101, 'II ревизия' if n == 2553 else 'III ревизия',
+                           district, place, 2, case, '1-17 об.' if n == 2553 else '69 - 70 об.')
+            text = t.render([row])
+            for term in (t.FUND, card, t.FORMS, t.TERMS, 'Уезды расходятся', other, district):
+                self.assertIn(term, text)
+            self.assertIn(other, t.request_text([row]))
+        self.assertNotIn((3, 609), t.CARDS)
+        self.assertIn('Сравнить с делом 609 из описи 2', t.catalog_link(self.rows[1]))
+        self.assertIn('10000003048014/', t.catalog_link(self.rows[1]))
+
     def test_browser_links(self):
         for rows in (self.rows[:1], self.rows[1:], self.rows):
             text = t.render(rows)
@@ -116,6 +134,15 @@ class Index(unittest.TestCase):
         self.assertEqual((hit.number, hit.page, hit.leaves), (4008, 164, '251 об.-255'))
         self.assertEqual(hit.guide(), ('2-2', 4, '1719'))
         self.assertEqual(len(t.search(self.rows, 'Медяны', 'Алатырский')), 62)
+
+    def test_catalog_coverage(self):
+        ids = {(r.inventory, r.case) for r in self.rows}
+        self.assertEqual(ids - set(t.CARDS), {(3, 609)})
+        self.assertEqual(set(t.CARDS) - ids, {(2, 609)})
+        flagged = [r for r in self.rows if (r.inventory, r.case) in t.OTHER_DISTRICT]
+        self.assertEqual(len(flagged), 23)
+        self.assertEqual({r.district for r in flagged}, {'Кашинский', 'Владимирский'})
+        self.assertEqual(sum('Сравнить с делом' in t.catalog_link(r) for r in self.rows), 13)
 
     def test_cases(self):
         self.assertEqual(len(t.search(self.rows, ref=(2, 976))), 168)

@@ -778,6 +778,8 @@ node prompts.cjs check 8 ../answer.txt
 
 ## Тест ИИ на шести сканах метрической книги
 
+**Что вписали поверх строки?** В [автономном комплекте](https://moya-rodoslovnaya.ru/assets/reading-test.zip) откройте `index.html` → «Сравнить поправку на полях» → «Пример Анны · № 88». На своём листе сопоставьте два чтения исправления и сохраните оба в Markdown. При разных номерах записей сравнение остановится. [Формат ввода](reading/README.md#как-сравнить-исправления-на-полях) · [Разбор записи 1916 года](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html#anna88) · [Узнать цену сверки своего снимка](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghread&via=margin#sverka)
+
 [Проверить ответ своей нейросети](https://moya-rodoslovnaya.ru/test-ii-metricheskie-knigi.html?from=ghread) · [Скачать тест для работы без сети](https://moya-rodoslovnaya.ru/assets/reading-test.zip) · [Данные и методика](reading/README.md)
 
 **Как искать, когда цифра в книге неразборчива**. У [Марии в записи Ж13](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh13) день рождения читается как 14 или 16 января 1916 года. Попробуйте оба запроса. В обоих отчётах имена родителей совпадут в Ж13. Для 14 января появится и другая Мария, Ж1. Это день её крещения по новому стилю, а родителей звали Василий и Таисия.

@@ -1,0 +1,17 @@
+#correction{scroll-margin:12px}
+#correction h2{margin-top:8px}
+#correction input{width:100%;padding:9px 12px}
+#correction button[aria-pressed=false]{background:transparent;color:var(--ink)}
+#correction button[aria-pressed=true],#correction button:hover{background:var(--pine);color:white}
+#corr-input details{margin-bottom:20px;border-bottom:1px solid #bec9b7}
+#corr-select{margin-bottom:16px}
+#corr-summary{scroll-margin:14px}
+#corr-error{color:#872f19}
+#corr-note{min-height:84px}
+.corr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.corr-row{padding:14px 16px;background:#fffdf6;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
+.corr-row>span{display:inline-block;font-size:15px;margin-left:12px}
+.corr-row .check{color:#8c4316}
+.corr-row .same{color:#356545}
+.corr-row .corr-pair{margin-top:5px}
+@media(max-width:620px){.corr-pair{grid-template-columns:minmax(0,1fr);gap:4px}.corr-row{padding:12px}.corr-row>span{display:block;margin-left:0}#correction textarea{min-height:0}}

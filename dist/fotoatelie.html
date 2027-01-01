@@ -2,22 +2,11 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Как узнать город по старой фотографии · Поиск фотоателье по фамилии</title>
-<meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. 16 снимков и поиск по справочнику.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. Поиск по 891 разделу указателя фотографов и 50 примерам.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1xaczlsm8HMC4v2z83RzMrF9lmLUQhSzWbvBiKkBErQ='; style-src 'sha256-2oKEie5emaUyb8VF05oJDEQ4TqkKIWeyWixo+LN9tNA='; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
-
-<meta property="og:url" content="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
-<meta property="og:title" content="Тверь или Москва? Два города на обороте фотографии">
-<meta property="og:description" content="Проверьте фамилию фотографа и адрес на паспарту. Сравните три упоминания Орловых.">
-<meta property="og:image" content="https://moya-rodoslovnaya.ru/assets/studio-place.jpg">
-<meta property="og:image:alt" content="На одном паспарту указаны Тверь и Москва. Как различить фотографа и литографию.">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://moya-rodoslovnaya.ru/assets/studio-place.jpg">
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">
 <style>
-
 *{box-sizing:border-box}
 body{margin:0;color:#173c33;background:#f8f5eb;font:17px/1.53 system-ui,sans-serif}
 header{background:#113f36}main,nav{width:min(1020px,91%);margin:auto}
@@ -59,6 +48,16 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #marks-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 #marks-fields label{margin:0;min-width:0;font-size:16px}
 #marks-fields input{min-height:46px}
+#find-mark{color:#fff;background:#154c3f}
+#find-mark:hover{background:#236453}
+#mounts a{display:block;width:fit-content;padding:9px 0;min-height:44px}
+#mounts article a:last-child{padding-bottom:0}
+#mounts .also{display:flex;gap:0 12px;flex-wrap:wrap}
+#match-actions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#match-actions a{display:block;padding:9px 0}
+#match-actions:not([hidden]) button{margin:0}
+#check-photo{padding-top:8px}
+@media(max-width:540px){.intro h1{font-size:32px}.intro{margin:18px 0 6px}.intro p{line-height:1.35}#finder-title{font-size:26px;margin:6px 0}#marks-fields{margin-top:12px}#marks-fields input{margin-top:2px}}
 #dve-familii{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:10px 0 16px;padding:12px 14px;background:#e6ede1;border-radius:12px}
 #dve-familii span{font-size:16px}
 #pair-demo{background:#fffcf4;min-height:44px}
@@ -86,7 +85,18 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #check-photo>small{margin-top:12px}
 .go-directory{margin:16px 0 0;padding:14px 16px;border:1px solid #d5c9b0;border-radius:12px;background:#fffdf6}
 .go-directory a{font-weight:600;display:inline-block;padding:6px 0}
-#manual [hidden]{display:none}
+#manual [hidden],#directory-fast[hidden]{display:none}
+#directory-fast{display:inline-block;font-weight:600;min-height:44px;padding:12px 0;scroll-margin-top:16px}
+#dir-file{max-width:100%;font-size:15px;cursor:pointer;padding:9px}
+#dir-file::file-selector-button{border:0;color:#fff;background:#154c3f;padding:9px 10px;border-radius:6px;cursor:pointer}
+#dir-status:empty{display:none}
+#dir-query{padding:10px 12px;border-left:3px solid #bc9259;background:#fffdf6;font-weight:600;overflow-wrap:anywhere}
+#manual #notice,#region-options{scroll-margin:20px}
+#manual #result .found-address{display:block;color:#154c3f;font-size:16px;margin-top:8px;font-weight:600;overflow-wrap:anywhere}
+#manual #check{background:#154c3f;color:white}
+#dir-cases{margin-top:24px;padding-top:16px;border-top:1px solid #cfc5ac}
+#dir-cases summary{font-weight:600}
+#dir-cases p{max-width:65ch}
 #manual .inspect-row{display:block;color:#154c3f;background:transparent;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0;border:0;font-size:15px}
 #region-options{padding:10px 16px;background:#ebeede;border-radius:12px}
 #region-options label{margin:0 0 10px}
@@ -95,25 +105,69 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #manual-offer{display:inline-block;padding:12px 0}
 @media(max-width:540px){.intro p{margin:6px 0}.intro h1{font-size:34px}.intro{margin:20px 0 10px}#check-photo h2{margin-bottom:5px}#check-photo .pair{margin-top:12px}}
 
-@media(max-width:540px){.pair{display:block}.row{display:block}nav{gap:4px 10px}}</style></head>
+@media(max-width:540px){.pair{display:block}.row{display:block}nav{gap:4px 10px}}
+#dva-otpechatka{scroll-margin:10px}
+#dva-otpechatka [hidden]{display:none}
+#pr-demo,#pr-save{color:white;background:#154c3f}
+#pr-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px;margin:15px 0}
+#pr-files label{min-width:0;margin:0}#pr-files input{font-size:14px;padding:9px}
+#pr-board{padding:12px clamp(10px,2vw,20px);background:#fffdf6;border:1px solid #d5c9b0;border-radius:16px}
+#pr-board canvas{display:block;max-width:100%;height:auto;margin:auto;touch-action:manipulation;cursor:crosshair}
+#pr-board canvas.done{cursor:default}
+#pr-prompt{margin-top:0;font-weight:650}
+#pr-range{display:flex;align-items:center;gap:12px;margin:6px 0}
+#pr-blend{flex:1;min-width:0;height:44px;margin:0;padding:0;cursor:ew-resize;accent-color:#154c3f}
+#pr-board button{font-size:15px}#pr-board .actions{gap:7px;margin:10px 0}
+#studio-result{margin:12px 0;padding:16px 18px;background:#fffdf6;border:1px solid #d5c9b0;border-radius:14px;scroll-margin:32px}
+#studio-result h3{overflow-wrap:anywhere;margin:5px 0 12px;font:normal 26px/1.1 Archive,Georgia}
+#studio-list{margin:10px 0}
+#studio-list li{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;padding:6px 0}
+#studio-list a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+#studio-list small{margin:0;max-width:100%}
+#studio-result .actions{align-items:center;margin-bottom:0}
+#studio-example{border:0;background:transparent;color:#165342;text-decoration:underline;text-underline-offset:4px;padding:7px 0;min-height:44px;text-align:left}
+#studio-result[hidden]{display:none}
+#shuya{max-width:820px;margin:auto;scroll-margin:10px}
+#shuya h2{color:#fffaf0;margin:6px 0}
+#shuya a{display:inline-flex;align-items:center;min-height:44px}
+#shuya button{width:auto;min-height:46px;max-width:100%}
+#pr-note:empty{display:none}
+</style>
+</head>
 <body>
 <header><nav><a href="https://moya-rodoslovnaya.ru/">Моя родословная</a><a href="#check-photo">Проверить своё фото</a></nav></header>
-<main><div class="intro"><span class="tag">Фотоателье до 1918 года</span>
+<main><div class="intro"><span class="tag">Фотоателье до 1918 года · без сети</span>
 <h1>Как узнать город по обороту фотографии</h1>
-<p>На одном снимке Орлов — фотограф из Твери. На другом, из Шуи, так подписался даритель. Отличить фотографа от дарителя помогут инициалы и слова рядом с фамилией.</p></div>
+<p>Введите фамилию с оборота или часть адреса. Поиск работает без сети. Ссылки на источники, видео и запрос цены откроются в интернете.</p></div>
+<aside id="shuya" hidden aria-labelledby="shuya-title">
+ <span class="tag">Снимок № 21994 · HisDoc</span>
+ <h2 id="shuya-title">Москва или Шуя?</h2>
+ <p>В Шуе на Миллионной улице работал фотограф И. Боруцкий. В Москве была литография И. Покорного. Слово «Московская» входило и в название ателье.</p>
+ <a id="shuya-original" href="https://www.hisdoc.ru/photos/21994/" target="_blank" rel="noopener noreferrer">Открыть снимок и надпись ↗</a>
+ <div><button id="shuya-own" type="button">Проверить своё фото бесплатно</button></div>
+ <a id="shuya-price" href="#offer">Узнать цену ручной сверки ↗</a>
+</aside>
 <section class="info" id="check-photo" aria-labelledby="finder-title">
-<span class="tag">16 снимков · 9 городов</span>
+<span class="tag" id="fotografy">891 раздел · 50 снимков</span>
 <h2 id="finder-title">Чья фамилия на обороте?</h2>
-<p>Введите фамилию или часть адреса. Если видны две фамилии, найдём снимки, на которых встречаются обе. Фото загружать не нужно.</p>
+<small>Адрес сверим по 50 снимкам из 15 городов. Фамилии проверим и по указателю ателье.</small>
 <div id="marks-fields">
-<label>Фамилия на снимке<input id="mark" placeholder="Например, Орловъ" maxlength="85" autocomplete="off" spellcheck="false"></label>
+<label>Фамилия или название ателье<input id="mark" placeholder="Например, Орловъ" maxlength="85" autocomplete="off" spellcheck="false"></label>
 <label>Вторая, если видна<input id="mark-two" placeholder="Например, Покорного" maxlength="85" autocomplete="off" spellcheck="false"></label>
 <label>Адрес ателье, если виден<input id="street" placeholder="Улица или название дома" maxlength="80" autocomplete="off" spellcheck="false"></label>
 </div>
 <div class="actions"><button type="button" id="find-mark">Сравнить надписи</button><button type="button" id="reset-mark">Очистить</button></div>
-<div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Дьяговченко</button></div>
+<a id="directory-fast" hidden href="#manual">Сверить адрес в другом справочнике ↓</a>
+<div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Дьяговченко</button><button type="button">Рембрандт</button></div>
+<button id="studio-example" type="button">Найти ателье Куракина и Шмырова</button>
 <div id="dve-familii"><button id="pair-demo" type="button">Орлов и Покорный</button><span>Чьё ателье на Миллионной улице?</span></div>
-<p role="status" id="match-count"></p>
+<p role="status" id="match-count"></p><section id="studio-result" aria-labelledby="studio-summary" hidden>
+<span class="tag">Указатель HisDoc</span>
+<h3 id="studio-summary" role="status"></h3>
+<ul id="studio-list"></ul>
+<small id="studio-warning"></small>
+<div class="actions"><button type="button" id="studio-save">Скачать ссылки · MD</button><a id="studio-price" href="#offer">Узнать цену ручной сверки ↗</a></div>
+</section>
 <div id="pair-tools" hidden>
  <div id="pair-streets" role="group" aria-label="Проверить адрес в примере">
  <button data-street="Миллионная" type="button">Миллионная</button>
@@ -126,7 +180,8 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 </div>
 <div id="mounts"></div>
 <div id="match-actions" hidden><button type="button" id="save-mark">Скачать сверку · MD</button> <a href="#offer">Узнать цену ручной сверки ↓</a></div>
-<small>Поля остаются в браузере. В подборке указаны адреса и роли по описаниям снимков из коллекции «История России в документах». Город ателье сам по себе не доказывает, где жила семья.</small>
+<small>Поиск остаётся в браузере. <a href="https://www.hisdoc.ru/photographs/" target="_blank" rel="noopener noreferrer">Указатель фотографов HisDoc</a> на 31 декабря 2026 года. <a href="https://www.hisdoc.ru/" target="_blank" rel="noopener noreferrer">«История России в документах»</a> — источник описаний и снимков. Город ателье сам по себе не доказывает, где жила семья.</small>
+<p><a href="https://moya-rodoslovnaya.ru/moskva-ili-shuya.html?from=github" target="_blank" rel="noopener noreferrer">Москва или Шуя? Видео о надписях · 18 секунд →</a><br><a href="#dva-otpechatka">Есть второй отпечаток? Сравнить два снимка ↓</a></p>
 <div class="go-directory"><a href="#manual" id="to-directory">Найти фотографа по справочнику ↓</a><small>Можно искать сразу по нескольким губерниям. Для одной фамилии перенесём её и адрес в пустые поля. Если фамилий две, укажите в справочнике фотографа.</small></div>
 </section>
 <div class="work">
@@ -142,33 +197,70 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <p id="demo-note" role="status"></p><div id="example-results"></div>
 <small>Три сокращённые подсказки из <a href="https://rusalbom.ru/foto-atelie.html#foto-atelie-tver" rel="noopener noreferrer" target="_blank">тверского раздела ↗</a>. На Почтовой площади указаны два Орлова. Смените условие выше, чтобы сравнить их.</small></aside>
 </div>
-<section class="info" id="manual"><span class="tag">Ваш снимок · Без регистрации</span><h2>Поиск по фамилии фотографа в разных городах</h2>
-<p>Откройте «Большой Русский Альбом» и скопируйте список вместе с заголовками. Если город неизвестен, можно вставить сразу несколько губерний или весь текст страницы. Поиск работает в этом окне.</p>
+<section class="info" id="rembrandt" aria-labelledby="rembrandt-title">
+<span class="tag">Одинаковое название · три города</span>
+<h2 id="rembrandt-title">Где работало ателье «Рембрандт»?</h2>
+<p>На <a href="https://www.hisdoc.ru/photos/20181/" rel="noopener noreferrer" target="_blank">первом бланке ↗</a> указаны сразу два адреса. Дом Базыкина на Сретенке относится к Москве, а дом Эккерман на Воскресенской улице — к Казани.</p>
+<p>На <a href="https://www.hisdoc.ru/photos/22490/" rel="noopener noreferrer" target="_blank">втором бланке ↗</a> то же название стоит рядом с варшавским адресом — Маршалковская, 151. Сравните улицу и номер дома. Одного названия для выбора города мало.</p>
+<p>Даже точный адрес ателье ещё не определяет место съёмки. На <a href="https://www.hisdoc.ru/photos/20210/" rel="noopener noreferrer" target="_blank">фотографии Гинкельмана ↗</a> напечатан московский адрес, а в подписи указано, что снимали в Иванькове.</p>
+<a href="#check-photo">Проверить надпись на своём фото ↑</a>
+</section>
+<section class="info" id="manual"><span class="tag">Ваш снимок · Без регистрации</span><h2>Поиск фотографа по фамилии или адресу</h2>
+<p>Вставьте строки с заголовками из «Большого Русского Альбома» или откройте его сохранённую страницу. Список можно использовать повторно в этой вкладке.</p>
+<small id="dir-query" hidden></small>
 <label>Город или регион<select id="area" autocomplete="off"><option value="">Весь справочник</option></select></label>
 <a id="catalog" href="https://rusalbom.ru/foto-atelie.html" rel="noopener noreferrer" target="_blank">Открыть справочник ↗</a>
-<label>Строки справочника<textarea id="lines" rows="5" spellcheck="false" wrap="off" placeholder="Вставьте строки вместе с заголовками губерний. По одному упоминанию на строку." autocomplete="off"></textarea></label>
-<label>Фамилия фотографа или название ателье<input id="name" maxlength="75" autocomplete="off" spellcheck="false" placeholder="Например, Орловъ"></label>
+<label>Сохранённая страница или текст<input type="file" id="dir-file" accept=".htm,.html,.txt"></label>
+<small>HTML или TXT до 2,5 МБ. Содержимое остаётся в браузере.</small>
+<small id="dir-status" role="status"></small>
+<label>Или вставьте строки справочника<textarea id="lines" rows="3" spellcheck="false" wrap="off" placeholder="Вставьте строки вместе с заголовками губерний. По одному упоминанию на строку." autocomplete="off"></textarea></label>
+<label>Фамилия или ателье, если известны<input id="name" maxlength="75" autocomplete="off" spellcheck="false" placeholder="Например, Орловъ"></label>
 <div class="pair"><label>Инициалы, если видны<input id="initials" maxlength="12" placeholder="Д. И." autocomplete="off"></label>
 <label>Часть адреса<input id="address" maxlength="80" placeholder="Губченко" autocomplete="off"></label></div>
-<small>Поиск учитывает старое написание. «Орловъ» и «Орлов» совпадут. Формы «Орлов» и «Орлова» проверяйте отдельно. Для адреса можно ввести начало слова. Поля остаются в браузере.</small>
+<small>Поиск учитывает старое написание. «Орловъ» и «Орлов» совпадут. Формы «Орлов» и «Орлова» проверяйте отдельно. Если виден только адрес, оставьте фамилию пустой. Укажите хотя бы четыре буквы улицы или фамилии владельца дома.</small>
 <div class="actions"><button id="check">Сверить строки</button><button id="clear">Очистить</button></div>
-<div id="region-options" hidden><label>Где встретилась фамилия<select id="region" autocomplete="off"></select></label>
+<div id="region-options" hidden><label>Раздел справочника<select id="region" autocomplete="off"></select></label>
 <small>Рядом со строкой указан ближайший заголовок губернии или области. Сверьте город внутри раздела. В одном разделе может быть несколько городов.</small></div>
 <p role="status" id="notice"></p><div id="result"></div>
 <div class="actions"><button type="button" id="save" hidden>Скачать сверку · MD</button><a id="manual-offer" hidden href="#offer">Уточнить цену проверки надписи ↓</a></div>
 <small>Поиск сравнивает слова в одной строке. Инициалы сверяются с первыми буквами соседних слов. Совпадение может относиться к партнёру или владельцу дома. В файле будут введённые подсказки и найденные строки.</small>
+<details id="dir-cases"><summary>Как проверить старый адрес в Москве</summary>
+<p>Откройте <a href="https://rusalbom.ru/foto-atelie.html#foto-atelie-Mos" target="_blank" rel="noopener noreferrer">московский раздел справочника ↗</a>. Найдите фамилию или название и сравните с надписью на бланке.</p>
+<p><a href="https://www.hisdoc.ru/photos/24788/" target="_blank" rel="noopener noreferrer">Г. В. Трунов ↗</a>. На этом снимке указана Петровка. Среди нескольких адресов на этой улице проверьте дом Ганецкой.</p>
+<p><a href="https://www.hisdoc.ru/photos/24242/" target="_blank" rel="noopener noreferrer">И. Дьяговченко ↗</a>. Введите «Большой Лубянке». Сравните дом князя Голицына. Номер 11 в той же строке относится к Кузнецкому Мосту.</p>
+<p>Если на обороте читается только адрес, введите «Большая Лубянка Голицына». Он встречается и у <a href="https://www.hisdoc.ru/photos/24343/" target="_blank" rel="noopener noreferrer">М. П. Волкова ↗</a>, и у <a href="https://www.hisdoc.ru/photos/22076/" target="_blank" rel="noopener noreferrer">И. Курбатова ↗</a>. По одному адресу выбрать фотографа нельзя.</p>
+<p><a href="https://www.hisdoc.ru/photos/21595/" target="_blank" rel="noopener noreferrer">«Рембрандт» ↗</a>. На Сретенке встречаются разные адреса. Найдите дом Земельного банка и проверьте инициалы Попова.</p>
+</details>
 <noscript><p>Для местного поиска включите JavaScript. Можно также вручную сверить фамилию и адрес в справочнике выше.</p></noscript></section>
+<section class="info" id="dva-otpechatka" aria-labelledby="pr-title">
+<span class="tag">Два отпечатка · бесплатно</span>
+<h2 id="pr-title">Это один и тот же кадр?</h2>
+<p>На фотографии из другого альбома срезан край или снимок повёрнут? Совместите копии по двум деталям. Третья покажет, насколько точно они легли друг на друга.</p>
+<small>Выберите две фотографии лицевой стороны. Они останутся в этом окне. Подойдут JPEG, PNG и WebP до 20 МБ каждый.</small>
+<div id="pr-files"><label>Первый отпечаток<input type="file" id="pr-a" accept="image/jpeg,image/png,image/webp"></label><label>Второй отпечаток<input type="file" id="pr-b" accept="image/jpeg,image/png,image/webp"></label></div>
+<div class="actions"><button id="pr-demo">Показать пример с домом</button><button id="pr-reset" hidden>Очистить оба снимка</button></div>
+<p role="status" id="pr-note"></p>
+<div id="pr-board" hidden>
+<p id="pr-prompt" role="status"></p>
+<canvas id="pr-sheet" tabindex="0" aria-describedby="pr-prompt pr-tip" aria-label="Снимок для сравнения"></canvas>
+<details id="pr-ref" hidden><summary>Посмотреть точки на первом снимке</summary><canvas id="pr-preview" class="done" aria-label="Первый отпечаток с пронумерованными точками"></canvas></details>
+<label id="pr-range" hidden>Первый<input type="range" min="0" max="100" value="50" id="pr-blend" aria-label="Видимость второго отпечатка">Второй</label>
+<small id="pr-tip"></small>
+<div class="actions"><button id="pr-undo">Назад на точку</button><button id="pr-again">Разметить заново</button><button id="pr-save" hidden>Скачать сверку · MD</button></div>
+</div>
+<p>Если в одном месте двоится весь фон, проверьте точки и угол пересъёмки. Если фон совпал, а положение руки изменилось, возможен соседний кадр. Совпадение кадра само по себе не устанавливает личность или родство.</p>
+<p>Сравните обороты отдельно. У кого хранился каждый отпечаток? Кто и когда подписал его? <a href="#check-photo">Проверить фамилию на штампе</a> или <a id="pr-offer" href="#offer">узнать об условиях ручной сверки надписи</a>.</p>
+</section>
 <section class="info"><h2>Если надписи не видно</h2><p>Осмотрите лицевую сторону у нижнего края. На копии снимка попробуйте усилить контраст. Если оборот заклеен, спросите родных о другом экземпляре. Запишите, от кого он достался.</p>
-<a id="stamp" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=atelier#pechat" target="_blank" rel="noopener noreferrer">Прочитать бледную печать бесплатно ↗</a></section>
-<section class="info offer" id="offer"><span class="tag">Платная сверка одного фрагмента</span><h2>Сомневаетесь в букве или адресе?</h2><p>Попросите разобрать надпись на снимке вручную. Заранее согласуем цену и срок. Когда букв не видно, установить место по надписи может быть невозможно.</p><a class="button" id="price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=atelier&amp;via=imprint#sverka">Узнать цену сверки</a><small>В заявку не подставляются текст проверки и фамилия.</small></section>
+<a id="stamp" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghstudio#pechat" target="_blank" rel="noopener noreferrer">Прочитать бледную печать бесплатно ↗</a></section>
+<section class="info offer" id="offer"><span class="tag">Платная сверка одного фрагмента</span><h2>Сомневаетесь в букве или адресе?</h2><p>Попросите разобрать надпись на снимке вручную. Заранее согласуем цену и срок. Когда букв не видно, установить место по надписи может быть невозможно.</p><a class="button" id="price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghstudio&amp;via=imprint#sverka">Узнать цену сверки</a><small>В заявку не подставляются текст проверки и фамилия.</small></section>
 <footer><a href="https://moya-rodoslovnaya.ru/starye-nazvaniya-chehii.html">Как проверить старое название города</a> · <a href="https://github.com/mrjunkyrr123/poisk-predkov">Версия для компьютера</a></footer></main>
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
 const base='https://rusalbom.ru/foto-atelie.html',sample='https://www.hisdoc.ru/photos/23188/';
 const areas=[["amur","Амурская обл."],["foto-atelie-astrahan","Астрахань"],["f-a-baku","Баку"],["bessarab","Бессарабская губ."],["f-a-vilna","Вильна"],["f-a-vitebsk","Витебск"],["vladivostok","Владивосток"],["f-a-vladikavkaz","Владикавказ"],["f-a-vladimir","Владимир"],["f-a-vologda","Вологда"],["f-a-volyn","Волынская губ."],["f-a-voronezh","Воронеж"],["f-a-vyatka","Вятка"],["helsingfors","Гельсингфорс"],["f-a-grodno","Гродненская губ."],["f-a-ekaterinodar","Екатеринодар"],["f-a-ek-slav","Екатеринослав"],["f-a-zabaykalskaya","Забайкальская обл."],["fa-irkutsk","Иркутск"],["foto-atelie-kazan","Казань"],["f-a-kaluga","Калуга"],["foto-atelie-Kiev","Киев"],["kovno","Ковенская губ."],["kostroma","Кострома"],["krasnoyarsk","Красноярск"],["kurlandiya","Курляндия"],["f-a-kursk","Курск"],["f-a-kutais","Кутаисская губ."],["f-a-minsk","Минск"],["mogilev","Могилёв"],["foto-atelie-Mos","Москва"],["foto-atelie-NN","Нижний Новгород"],["novgorod","Новгород"],["foto-atelie-odessa","Одесса"],["f-a-omsk","Омск"],["orenburg","Оренбург"],["foto-atelie-orel","Орёл"],["penza","Пенза"],["perm","Пермь"],["petrozavodsk","Петрозаводск"],["podol","Подольская губ."],["fa-poltava","Полтава"],["pskov","Псков"],["f-a-revel","Ревель"],["f-a-riga","Рига"],["foto-atelie-rostov-na-donu","Ростов-на-Дону"],["foto-atelie-Rjaz","Рязань"],["samara","Самара"],["foto-atelie-SPb","Санкт-Петербург (Петроград)"],["saratov","Саратов"],["simbirsk","Симбирск"],["fa-smolensk","Смоленск"],["stavropol","Ставрополь-на-Кавказе"],["foto-atelie-tavr","Таврическая губ."],["tambov","Тамбов"],["f-a-tashkent","Ташкент"],["foto-atelie-tver","Тверь"],["f-a-tiflis","Тифлис"],["tobolsk","Тобольск"],["f-a-tomsk","Томск"],["tula","Тула"],["ufa","Уфа"],["foto-atelie-harkov","Харьков"],["polska","Царство Польское"],["chernigov","Чернигов"],["f-a-yar","Ярославль"]];
-const live=false,ch=location.protocol==='file:'||new URLSearchParams(location.search).get('from')==='github'?'ghstudio':'atelier';
-const events=new Set();
+const ch='ghstudio',campaign='';
 function count(){}
 for(const id of ['stamp','price']){
  const a=by(id),u=new URL(a.href);u.searchParams.set('from',ch);a.href=u.href;
@@ -193,7 +285,41 @@ const mounts=[
  [22352,"Киев","Крещатик, 6 · дом Кейла","На той же улице был и другой фотограф. Сверьте номер дома.",[["Д. Марков","Марков|Маркова","Д","Ателье"]]],
  [24679,"Нижний Новгород","Осыпная · дом Пальцевой","Сверьте название улицы и фамилию владелицы дома.",[["М. Дмитриев","Дмитриев|Дмитриева","М","Ателье"],["Волокитин","Волокитин|Волокитина","","Литография"]]],
  [25170,"Самара","","Встречается также подпись G. Mahn. Город указан вместе с датой.",[["Г. Ман","Ман|Мана|Mahn","Г|G","Ателье"]]],
- [19043,"Харьков","","Москва и Одесса упомянуты в связи с выставкой.",[["М. Овчинников","Овчинников|Овчинникова","М","Ателье"]]]
+ [19043,"Харьков","","Москва и Одесса упомянуты в связи с выставкой.",[["М. Овчинников","Овчинников|Овчинникова","М","Ателье"]]],
+ [22181,"Шуя","Миллионная улица · дом Плешкова","Слово «Московская» входит в название. Оба фотографа указаны в названии товарищества.",[["Г. Куракин","Куракин|Куракина","Г","Ателье"],["А. Шмыров","Шмыров|Шмырова","А","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [18713,"Шуя","Миллионная улица · дом Плешкова","Слово «Московская» входит в название. Оба фотографа указаны в названии товарищества.",[["Г. Куракин","Куракин|Куракина","Г","Ателье"],["А. Шмыров","Шмыров|Шмырова","А","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [24992,"Москва","Мясницкие ворота · дом Кабанова, против телеграфа","1888 год относится к основанию ателье.",[["И. Данилов","Данилов|Данилова","И","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [24424,"Москва","Мясницкие ворота · дом Кабанова, против телеграфа","В заголовке карточки и расшифровке расходится второй инициал. Сверьте его на скане.",[["И. Данилов","Данилов|Данилова","И","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [23850,"Москва","Петровка · дом Самариной, против Петровского монастыря","Академия художеств в Петербурге упомянута отдельно от московского адреса.",[["Ф. Опитц","Опитц|Опитца|Opitz","Ф|F","Ателье"],["Скамони","Скамони","","Упоминание · Санкт-Петербург"]]],
+ [20419,"Москва","Петровка · дом Самариной, против Петровского монастыря","Академия художеств в Петербурге упомянута отдельно от московского адреса.",[["Ф. Опитц","Опитц|Опитца|Opitz","Ф|F","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [23455,"Москва","Петровка · дом Самариной, против Петровского монастыря","Академия художеств в Петербурге упомянута отдельно от московского адреса.",[["Ф. Опитц","Опитц|Опитца|Opitz","Ф|F","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [23061,"Москва","Петровка · дом Самариной, против Петровского монастыря","Академия художеств в Петербурге упомянута отдельно от московского адреса.",[["Ф. Опитц","Опитц|Опитца|Opitz","Ф|F","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [24505,"Москва","У Петровских ворот · дом Петровского монастыря","У Опитца в адресе тот же монастырь, но дом другой.",[["К. А. Гинкельман","Гинкельман|Гинкельмана|Hinckelmann","КА|KA","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [22178,"Москва","Тверская · дом Лямина","Сверьте название улицы. Тверская указана в Москве.",[["Г. В. Трунов","Трунов|Трунова","ГВ","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [19334,"Москва","Кузнецкий Мост","В описании нет номера дома. Сверьте бланк.",[["К. А. Фишер","Фишер|Фишера","КА","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [21326,"Санкт-Петербург","Невский проспект, 96","Годы наград не датируют портрет.",[["Н. Ануфриев","Ануфриев|Ануфриева","Н","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [19898,"Москва","Мясницкие ворота · дом Ахлестышева, бывший Фирсанова","В названии фотографии две фамилии. Рядом с домом указана Тургеневская читальня.",[["Н. Высоцкий","Высоцкий|Высоцкого|Высоцкаго","Н","Ателье"],["К. Крупович","Крупович|Круповича","К","Ателье"],["Скамони","Скамони","","Упоминание · Санкт-Петербург"]]],
+ [26306,"Москва","Мясницкие ворота · дом Ахлестышева, бывший Фирсанова","Сравните с номером телефона на обороте — 221-20.",[["Н. Высоцкий","Высоцкий|Высоцкого|Высоцкаго","Н","Ателье"],["К. Крупович","Крупович|Круповича","К","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [22038,"Москва","Кузнецкий Мост, 11","Проверьте обе стороны. Перед фамилией Дьяговченко есть слово «бывшая».",[["К. А. Фишер","Фишер|Фишера","КА","Ателье"],["И. Дьяговченко","Дьяговченко","И","Прежнее ателье"],["Скамони","Скамони","","Упоминание · Санкт-Петербург"]]],
+ [15647,"Москва","Мясницкая · дом Вятского подворья","Отдельная подсказка — книжный магазин братьев Салаевых напротив.",[["П. Павлов","Павлов|Павлова","П","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [19668,"Москва","Мясницкая · дом Вятского подворья","Отдельная подсказка — книжный магазин братьев Салаевых напротив.",[["П. Павлов","Павлов|Павлова","П","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [21845,"Москва","Кузнецкий переулок · угол Кузнецкого Моста, дом Хомякова","Отличайте от дома Сокол в том же переулке.",[["Р. Ф. Бродовский","Бродовский|Бродовского|Бродовскаго","РФ","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [23633,"Москва","Кузнецкий Мост, 11","Дьяговченко обозначен фотографом. У Фишера по тому же адресу его фамилия следует за словом «бывшая».",[["И. Дьяговченко","Дьяговченко","И","Ателье"],["Скамони","Скамони","","Упоминание · Санкт-Петербург"]]],
+ [22814,"Москва","Кузнецкий Мост, 11","В расшифровке напечатано «Дьговченко». Вариант «Дьяговченко» требует сверки со снимком.",[["К. А. Фишер","Фишер|Фишера","КА","Ателье"],["И. Дьговченко","Дьговченко|Дьяговченко","И","Прежнее ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [19965,"Санкт-Петербург","Здание Мариинского театра","Вместо фамилии на бланке указана организация.",[["Фотография Императорских театров","Императорских театров|Императорских","","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [19600,"Москва","Кузнецкий Мост · дом князя Гагарина","1850 год относится к основанию ателье.",[["Ю. Мебиус","Мебиус|Мебиуса","Ю","Ателье"],["И. Скамони","Скамони","И","Упоминание · Санкт-Петербург"]]],
+ [22490,"Варшава","Маршалковская улица, 151","Сверьте номер телефона — 660. То же название встречается на бланке с адресами в Москве и Казани.",[["Рембрандт","Рембрандт|Рембрандта","","Ателье"]]],
+ [20181,"Москва или Казань","Москва · Сретенка, угол Колосова переулка, дом Базыкина / Казань · Воскресенская улица, дом Эккерман","На одном бланке два адреса. Надпись сама по себе не доказывает, в каком городе сделан снимок.",[["Рембрандт","Рембрандт|Рембрандта","","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [23468,"Москва","Пятницкая · дом Громова, против аптеки","Сверьте адрес аптеки и фамилию домовладельца.",[["У. Риттер","Риттер|Риттера","У","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [20544,"Владикавказ","","Москва упомянута в связи с коронацией. Литография находилась в Одессе.",[["Л. Рогозинский","Рогозинский|Рогозинского|Рогозинскаго","Л","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Одесса"]]],
+ [24408,"Тамбов","","Проверьте слова «и сын». Париж упомянут в названии академии.",[["Цаплин и сын","Цаплин|Цаплина|Цаплин и сын|Цаплина и сын","","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [25201,"Москва","Петровка, 24","Сверьте написание улицы с латинским вариантом Petrowka.",[["Эйхенвальд","Эйхенвальд|Эйхенвальда|Eichenwald","","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [24539,"Одесса","Ришельевская, 29 · угол Троицкой / Ришельевская, 27 · отделение во дворе","В названии ателье есть слово «Модерн». На бланке два номера дома.",[["Л. М. Малкус","Малкус|Малкуса|Модерн","ЛМ","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Одесса"]]],
+ [16111,"Воронеж","Большая Дворянская улица","1899 год указан в посвящении.",[["В. Егунов","Егунов|Егунова","В","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [24862,"Усмань","Садовая улица · у Николаевской церкви","Усмань относилась к Тамбовской губернии. В названии ателье указаны братья.",[["Братья Склядневы","Склядневы|Склядневых|Скляднев|Братья Склядневы","КН|ВН","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [24994,"Москва","Угол Полянки и Серпуховской площади · дом наследников Любушкиной","В названии «Русь» указаны братья И. и Д. Кулыгины.",[["Братья Кулыгины","Кулыгин|Кулыгина|Кулыгины|Кулыгиных|Русь","И|Д","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [22406,"Москва","Арбатские ворота · угол Воздвиженки, дом Арманд","Сравните с упоминанием церкви Бориса и Глеба.",[["П. Барбашов","Барбашов|Барбашова","П","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]],
+ [21583,"Москва","Мясницкие ворота · дом Гонецкой","Сверьте название дома. Рядом с читальней указаны и другие ателье.",[["А. Апельт","Апельт|Апельта","А","Ателье"],["И. Покорный","Покорный|Покорного|Покорнаго","И","Литография · Москва"]]]
 ];
 function markClue(label){
  const words=tokens(label);
@@ -225,21 +351,26 @@ function matchMounts(label,street,second=''){
  }
  const hits=[];
  for(const [id,city,place,hint,rows] of mounts){
-  const address=tokens(place).map(stem);
-  if(!keys.every(k=>address.some(t=>/\d/.test(k)?k===t:t.startsWith(k))))continue;
-  const [studio]=rows[0],url='https://www.hisdoc.ru/photos/'+id+'/';
+  const addresses=place.split(' / ');
+  const matching=addresses.filter(address=>{
+   const part=tokens(address).map(stem);
+   return keys.every(k=>part.some(t=>/\d/.test(k)?k===t:t.startsWith(k)));
+  });
+  if(!matching.length)continue;
+  const details=addresses.length>1&&matching.length===1?'Совпал адрес — '+matching[0]+'. На том же бланке — '+addresses.find(x=>x!==matching[0])+'.':place;
+  const studio=rows.filter(r=>r[3]==='Ателье').map(r=>r[0]).join(' и '),url='https://www.hisdoc.ru/photos/'+id+'/';
   if(second){
    const first=rows.findIndex(row=>labelFits(clues[0],row)),next=rows.findIndex(row=>labelFits(clues[1],row));
    if(first<0||next<0||first===next)continue;
    const roles=rows.filter((_,i)=>i===first||i===next).map(([name,,,role])=>name+' · '+role);
-   hits.push({main:true,title:city+' · '+studio,roles,detail:place,hint,id,url});
+   hits.push({main:true,title:city+' · '+studio,roles,detail:details,hint,id,url});
    continue;
   }
   for(const entry of rows){
    const [name,,,role]=entry,main=role==='Ателье';
-   if(label?!labelFits(clues[0],entry):!main)continue;
+   if(label?!labelFits(clues[0],entry):entry!==rows[0])continue;
    const title=main?city+' · '+studio:name+' · '+role;
-   const detail=(main?'':'Ателье на этом снимке — '+studio+', '+city+'. ')+(place||'');
+   const detail=(main?'':'Ателье на этом снимке — '+studio+', '+city+'. ')+(details||'');
    hits.push({main,title,detail,hint,id,url});
   }
  }
@@ -249,13 +380,97 @@ const groups=['Ателье и фотографы','Другие роли на �
 const pairURL='https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html#dve-familii';
 const invitation='На старом фото две фамилии, Орлов и Покорный. Чьё ателье находилось на Миллионной улице? Подсказка на обороте. Проверьте два снимка и выберите улицу.\n'+pairURL;
 const nextOffer=by('match-actions').querySelector('a');
-let pairExample=false,pairOrder=false,taskVersion=0;
+// Compare user input locally. Only numeric references, counts and search keys are stored.
+const studioIndex={"+/+RzYa4DYgBybvT":[[632,2]],"+/tdOwPe9XslXNmZ":[[4,2]],"+3Cmyl6lcUqipvQo":[852],"+3Tx+q3vpqo06JQF":[488],"+90KxDj1ivT7VVVL":[[343,1]],"+AQFxLxf1SsMbFek":[357],"+B7v5Y6ABRd+vfgr":[[523,1]],"+F54A/8DzySKZK1w":[[372,2]],"+Ki5SZ17CyUOQ7kI":[307],"+Lp7BWaB5ulYgUNN":[[585,1]],"+MNQNl/z9BohuTtl":[558],"+Rcxun1pEAKyEtgK":[584],"+X6h4mxXG7iz8HMB":[277],"+ZZH5BTw0hwGsGNK":[[826,1]],"+auaj7At3hgoi84l":[15],"+fukNTtkQQYdbf2n":[814],"+gro7EtcXRzHd2pi":[308],"+hOC3J8TqHXRzWhO":[[287,2]],"+iDgNYH3YUQ/YzGn":[[495,5]],"+ko9ao4P5WT9M4LM":[[669,1]],"+lfJk9zRJjtL/wTx":[557],"+llKPD1IFVqvP13c":[[448,1],[802,1]],"+oNiHkVdziL8VmtI":[[748,1]],"+qkSqZatwA2rEczC":[737],"+rsPpwWsRPym6w0I":[[460,7]],"+vN8mThux/9+wW6U":[[194,2]],"+wwOQALQETvfWFwI":[528],"/+BaRvYo8EB4XcF8":[429],"/42fClgwBavpUjHA":[564],"/6p10+6+7arfYgtO":[208,151],"/8ESMaZMobEXxSIv":[906],"/Ai00i30B0t0sYhW":[349],"/BjhO0qseyC0k1yy":[648],"/CPwaJr+Mvyax4/E":[665],"/FFe0EgP8bxp8Y7e":[[62,7]],"/H6ZaGk5/gOZBpo0":[580],"/Hc9dxFgNoCl2/RL":[704],"/Mly/xwMhZKD5Q5/":[538],"/ROYYF9hMUvFqZ4r":[[950,1]],"/RksWbZBezYix0uc":[478],"/VaOdRQgfSJy0Vaz":[370],"/XRB2qwBZZ+z6nvA":[945],"/aNWo5SHF2uIYpr6":[[155,1]],"/baCPepxw5BRfnuc":[336],"/cTmigG1y5JxEfGZ":[[789,1]],"/d8XNg90suJ6CZf6":[418],"/e1tdFgcgVFJ996G":[[630,1]],"/eR0pQABOfGqoyv5":[[416,2]],"/eb39kCKFjKrnb/q":[858],"/gwS/tliKd0gjBpt":[505],"/hTysrX9DtZ76TXM":[856],"/iwM2FtZm0b6oA35":[[758,1]],"/n6CUw0epC9/aBcz":[[645,2]],"/nX3wiCQYKbXR+tO":[842],"/nZb9PvqL3V9quR+":[[520,1]],"/oIl+WnfX/7byjDW":[673],"/rls3byxHgYHUAvk":[[923,1],[515,1]],"/uupOLj3DYnOvuUO":[[307,3]],"/xBNgUMGVP5XMbix":[[430,2]],"/yofPkGYr0cDicCZ":[[414,1]],"0/6lW/pTDQ0B1A3k":[129],"0/r38HHyz1UOcBi4":[398],"007Lj+EkHUglVIKV":[429],"02EHYBq1SeN1qR1F":[[743,1]],"04RAaLlFaxgf47jX":[772],"04hNi9oVtRMooTjj":[220],"07X4HqAY859t6htc":[643],"08l2daalfVfkK9vv":[[667,4]],"0957FPvjxVSRMCHd":[140],"0AOW0trMxnLWCq3B":[18],"0Akf0fayUjaNgNn2":[265],"0DCXUTgAOgVeHl3L":[[684,4]],"0DilkD2MabjZN710":[[811,1]],"0GNDzq2IDYOO7b0U":[256,135],"0HUM14xh20KgxdZ+":[[605,1]],"0NRZiclz2QQMK91a":[[503,1]],"0O9sgTbNg5PCahwG":[275],"0PrUNRI8dUzHu3Kr":[185],"0Qaz3v86YnYpkQ9p":[[295,1]],"0SFXkfx/CtJiW0Au":[798],"0T2IpmdwsnVDpgAo":[859],"0WfZqGPIRCay7cLf":[[432,25]],"0X38F7s8JssIHqJh":[[316,1]],"0YOuVJEXZslMOsKK":[166],"0c1NqfmUxFXog0QC":[850],"0e017dF968z87r7f":[454],"0fFeIoirdmVNjtcD":[[781,1]],"0fYrlTB0NNwPKEU/":[445],"0jCkCG683yg5G3Te":[940],"0lbEVcakwsqtF+pB":[462],"0mKwJaGTKEyKeeuw":[[791,1]],"0mY+aslizbXQvb5x":[355],"0r0f+8SVwWEKaSrx":[933],"0sAF/y09RbD62T7n":[[200,2],[511,1],[498,1],[600,1],[342,16]],"0sYKGzwkP3mumIQ/":[320],"1+LysS26BD1SjsNx":[[46,9]],"1+SFg9wRFbiE9Es+":[397],"10DQbRvPBNFgdnwq":[[533,1]],"11rDaUWZwZe8uHOp":[[539,1],[713,1]],"15UIJhzTU1rhM1Qd":[426],"184HzmXuRacghTI7":[729],"18PtsieMppITDvyg":[[141,1]],"1DFVmUwQ2t6DPfOo":[545],"1DKbhI2ihj4HrkX2":[[880,1]],"1HcuAjaqaXtiVI0h":[678],"1JgFw/w00xEEjc9S":[[893,2]],"1LjyBRVa4x4chwJg":[[52,1]],"1Lw+jrextRqBfeao":[553],"1NrbMnPJDZ6Bimvx":[692],"1O3TVWKaL99/rhVN":[[374,4]],"1RaL+lYZMdeh/JyI":[[584,1]],"1XdxEqKDmmwpS0yI":[885],"1gRIhsyhTTrA1Bj4":[502],"1l8pj1m4NSU3hXdu":[[633,2]],"1m19F6yS1/KRGkfF":[353],"1sNEU2JfLP2OJRyv":[89],"1tYKIQk+a9pKsHlr":[230],"1taJ3YTPsRQEzoXV":[650],"1uDMbYVZUo8+8xdO":[[346,1]],"1uQ2/T2/IO0DwnHH":[196],"1zV3MVKpOTJfnldr":[[760,5],[779,3]],"2/rUxDYj0CEefA0O":[[718,1],[717,1]],"244f1sjOeNwl/LDZ":[767],"24MZP+JjH6qwklj5":[303],"273Ryw5ze5oP4f7o":[[819,1]],"28cYZ6SdNSy0o0RV":[[387,2],[150,6]],"2CKGfNx6mubMJuL5":[620],"2ExU9VLTlnpkr5rX":[708],"2JTuvZDwCCM3+roa":[92],"2M143tzLuqUn8E/6":[617,539],"2QbT2/XWbgiBvubG":[801],"2W9V9veDaMWiZyv6":[[612,1],[437,1],[947,1]],"2XzTrGpPBS8tzpjc":[731],"2YRYkkLZCxWGlaZx":[[19,18]],"2Z2iNMBowrQBwLaj":[799],"2ahvcnrhcd22CQgI":[630],"2beIW5eqJpBuCcwu":[[652,1]],"2dBYqr5lBAgCcqkc":[[251,1]],"2iIlXZeKH2IazfA+":[[760,5],[939,1]],"2iXRhbFtQsKzdOhH":[[424,1]],"2j07DG4QVCI7eVxw":[176],"2nbjv/bpoHwz462Z":[445],"2oTTOz6jGQGDhDyM":[[474,5]],"2q7eGYiUuo8Md2bc":[[455,1]],"2t2IZi0vKkD5OPrA":[4],"2x2vbrpDoUV3IONz":[[550,1]],"332LaFk9FZ5hKAdQ":[[314,2]],"34D40dXcbTf+CqGX":[635],"34jkpS64O+0VmVzz":[[262,3],[809,1]],"36YBZTlAtwu6DrQA":[[527,1]],"38/fqxymHX6ND0JV":[[186,2]],"38Kjpn07LFHFe/Fn":[236],"39CAy4Nj09lmZ1yW":[[805,1]],"3AApugMPwEjZfWU2":[371],"3Bil/oAlg/qgY3CU":[[2,2]],"3DgO3v+MpMTiH/y+":[[13,2]],"3EUgm0P9r+rq/fj2":[432],"3HDulkUKwoOAfjlX":[100],"3INyK/3O3/SIlKaR":[[547,1]],"3MGEkWjl0O3ZhZdg":[[697,2]],"3NH5s7uuKWIy+/qG":[[802,1],[655,1],[459,9]],"3U8xCEWTJbw1N2Xv":[498],"3UF99Mxg5Opdjoja":[641],"3UQLrQV4RnMlq4cY":[[871,1]],"3VPJrlNcwUh8UJyL":[671],"3W9tMT/a/AGYzvq3":[[942,1]],"3WKYjH8TnBbb45O6":[[873,1],[515,1],[884,1],[342,16],[664,1],[660,10]],"3Wqwy4GnOd0KFloi":[[454,1]],"3Wzuk4KV+rHnpFvo":[[571,1]],"3YL/2JmP0TFi4KZx":[[241,1]],"3bteEgCmzTAAQjci":[[321,1]],"3df0VJD7ID1TCBvC":[2],"3hYIkK43P/qCh0uB":[[615,1]],"3iPua3Txc1QJ1btE":[961],"3jiSKBJRdKTix/r1":[6],"3mkSU8bPanSltenr":[[177,2]],"3n6m+owajXG1fL/w":[117],"3reW/0MY248Fcg0I":[160],"3tmKdVthMKKeVilI":[64],"3w7AwpueWlTdS9jO":[[851,1]],"3wEt7f0eb7UXYLb+":[[581,1]],"3wc81cKdS5Mvji/1":[292],"3yMjSaQsAuwbYI7j":[325],"3ybN7e7Xr6IQisOI":[[855,1]],"47IqG6ph8Zngq4W0":[582],"490GsJvMzjWkzaTC":[636],"49YlDNFn9xawdVqb":[[394,1]],"4AUxAH0zwa31lD1P":[80],"4B2PnwgY3T4XPOsi":[235],"4EiF2ZIneDngpMkR":[877],"4F5KEMzMfAxTNRTx":[149],"4GdkIR3eT9DEkYRU":[[646,1]],"4KK5J4cv+gt6pU5T":[464],"4KmX/wq4nPAoyp3c":[[921,1]],"4OErw0g9YyYPULLo":[[610,2]],"4OGs4ao4T5BvXBbx":[[352,1]],"4PGiDMoSZsvthztA":[646],"4SDVE26QTAoXnwg1":[672],"4UO63Yz/Dx2s+/kw":[203],"4UpMTCBV0DGmz9WR":[494],"4WMR9SW4GxbAYvaJ":[87],"4X9y3MpO/fneMb7m":[[839,1]],"4ZS7HGNqZQzrAjJ0":[647],"4d3XSrxL3AVV/VIF":[750],"4emknTRV8IhuyX7e":[642],"4gDj44Yw6Rc8iBvm":[610],"4hyrTNB3pqvrozVI":[[895,2]],"4jggyv0plmf9K0Tn":[313],"4mrh5kALpKi4lpE6":[404],"4nBwR73O+Eva2xc/":[[737,1]],"4uYF5Z6qi/aWqfF3":[380],"4ujllAEXa1as9fvs":[105],"5/z7aoPsLkXppoGq":[[934,1]],"50ODZpGU0+unvvOq":[[628,1]],"544lUOMVODNKCKKg":[17],"55BZM+/luPc83iND":[94],"55H6bKR85U4UzGPu":[364],"5Ag2zz8X8pS1Twbv":[[924,1]],"5C+TtJxPptB5vI33":[[690,1]],"5DYJqiNzZihzpf/k":[383],"5Fln4F0Knq/X587a":[[431,2]],"5IXFTfumnB1xMOL9":[228],"5JZ85PdQQ6ELSVr8":[206],"5Ki8FtSXrRWU7JGb":[270],"5Oq0duhcyFdHBbaU":[487],"5Pg4tl4OH40fSP+l":[241],"5PhRWwfnD7NYzLVp":[[638,4]],"5TP4Rm6enFxhbcts":[533],"5UXP4lIyBAdvIllQ":[[19,18]],"5UxdEsXdD5E6FO+o":[[429,1]],"5XIssWS49iPV/vti":[932],"5YmbvBHw+wS/iALs":[910],"5Zr1/6AY4Kbxn6Qg":[727],"5ZyJvFaQyhvLoiYI":[608],"5dftrNQAZIy2mSgr":[[199,2],[119,21]],"5dofGbxib/fQkyF5":[[818,1]],"5iqS4gJwEjl3SyWs":[[195,5]],"5kM6ZBHmoKXZLDhS":[[396,1]],"5lo88M1yZGMLXrx2":[[400,2]],"5np685plws/cXvIh":[508],"5pJ77OJYKPhgRxnk":[[415,2]],"5sMMnl32tDxP1BRj":[[393,1]],"5tLL3l6rW0jhGdKA":[[17,4]],"5uRAEcPtPEShRJRz":[[719,1]],"5wgk3ehShJrGFboQ":[85],"5x5GJF5Sk0zc56Rg":[[360,3]],"6/Bpevmy7D+zn4NA":[[222,5]],"60EkfSgNlSuIn8yD":[890],"62HKZzSTJQ34PrVe":[459],"62q8YzIzM9rci6kL":[[68,2]],"6467lORwz25SN9b6":[29],"66FB2MZWO2Y1AJhz":[[591,1]],"6BaqcSwyOModK6W+":[681],"6BotiQaF1b/f4cpA":[267],"6CK2KaEg/iP/9jam":[[599,1]],"6DAAPfuC5r5teUQ9":[[345,2]],"6EIKaTwvnyxsuS6l":[680],"6GvbYeiBMn+asv+q":[761],"6IsV8k81u5FKeVj8":[[518,1]],"6M2KdqNOm0JlzmT4":[[668,3]],"6WAlPKX2iK0G/j3N":[[727,2]],"6XXobROrzuHmCMEX":[[492,1]],"6c8HjZqzKN6Cnzcm":[857],"6fJ4CAHR9d2azmtF":[[652,1]],"6fsb0ANOpgGNY/zV":[[897,1]],"6j6OEmVDZzsiJOzo":[[531,12]],"6lCwX4QJ9Dppjotd":[[662,2]],"6mIx31knur9MN6Qu":[136],"6pS/aXDV3XjoAhzF":[[687,1]],"6sFlxMJvezOwDXgc":[602],"6toIrW/U6wA4vdY6":[185],"6uRwOKF3t92BwVVc":[739],"6ykxDZ3PijXmE/5e":[549],"6zGkgG54xsPiRNva":[688],"7/PrvigE+yrsNawm":[483],"7/hbF/hediLROVu5":[[96,1]],"72PSvwV2kRWkgxbQ":[489],"74odsM/mJZBHsg4P":[828],"75xXwxYwSbi602dp":[[435,1]],"764SVFjuLIO7A7aL":[541],"789/5okpxE9RRjlP":[[786,1],[780,3]],"78dcg0yk0wuQh1iW":[692],"797eEhKCCw5Teiou":[344],"79vBWB6Eh4JERg6H":[107],"7A4uWaDBNFonD4xq":[[178,1]],"7Bhdo6XmbTjGHaPc":[168],"7Buy5X8sH3fWXDDd":[158],"7DtSA92hvohoAQpQ":[567],"7Hgv4Et7L3ObXEGV":[[675,1]],"7J3eP2vQsvyZrQzQ":[202],"7Jv9HO8tohCiD5i1":[[313,1]],"7KKbO3XrNnISOenV":[[697,2],[193,28]],"7LH/JBptzU6bXG8K":[[946,1]],"7N5+wZQFsaiwQGQ8":[[341,1]],"7NOv+8AnMJ1ID2Ol":[51],"7QSXddUtmh5K1L/p":[883],"7SncUhlr/LOJnzaj":[[835,1],[944,1],[931,1]],"7Xl5RwC2RwcGER3W":[[293,1]],"7YbNSClFTh+dst9L":[[704,1]],"7Z8RkcO3856O6mdZ":[764],"7ZDZO0s4Mb8lHdZi":[345],"7ZuQvitDnvJc2UcR":[[379,3]],"7e2dTk6i5I3AZ2bH":[164],"7ef4fcvAEW53acmo":[790],"7f6K1WgZmYBjUiwv":[319],"7fYb0mC15NuVVDjk":[922],"7i7EM7qmZ+5PdDBc":[469],"7j1O+1tGVUCUI3oD":[279],"7mDPLoqz5yydeNM9":[[43,6],[732,1]],"7meMMwktpMVfSw3p":[601],"7mu8Xu8o7W21Opo8":[70],"7nG6zItf6MRKM+2H":[82],"7nTN6Y6AtqplOvy8":[[282,1]],"7oquzYSLoHYXUjlz":[787],"7r5dA0NjrHTLQTj1":[[47,1]],"7y7CSyqrQCiOToGX":[27],"7yWvzlbaOGBrpCzd":[579],"7z7ziRuhjFDVUk4Y":[491],"80nf/SwoQh6QgxfW":[[473,1]],"86QjY+MWu1bL2Kc/":[132],"870fr1fTwfYrHNcr":[[247,3]],"8980dXqwGT/F3BFP":[406],"89ZBh6dpdc3W5W1V":[116,117],"8GVe10ck1j4Ph/9M":[398],"8J3/s9jpyrLJSxKr":[[305,3]],"8JetFP5783dIAguz":[[900,3]],"8KKKGML4LI3T8gXl":[[128,8]],"8KPSDhlrL95DAz8e":[275],"8Ky5TfXvO8pyY4KM":[10],"8T6K+fwgToM5IqWo":[[755,1]],"8U8Y3lCWjMDCnTUw":[[908,1]],"8VW7bj62KFhCZaxi":[[569,2]],"8Vz0vSSJxE1+E5yG":[[583,1]],"8WuGSQb1UKYD6WIT":[669],"8Ys3bfTvnmNQaJL2":[183],"8Z5G9BPIxsqTn6Pd":[754],"8Z8oU9hoO82shlIq":[[859,1]],"8bgKvRXccP9p5LOk":[57,464],"8jqk9AZ8Qo0DnZ0F":[[188,4]],"8kOzct4yZ2r+Cl0f":[881],"8krc7oTB/YMNLDDj":[820],"8r1ZQt6GFdFw5wpy":[[7,7]],"8rb9rPmDpOQB2DH6":[549],"8sNOuc+ErklPJ4eM":[701],"8tRrpuDAJzjmRXW7":[606],"8tqay5yE/Yas+LXZ":[[708,2]],"8y3hDZwwQSycaqvl":[232],"90DeqyCJbuvcZIB0":[430],"92njEPHPP8yc2dTL":[572],"95QTqwSb8UsESJWF":[605],"96+Qtk6488VQlLMZ":[[367,1],[491,2]],"99Ib34dstODWT0Ps":[798],"9AuyHuMHwJXya8JR":[97],"9B80hyIo7sQJTWlO":[[693,2]],"9BK1c4EKdC3XUlJu":[603,516],"9Bjsfwhp1QCFC6OP":[636],"9IT8TFO0pYAB2Hcf":[[356,1]],"9KgXazqvzJNaZKy/":[[803,1]],"9Ltxo7ZI7daLd/1D":[601],"9N/7eZM3K1OGcptx":[239],"9ONUFWbv1oSXuJp0":[334],"9PxHzGRmYkev1e9q":[274],"9RHgRCwvjqMJPQHG":[635],"9SgGrrTqB9WpqBGS":[6],"9T5zVZMWIVEaQi1Q":[704],"9UeT124uAXTims9o":[[577,1]],"9aImgMZljekTAOoV":[96],"9bOhXhP0tuEJvTtH":[416],"9cWJJsSC+u4gEoKw":[[720,1]],"9iLb/Y0Bo5Cj5b8G":[[724,1]],"9iU1Vh61Olv9VtcH":[69],"9j6ayeWXBFXtcDVs":[[535,4],[850,1]],"9k2yy5YKAX3XzBcu":[53],"9kwtmyLXMdIPuztq":[76],"9mzUgc7iT97ZhTCD":[666],"9na0SWP1KxtopjUQ":[403],"9rfIjfVY39HqfvQF":[[580,1]],"9suPZNKZi6ShbUld":[[446,1]],"9tOCI7r/AI/LSeGj":[251],"9yY5yj5PRuZkusul":[[469,2]],"9z4FCaIx0m03GSrc":[[370,1],[144,1]],"A10TMrUNksYvsXO/":[[51,1],[883,1]],"A10l6WxmOLyojhs/":[[784,2]],"A3VxzJqfnFs02MhM":[452],"A88YsbzS01hD8aN5":[389],"A9uzi9dWJS5/nUcs":[[103,1]],"ABeXiCER1/if75dZ":[726],"AD9dtYwue1w+4y5N":[[475,5]],"AGwMHGIDv0ly4PXa":[[559,1]],"AHDXPZTJngXcrzUy":[79],"AIGTSXUZZuzM9CXB":[[923,1]],"AIVG9PrKErDJH+9r":[[749,1]],"AJywthL45NqZ3TLE":[577],"AKiUKELSoV7n+0kq":[[466,1]],"AL7UURwSHHgfLYD1":[[308,1]],"AM1sjQfBg7M5j7RH":[[496,7]],"AMYFPjtZit3fH6T/":[488],"AMugYKezBCJr8Jsc":[288],"ARYU7J2i7F3sRiak":[[434,2]],"ASbRQK1w3B8Uc+kp":[[328,2]],"AVe9QB0NDU9R4Ioi":[669],"AX8C0mWDslQAaYvK":[[405,3]],"AXuEzKCDAjC9tybt":[[248,1]],"AbkbZGncbzoDbYH5":[[706,1]],"AdfDXtBE7L2Ms9im":[[602,1]],"AedormOQCHQvXFEm":[55],"AfIAzGxOLtb3OTYg":[[743,1]],"Afqoc5M6uakG+u/9":[[890,3]],"AjOid5RFt7AOjtA4":[109],"AmfWUNikkacGcU7G":[[384,2]],"ApUYm0x3ghGTXkpJ":[[837,1]],"AqGmGTBDAW/nF497":[419],"ArGST9Q5K44fm6gD":[478],"At8zO1gharZ3WbNb":[[227,2]],"Ats2Wqf/RxywPlOQ":[[808,2]],"AwG66VVmwqXr/HoL":[[940,1]],"AwLVpcfoXlDo0JmT":[439],"AxHLuuK9afmVSCOS":[574],"B6jIQVi4GKnvzGSz":[297],"B9OCABsDCIIYxNde":[[319,2]],"BBJHTp+b8BWLeXSj":[934],"BGTUloRLe47EDkCe":[469],"BMFY3N3OL8lPuVYV":[[329,1]],"BMLOJnMCVU6DYE3w":[[573,2],[548,4]],"BMu3paJoqIXwWumO":[[168,3]],"BS1XM3szMmO7MkI7":[[139,10]],"BXAp9lQqpqpDkVCl":[866],"BXg9hEUxgZJTZ+fs":[50],"BZbupFOnlLeMEoHK":[387],"BcnRlblSFRY/f8Q3":[38],"BhB1TP/r22r5cUsi":[453],"BilMDNMx9y134yi7":[[278,1]],"BmvFNQabkE7lEsVW":[[508,1]],"BpufdA/1F1bwLfju":[2],"BvbpmLHWQnyY+wxB":[[428,1]],"Bvv48CgwpBVaK/6f":[480],"C+qa6ZMLVM41NKaR":[[528,1]],"C/xia9UyrOunzgGV":[[887,1]],"C0LEeSmOIe9W+2sM":[364],"C2SY747gbnwGWU1A":[[771,1]],"C4ViV9kXkj8MvbbY":[[790,1]],"C5hnaWSeq3AvztVH":[846],"CETKQEvo1wGNAcc/":[[193,28]],"CF0YH5CDojb0OdM8":[179],"CGsKrUMDSweD7A5d":[829],"CHQq00CY5q3YFpBh":[77],"CHR9CEvDAgSJVinM":[122],"CHtYUfGfCRNFRCkk":[569],"CL7ryaOc4NmkBmwX":[308],"CS6i0cJ8/6oijxYV":[[729,1]],"CTXN5PGqKdvI2eMA":[[112,1]],"CWiMbgOVy6NMhYUu":[477],"Cd62YS+WGWCnp0v0":[[246,6]],"CdfCEpHnkFX2tMVO":[[810,1]],"CgNoVFIz18qQj3bD":[144],"ChInnes7f/uo+swD":[[481,1]],"CjLqq6a6N6dhPBay":[[28,1]],"Cm59HKHMQVnyaIRZ":[[163,3]],"CnsPJ0vK6rJZdBXJ":[[776,1]],"CpCx8eO555Zno/SS":[124],"CpepD46zahJJxGvs":[[23,4]],"CqgAk8ZCluqDvl99":[360],"Cr0qQaplFod7NAkv":[[162,17]],"Cr77r904ubZ340Rz":[207],"CrOfuuipo/nwBEaV":[826],"CrYeDQoTsoWQiLUF":[165],"Csn53zY3f/Rb4gZw":[261],"CsqpG2mhZl5Emm2q":[[268,4],[204,2]],"CvFbK7G403Bi8yDW":[[781,1]],"CvLlJIfhjMO76nPc":[730],"CwfXaTp8MTdiFgRp":[[182,1]],"D+z/j7Pt/jo32dF+":[483],"D1vUIm1NLxgrFmR9":[707],"D7a6FsYkdoZqoHbv":[441],"DCfVQm1EuJkYW9im":[581],"DDBnbk1RE/OJcwRF":[723],"DFxtAjO81OuSA54k":[484],"DGOvff/QKICGRjib":[[640,1]],"DHYKrgMtGMqV8Ui7":[[510,1],[664,1]],"DKmsZdR769Je2B0s":[[438,2]],"DLpCx0L2yW4FaBYa":[858],"DTGhXdc7bncGRIqj":[214],"DYvLv1LTy5qOapz9":[468],"DahATRQGn5xoVCrK":[[534,2]],"DdGjA1/EtRFvXYoh":[438],"Ddzi+W316GW5BmaV":[[607,2],[700,1]],"Dk3HX1okxQSH3OSk":[770],"DkAnMmPgzjB12AVy":[536],"DkB9dqP9QAAqZoFy":[[230,4]],"Dmbzr3zybaB2zSlt":[280],"Dnx9KgIPS8J4bSB8":[[930,1]],"Do+BznLchMMBekRH":[[514,2]],"DpS5RtNU3UqIiY+U":[[615,1]],"Duh/Yk1fFBJDHxkr":[493],"DviFUr0MP27+06YK":[[136,1]],"E+ALfh/JdglEMmW+":[504],"E2Snl1dHcVrMchrc":[[326,1]],"E2lH42uY6D3b19Jj":[585],"E3YPwTDtEwYQdlht":[[896,1]],"E4y/xiyjyuPABzb6":[249],"E5ydLlgL5sDDQpJo":[[277,1]],"E6MgdG/jHOE29ieF":[11],"E8Njn3IdFjfMAIGx":[934],"E9/yr7LNKPYYMU42":[[336,2]],"E9lN/JorQv2fRjs6":[[953,1]],"ECFZzIJ2tBEo0FwC":[37],"EGa+4eo84T6d3ziE":[103],"EKjJtQj49r0oI2+V":[[954,1]],"EKm2zKN0+0h6Ofuv":[274],"EN/zWQGvCPRmY3yQ":[[153,5]],"EN9MENXWjHZZ9O3M":[[441,3]],"EPYbKnc0X1+RxxAw":[946],"ETFQZMOEIUMrVvgc":[[680,1]],"ETGRLw03y8aG6C9z":[752],"EWDdBIk+Vr4X/D48":[[359,1]],"EWbgc2io3eMiuJfu":[405],"EYPQiSXGKnZ0zuUp":[[542,3]],"EZ7gGMmR+HnrdHLi":[[501,1]],"EZXE+hKgvTVemyuH":[[159,1]],"EgE4OMW4//mxNTX7":[[484,1]],"EiG2Zjiy/2nerS8/":[608],"EpTC5zu2XaKthx8e":[[913,1]],"EqR8uLN4jdNV3aMZ":[595],"Es3ToQri35or3+x1":[[272,1]],"Et0jzIQ3IS3Yn2yc":[[650,1]],"EtLTlFMxT6wnvvTS":[569],"Etas+OD/ITBUWDVj":[523],"EwesaL0tBi53rtRZ":[[14,13]],"EzK0LXEsT1mCihJT":[[606,1]],"EzWdDXYjp+UwX2cT":[578],"F+DB2WBzQJL0AtC+":[[566,1],[798,1]],"F+cpBPoDpedM9FiZ":[811],"F3SfnveM+Sp+6A2f":[31],"F4owe53fMcF0aVbs":[401],"F5C/msjJKPY5nb7R":[851],"F5FWk125xQN7FBxv":[339],"F5Z0phKdTlcn2b7D":[150],"F9oFjBhPp/UHa07o":[529],"FABz4LwnY7eSiegu":[93],"FDf8pEhBTEhFVRsz":[[504,1]],"FEBDfULP1xkCpU2Z":[[134,7],[601,1]],"FFVNM0Kx1G8eKC+D":[639],"FGK0PCP5G0ehWI+h":[[862,4]],"FMiI0nFH6kLl1Vm7":[559],"FN5B9dJ4criR2FKM":[[40,2]],"FPkHyLLRqFxPOkae":[507],"FQwBTaMQOK3qow7O":[696],"FTqQ1kr4OqSWUnnF":[209],"FU7pH66yzwJKARyq":[[922,1]],"FV45H/SGTxAiPAUJ":[[270,1]],"FXRsSF42saGGVK+J":[946],"FYCQsCfj8JRaAuGv":[[660,10]],"FZMYSqRm9+x0uj0A":[[142,1]],"Fbs4txc58kGY2oaA":[[556,1]],"FcN7Sbsw3GjFR2HJ":[[549,2]],"FcqUzdkEaUv7cTm0":[539],"FdXaNAaFfYdPI71f":[553],"FmNtiIaQOKq5yAAy":[725],"FnnOPHRqE8+PRaBB":[[616,2]],"FtNjyvcJjOjja1oT":[21],"FtPHj2Dh4b/vRA5z":[698],"FtvC9p9q1duD1btP":[45],"Fu0nd1WNPkj9nvcW":[[797,1]],"FuxqaRmtyQInkq4m":[131],"Fvy1wA4ghjllwl6W":[507],"G1o+Q3Ai7wpTqDiU":[[409,2]],"G2w9OO56ceiKybkN":[281],"G46hXPFKUw6ziGRC":[817],"GCkaOXgaHre84Csj":[880],"GCzL19EYEtQtFeXA":[915],"GFeDc4zk9Wy2qBTA":[260],"GGZyj5UEdC5/ADaM":[372],"GJMLnfZKGdrSjBkw":[260],"GL3NkQy8Msij/g+a":[665],"GLGwvs/5YOicPWOI":[907],"GLa3J8daBFTATf0t":[[127,37]],"GMc81XNuLitTwoEz":[[714,1]],"GSGIlunvIxnpTDu7":[[436,4]],"GTi8yZGom7L130Fb":[[915,1]],"GUNtSHYjgou38nh4":[314],"GUYy0hUd2R6AO059":[950],"GZEqjBHS4EcaJWhe":[411],"GaFKGgAapAv9RObP":[578],"GctYzWqEnaKmKQrZ":[623],"Gg0sDK8M1XUyB7pd":[160],"GkikNyVGj3xpZQLd":[[63,4]],"Gnxt6lA+pDHnpaHj":[[158,1]],"GrGXJaChpy17IlOF":[[25,6]],"GyYMhLucGMnlXQiR":[[447,2]],"GyxQ9WjryrIZaAXv":[789],"H+Kj1FUzodjPz+wc":[[931,1]],"H3ZQKkZpzdTiHjI4":[246],"H8+D3Fe67iOCNicx":[[794,1]],"HBprBVKSxl7dBCAW":[66],"HJIB3SlicdjJMfjn":[851],"HJhV9FFQq0ZQdm8L":[14],"HKKgAP6NolHvWqFc":[[427,2],[371,1]],"HMh8+gHSFJmO2kWI":[[871,1]],"HMo5s2y0r49L/ZbR":[853],"HP71ONlZ4KEwty8K":[[202,1]],"HRRxqqtJNO0ZqgQV":[533],"Hci5jzWnU5RzuRbP":[[852,1]],"Hd3tmnfl8KHpuXd0":[[373,1]],"HeUM6gDkJwBXLEQ2":[922],"Hepr6vw46YlmPdp8":[694],"Hh9n62KOaIiXFSTZ":[456],"HiTU/MbEB8GUezl2":[178],"HjIZKx7qdAjw7GJ6":[224],"HqrGnbjXqFnvFNCs":[[512,1]],"Hr0ojypXdDR1XrnW":[155],"HrWnnxFB2nXs6YZP":[486],"Hrqp8/K5TLUQnswo":[603],"HrsD0PkncFpQFdBk":[132],"HtUZH/Pq5K8myq+N":[518],"HtrLaGR9zctDQEGi":[793],"HuuYfKWqpCOYHzKg":[482],"HvSnTlA7LeQGiDeT":[[738,1]],"I+XSIOokEmvQW4kG":[[753,9]],"I/0EXj1bcHs3hFxY":[[353,1]],"I1vkm53ljLyB2J1x":[427],"I7D5/BIZm72uz6cO":[[876,1]],"IGMvgFfNyyx/bzm1":[571],"IHZCwoMYUXAfwdQW":[935],"IJ2iU3QE7VCzVsne":[711],"IJRLs5FL1ei9Yq8o":[497],"ILW5txsD4jpLSFot":[609],"IR0uNGoeP2zsdaSx":[[274,1]],"Ib+X/2OanpYZSDFk":[942],"IeBedIDM2Vz9b4+1":[420],"IkXhNEDs8jGNtmfh":[[191,2],[228,4]],"IpA4ODSORy7hI924":[217],"IpuFLY7beIpLIXn9":[194],"IrtWvtWpoWARNkaN":[[41,4]],"IsTTpfWfpn/ZCEbe":[293],"IuK0gl34j3U6vG8J":[[742,1]],"Iuw68G447wT3z9ia":[433],"IvtGUKG94JVa0bMv":[461],"IvxDl6w/AWCSRkRx":[135],"Iw1BX5/G59Bc133C":[282],"J+bEChKyIX8MUQWp":[[867,1]],"J4USWHn8UL9Y65Bf":[497],"J90ChYXvZLo95JHb":[290],"J95ZK1Z21sEyDvIO":[682],"J9rLGatlFj9b9xsj":[222],"JBE26DS3d2iN3QEF":[832],"JC9lAa6k1v3g5SYZ":[[129,2]],"JE7h9kU4Yxnsoftn":[[72,1]],"JFk2/SoVdLD+X+iG":[[413,4]],"JHxxhkN+oPUKUhJt":[[641,1]],"JJmDR/1MLDoTAAjI":[18],"JKup5/QQbsfkHREw":[[692,1]],"JMSAs7cZaUsmNrgz":[51],"JNVikZ5tdDflRcGM":[[558,1]],"JNcXPMboC3FYwOIH":[778],"JNf6rxkeqgEEGQYP":[[612,1]],"JQ6L7FtJdJ0GDPIe":[752],"JQnmnqhFPkbbrv18":[[350,1]],"JUpzuWeVJeb4xnLo":[[309,1],[310,2]],"JUvmwTYkoDfj893r":[[373,1]],"JW0TBKv4KnkylMax":[17],"JW6HOiRQqRZZX+u/":[855],"JZJV5uyDIYuCfwmE":[133],"JZztXwU0iZ6dkpcm":[956],"JcoKl1RFq6JDHeJ4":[136],"Jdh4IAEC2Tn6OuTT":[[306,3]],"JhhJn74f3kiS6gtA":[[643,1]],"Jii8DK4y5U54Ysgh":[864],"Jjc2HWovJKRVQ/FB":[423],"Jp2PRogj4SWdXcZo":[535],"JxlKsv1IgfmWwXca":[671],"K/69t2ZroI0hCxhp":[63],"K7+Dcrsn5x0tXuYr":[[647,1]],"KA1i+CCnaukPXd+v":[808],"KEQDkkxHW8BYrmMX":[223],"KFO5puMKW2sUKebw":[[352,1]],"KI8irLqMqcZ9P3jK":[[289,1]],"KLVuom1cbnKIDAWr":[828],"KNzbxk1Wn+Ccvlgy":[[156,1],[587,2]],"KRBE4VdkfkCEv7xk":[264],"KTsU1qLjluF3QceX":[[898,1]],"KUPcP7xu6oDJWt6p":[[779,3]],"KcfLvDneIPU54qeb":[[331,19]],"KjntM1hBne3ZRgSt":[[138,1]],"KlztM2UrLlC1amdR":[[779,3]],"KmAmsRyN7x466OxE":[129],"KqkMbl14tatUebRv":[[199,2],[119,21]],"Kr5xJURbFScE5bFx":[477],"Kt8t2GzOTe45sfeM":[677],"Ku/X5Gezo0+KfJBx":[[54,3],[330,1]],"KvnX1TiI9+1lK1tG":[[944,1]],"Kwi7eFUloU/QyY0p":[[795,1]],"KycCEqDfftEMcOi+":[685],"KywsUPvF/4xgtule":[[489,1]],"L28a18eVJIFID/xl":[257],"L3jDvSOEUIG2OXew":[104],"L6rYbqCn1rogZDn+":[[12,26],[439,1]],"L7Ko0ocNLMvoVfL+":[[34,1]],"L8zv+FTgT4q7faiz":[[757,1]],"L9eZCOrpSqgpzC04":[874],"LBmJG+zrjZTsDHA1":[[6,1]],"LBoNSBfc2x9rEx8n":[629],"LD7BLMvAGwXdkkbF":[930],"LDUPgfPCQdTnp98g":[[551,1]],"LESn21761/BGspo6":[485],"LIzGa9wKtfAuLoNK":[[213,1]],"LJr78hIR7z8AmIi4":[[780,3]],"LNB4qeCL5kRmyXEl":[490],"LZiqPoYLczaz9yRV":[[29,2],[98,3],[486,9],[224,2]],"LZixOmVEe67JgCoi":[[180,1]],"LbgxN4zq1XdNbeI+":[721],"LdnRvH1gL9EyMyfT":[159],"LeUT3gWt5IwTysBE":[[658,1]],"Lf+80yGJWUr0p36D":[805],"LfUQUXLF0OstSFOj":[[595,2]],"Lk0dHMVBuBHWsdfe":[8],"Lk3TWjZP3Q8jQNsu":[[392,1]],"LkssyNe71fYhTlw7":[698],"LlzQC7vH7vPCMcAW":[[339,1]],"LrzSTBikYQDBTz9P":[35],"LwnZVqVt0JI/Rani":[[603,1],[516,1],[480,1],[212,1]],"M+qAe69FIhjiH59F":[[679,1]],"M/TF6iABc28XCsku":[[955,1],[570,4],[201,6]],"M1Er1LSpj1m0pGUT":[895],"M1x9TL2uysoq0phI":[170],"M2ViwPmTnsG10pM1":[231],"M9WRGhS7mm376e1e":[918],"M9ksgw2zUmN0OUya":[181],"MBrrXA1kJ9eTxYmE":[141],"MGkGZbl8gy6UvTlN":[[843,1]],"MJebek9Ro0ppGFby":[500],"MO/Wpr61hHS8GSAo":[[674,1]],"MOAbjIwxDROH8Z5V":[[563,1]],"MOq00F9ZcWlU0f6X":[627],"MPuFCat2J746C0ff":[[250,8],[690,1],[879,1]],"MRbzh+ZLm0tSdCz1":[[884,1]],"MWb1DslQVjt9B+eT":[177],"MX4Oy4Z519gBgTr+":[39],"MYlaYxtk/YSGQzJ5":[[80,4]],"MZB1d5b6/p9RNz0C":[43],"Me/WfjNX+c1HHE5P":[243],"MepR52vFyl4ojwbH":[699],"MfpMi8AmE+U7/z3t":[[948,2]],"MhES2SqFvpVee4+t":[[557,1]],"MkjAtKzkOxt8sgim":[[634,1],[761,1]],"Mps6uX6gzondp3Ip":[[604,1]],"MrUxN/ZFMyodvuEz":[954],"Ms+tNpBoDRpO3HYt":[[775,1]],"MtbMmzPRWQsl4KWz":[16],"Mtu2ICO2hxqKG8A/":[455],"Mv1Oh8DheueN4L9d":[[377,1]],"Myb/yNHZw2H2pANn":[[78,3]],"N+7QWPvgk7wDVwqV":[81],"N5Uu0MHK9dAbCnbh":[720],"N6S39dN5k2tlECHO":[[364,2],[636,1]],"N6YoJ4OOroMPR6vA":[306],"N8oUOuY5Pr8GkAq2":[[75,5]],"NBYM/Smx/UAoVKkS":[732],"NGuw2n1XmCA2nlAQ":[54],"NJQVHmN3sdMicfqc":[[391,2]],"NJn6amJcexh8r/gs":[78],"NJtuLYW3rtLWbGTg":[[337,1]],"NKHnEA5pcQZRJ5lh":[505],"NNyrz1GeBDgXIDey":[283],"NOmHnfLysXCciHm3":[[627,1]],"NQKAIvMnWAaAlEPl":[302],"NUP9i9DXCUOCwLFm":[[126,4]],"NVOwuua6L+4v63A0":[[763,1]],"NXNwDmz/zNO2eH9n":[[750,1]],"NXhdX/FEBQxIJ4ly":[384],"NbZG6l4Gao+SLbVB":[[31,1],[83,3]],"NbawTApUDPP2bwKH":[785],"NcgmlFtLtb7D7+hN":[539],"NeSNRaaRlCL7U3t9":[367],"NfTftljX6iVezhtp":[[623,1]],"NgP3/eiSAj8CRI+f":[659],"Ni66FI6GrJFiY02h":[396],"Nl80siv0DzLXnR1M":[[832,1]],"NpA8t20ZQenb0qB5":[[301,4],[302,1],[796,1]],"Nqi+/6PfHmjQTqVH":[769],"NqkquOJH2iWBkiso":[41],"Nu0YzPkpBNDuWTuw":[[466,1]],"NufkYM0scLrP1QAD":[[38,1]],"NvsFyTlorhCXshr5":[[804,1],[645,2]],"NzdEWRJrfWjLwUG3":[684],"O1tkJFgVARspw7o7":[423],"O3pSKmINIQx6BWei":[367,491],"O4Hdv88H3NFT9tA3":[785],"O5S+AEi3jigvobkd":[560],"O6NhxTJyukdjxOFB":[39],"O7pvjEh2CBtfPaKq":[[608,1]],"O9bJacM4n6iNecXd":[9],"OABJkQS+5mxmWCiH":[[857,2]],"OALX2mdMyCUfpXKL":[[513,1]],"OBleRP/8b9yF3a6m":[[572,1],[517,1]],"OCfDSVmIIfE/jSwd":[194],"OCuWj6VbRumQEKJ+":[[702,1],[449,1]],"OFIyH94BNw6NYa2+":[[916,1]],"OFQzhAf41qSbhIBD":[[165,1]],"OFovw1/j2P+nz+gi":[532],"OH5S5lREoyOL3395":[10],"OKKP2ON8yhBtCAOR":[[943,1]],"OMzVRiHJzPBoQi55":[226],"OUBEuQ2aAawC5jDJ":[952],"OV+TOmsVjw64YC5W":[817],"OZBhLcj8nEN1rpa2":[[50,1]],"OardJqWE3FDJZo4y":[114],"Ob/uY25m1PXxIvJs":[810],"Ocpr4kGHQxZxO8KT":[487],"OcrU7VYxbnkYQgOb":[447],"OdCxnLQGcXmT3OEB":[346],"OfCoCwiqyFeJo9pJ":[[130,3]],"OjGCyDkGpZa+iaQD":[[698,4]],"Ola6RAggjPs+4lK/":[438],"Om08vMiIvI8hsbNf":[278],"Onu9+0CbuWspjtnd":[524],"OreNidw8vL7BLAt5":[[460,7]],"OzfwrvKJoYj0U+8a":[[472,1]],"OzqjOdxwMsSZqhqE":[[920,1],[348,1],[762,1],[892,1]],"P0S5wccTGSMjhROD":[[683,1]],"P10H307jm8REHPgD":[[848,1]],"P2BUAlmGFham14oI":[486],"P2zV4ffiDlpM0c3h":[[948,2]],"P3cr6fHyNRpOzpuW":[152],"P5UG/d7m4baZ/N8Y":[917],"PA2Sda50Zyq7eJrx":[347],"PDxXduLQhvw/Ru/H":[[219,5]],"PF685iCtwHB3Y6Ds":[[799,1]],"PI8bxhdybKJLvLWh":[703],"PNkqW+FJAfQs1I/t":[[886,6]],"PQ8fMsnoh3WBU7T5":[642],"PRN9X9k55wmPvmpt":[[102,6]],"PSilrVJBZwzAtA0+":[14],"PUM/EW74gQEMOUfj":[278],"PV3FsrO3cBj0HTKJ":[713],"PY9oT26dLYktBwSP":[146],"PZ1nLp+x/djxWRM+":[832],"PaWCALRjDKXxhF6e":[307],"PaZkTzI4cEzsdLpz":[473],"PeBnnP4R8wL5WqBW":[675],"PeoLE+GeTs4p2T8J":[[58,4]],"PeonwkIn/X7bavFF":[380],"PmuEoTwF9i/slI1T":[[485,3]],"Pp0Efer8HNSANyD5":[[375,3]],"PvNWwZLFIo4RaS3/":[854],"Pw4v77E/bk4mGRG9":[[744,1]],"Px5blNCot8Pig24E":[468],"PyhvQgiJ1I6GHBQb":[[107,1]],"Q/Qxa4E+RKFWP9CT":[463],"Q20e3+kMa8EeK4Rk":[[327,3]],"Q21crzWrkF3lS/7/":[521],"QBCASNqPJes7vosL":[[898,1]],"QEUI8TYC3y1qxfZR":[[871,1]],"QErfIwN8X/XzIyUh":[152],"QHHOBNSVAEhhaE3e":[597],"QHwahFr1CsrUkL0w":[418],"QI5TD3tQK9hi6V9B":[[244,1]],"QJKqI/0JL4QGHfu0":[[545,1]],"QKWG5B/0V6CO08D4":[714],"QLAbOWR1Dt2WvR/S":[[894,1]],"QLJihsNCw3oNtRTS":[332],"QO+RnwqIKx4fh9VW":[[279,1]],"QQMWMraYuDco0CSq":[354],"QRA04iLL0VwTZXYv":[137],"QRmH6m1abXsSm1/p":[[67,1]],"QTrGnCyVXLxFmNBR":[[203,2]],"QWeTCx28zunySops":[192],"QZacQO+V1lkh4Zya":[82],"QeItnq8+VAXm0dtI":[[712,1]],"QeOsx7YArG+tjVtg":[[907,2]],"Qf+PQbewYZpp1ruR":[[398,1],[275,3]],"QfUemciJhjImNI4B":[[338,3]],"Qk5qU9vVxsipt/fe":[[133,3]],"QmIskjMZF5rBx+pq":[100],"QnvJIWM/wredmLHo":[310],"Qqyj+BLXDOCQjVPt":[[552,4]],"QsaYXWfCBnQqZmvR":[[42,2]],"QucwlCagvvS3gFYL":[[208,10]],"Qv0Usv02Mgrd3oI/":[323],"QvWFOVcscepSQ+RQ":[[651,1]],"QwXI540ssS6+dDLw":[878],"Qz9WOz4H+RieN/Oy":[[560,1]],"QzDzqhZKSyeqZQtj":[[254,1],[45,2]],"R++w+yPI9Jw+gAlX":[519],"R+MtK2Dmn9bKrJRg":[[90,1],[206,1],[711,1],[597,1]],"R/hGdzJMEulJI4St":[[422,1]],"R7lfbrLyMHTk6QV3":[354],"R8SsLsnmXdM2FLpO":[[649,1]],"RFu0x+K6oOOJLmnw":[[659,1]],"RMYUvZSoEBYCkckD":[215],"RMcSb7V5++O9fEIF":[[487,1],[941,1]],"RMvCjewPc2EBBqqS":[269],"ROjVHklcjSz48egQ":[909],"RPHeBeDzTj2ypVjw":[885],"RQPX0B2FlnvZWU/k":[[614,1]],"RRbmTVUUw1i909i3":[[928,1]],"RStP7QWxrGgwk17M":[725],"RYEndHk95nrcFbri":[[952,1]],"RYgoPbuupCabCxrs":[453],"RYhGfsGJQRSiCsvJ":[[468,1]],"Ra47MGG2S69iccQe":[863],"ReDjQknqz8SMhe2t":[[294,2]],"ReEa+Cuf6NpqszCe":[63],"Ridi2W1gVuAVTUSM":[759],"RmSveP4X/NJX7A7a":[[631,9]],"RnSMZDk1hP/5CNuD":[[830,1]],"Rq2679oPOj9K9om9":[286],"RtkkUOUbM3nUaUpP":[[662,2]],"Ru4pwsQre6eTwWGt":[886],"RwRecGnwPkl3HrLL":[244],"RxJL3NZgM/YjGtlg":[[961,1]],"S0KrDdusbDIpBIu7":[[294,2],[496,7]],"S1vQBNuwCveDzfS1":[622],"S23os3KZYZO0fXRq":[[140,3]],"S31QUODMUStqD5iK":[843],"S5jlY4KmajO0PrEF":[[631,9],[85,32]],"S8HAKpWPjRajmkEm":[390],"SAHDjy8+UI29e1Nv":[890],"SB06zILzvT79q6uI":[943],"SDScJEso3pyrnbVn":[[734,3]],"SJVTeyqmwGFa4Wzn":[[665,1]],"SNEmuFz5ZOribDEv":[118],"SNYTtLMipz9I5BG/":[351],"SWd4qC0V+ov+DAAb":[128],"SY7XStT2A0jI5fds":[407],"Sa/wDdjQvP9RR9qJ":[[939,1]],"ShXRBMqmUXCm4Vw6":[[81,1]],"ShrTdAizhXznlRTJ":[[288,4]],"Sj3mYPOjkh34aAmD":[954],"SjFugrtyu22+V8PZ":[[625,1]],"SjkaMVrHgnj9EeFi":[242],"SkQOD964DptlNRsk":[705],"SmNZJO7rrPLvvmRy":[202],"SnxKQb8dUrw2WkhX":[206],"SoeC/92tDE7vX/YH":[[944,1]],"SpPZmbLXu3Gc6x5Q":[[717,1]],"SrjsH13n2E9WV3Bu":[23],"StKMokE/mA/UcIjm":[164],"SuV3PIQW0d+5nRS4":[[574,1]],"SyikNo72xj75MbQE":[[143,3]],"SzGJ8MyYkRURNUek":[[611,4]],"SzwVKfR0g5L4pLDQ":[[453,1]],"T+uU24i0ftiHoKJW":[377],"T0XXVPbfzFJiOfg1":[771],"T1g0Xft3gOJS3MiQ":[473],"T34eFES9/ppeg654":[[225,1],[511,1]],"T6WuGgMBgS/stG3R":[558],"T7Bz0SlFGfmMk5Nw":[[207,5],[192,1]],"T88s+zR6ibns+dA4":[292],"T962UENX0u8ukcMD":[266],"TB+AB/YKnAZo+Nz1":[675],"TH6dLwbREqvT3la+":[56],"TI6byj/4XFPiewAy":[614],"TJf1D95dM6vT6q1i":[356],"TPcjLZK8rg4Xlpvl":[[739,1]],"TRyeGZ6kL9dOyEu2":[634],"TTtC92sTbSdbaTVG":[[949,1]],"TUXi7vE3rJqORKKo":[305],"TX7KcDZ5iA5ygvKw":[588],"TYIKhd/yFqAz6nrW":[[355,6]],"TYxYCARK0CM5CuDi":[865],"TiZM/z5kp5DrlmBq":[205],"TqGCy0e+URHkXs25":[173],"TqTrKSbjfTAl9lfi":[471],"TsI7FsgGVYeOLwm3":[454],"TtNMeuA/y6eJcVh+":[940],"TvPkxevqvPfKJy4e":[[271,1]],"TxLZd67JedqtFwMQ":[640],"Tzptey33N/jDLJ+Q":[[945,1]],"U/oo7ZggIRnCGd8a":[647],"U0gnDRxgyMq0h4Dz":[606],"U1gwZOSY5C85+ZIA":[[868,1]],"U2qImx/KgEpuyBEh":[955],"U3ic3ixZhggzPZMS":[126],"U6m9PTi0wnAmrCBF":[520],"UC5rnTJyVGW/+cYJ":[[261,3]],"UD+aNMGo1p1x+/Tk":[[735,1]],"UEzAUHmH8MoXQjf6":[387],"UNCNoA5IsjYWC4wq":[[596,2],[617,1],[539,1],[76,5]],"UNlOyYcrI6p91Ggx":[112],"UQ/v42eGHGPofuuo":[133],"USO8OXnam8hhUX1X":[182],"UUTBbP3kRQtFhteg":[724],"UYieiussOCyCKkU0":[[86,4]],"UaIZv5MtzTW4jGye":[[785,1]],"UakkrXgq/Z+fFmVi":[576],"UbNNhMAHLd7KQUkr":[27],"UhoU+00FVLtkJoxR":[471],"UnIAqUDnYlNoIxcW":[916],"UoZw1Ujn/RmpYzzY":[[788,1]],"UrOVnj0KazaivJY9":[52],"UrZVfSm0pT0IrDSV":[[245,5]],"UuMXwnpoxs7SnPH4":[[138,1]],"UwqaypEVesVLMqKw":[[589,4]],"UzvK6M8PZ61SId+O":[[433,1]],"V+yKf3dwHxCWyJdg":[446],"V/uPWKqqW3WV97VE":[[100,1]],"V3jGhYQ0CLzFSSeb":[11],"V5OVbFbTJGQqpSuJ":[88],"VBgNtGk/GsPhzLLx":[[15,50]],"VBh1+7DwHtWEBp8N":[683],"VFLEmyVnO3rJCUAw":[21],"VGHrbkAM5jR+iDPg":[[494,2]],"VH/4tGtdmiIT6P1m":[[361,1]],"VJsuz/QCFOF0oUDd":[179],"VN00pUzYUnqcqTwB":[599],"VNkddyfNtoZXZiq8":[705],"VRc6EJ7emlkUygqp":[50],"VYyiBjDOFncA+Xx3":[[461,1]],"VYz0vg/TttZYytCD":[33],"Vep1qTcJt2ez1lBL":[343],"VgOOj90kylCLjByC":[[233,5]],"VgPmftaBZ389J+WF":[878],"VgiMMIpl+2mUTqsW":[575],"ViiBWID1PEKGx5DF":[[656,1],[540,3]],"Vin22iK2ifoMJvBQ":[26],"VinJXU3SYTKQ7caH":[583],"Vlzp2QpGHfgPkCWY":[[240,1],[626,1]],"VmcSI6UaA0WDt4xg":[[231,3],[529,1]],"VsTMZ/oFyx9YX0XW":[537],"W+Fvd8lqjJapY/rT":[613],"W1EYA6BOc2xPVD2N":[[782,1]],"W5E351QkSWcopKye":[838],"W5iRh3BgbYwd/p0g":[344],"WCJYzM6fZwV+ilKf":[847],"WCPujUd6wXreO7kQ":[[344,2]],"WD5ec/gBG8KX86io":[[463,1]],"WHiIh1BVcM4oH11O":[585],"WIM7Y4n9m49/Bn3i":[142],"WLwo2yY8gyJeVLqr":[428],"WN8mWOMK+TaDDEax":[632],"WQ5s5xdOo+7shDgM":[656],"WRetcFmiymGUbPeR":[[264,2]],"WSaPbAPUT3eyX9i3":[207],"WSbZ2lS5XU5IVU8L":[[544,2]],"WW0WcM7zoXsbyN4X":[581],"WWnhoWYMwCi6K5vM":[[73,9]],"WYVJBSEfyw2MQZ6Z":[609],"Watc+9RfWuoIi5XU":[316],"WbCYq4QwbEv2sThx":[386],"We9ndvFfiq3hf8ll":[[873,1]],"WeGb2dEKYEd8LY3F":[[169,1]],"WgiWEp88pRtVaDgs":[[286,3]],"WxJV2MH4O4x1h35J":[[21,1]],"WzyngsqypLA5yHLt":[[233,5]],"X/jj7Dz3rlX+A4CP":[546],"X/skRuLKtm4SPYHf":[416],"X12AYXiHlvLtRpwS":[248],"X1N9zk3roy8Xemcb":[[164,1]],"X2xzL5lsU2IxrZap":[[902,2]],"X3YS+Orc2g/7g5k+":[[845,1]],"X4EGbS2jjOz1xKu4":[[703,3]],"X6/CIr03pvW/FT6c":[234],"X8XE0+mwYIOq9JNj":[574],"XAroqi31xIDTkYxV":[[784,2]],"XCukERxvvPKQhhFY":[[917,1]],"XId7TK0fpUQkuJJd":[[457,7]],"XL/dfWG3xdg3DuRn":[459],"XLGNfBGG6K11o4TQ":[[747,1]],"XP9mgC7l5TPUU1JJ":[[654,1]],"XQSY2KMx8zMHjKuB":[[901,1]],"XROdBMp8zrDq9Dcq":[[635,1]],"XRcPn+P3klyZXGCK":[693],"XULIYhK4/LYU8yBJ":[[881,1]],"Xab9THNwP7CT8ptg":[542],"XeOa2GmSHfYBM1w7":[600],"XespprQ8I6uJjAvK":[495],"Xg5tD82l6Vm0oAXS":[[609,1]],"XkPKdWwJfIFMxyxz":[341],"XkqpxWNGKomqpI73":[[110,1],[152,14]],"Xm7XYLX9wlhftIXa":[118],"Xngcf9RB2fx284vd":[[938,1]],"XoKWzqIt9gSW8w9e":[[147,22]],"XoTUxQZlG9m/mX0t":[[666,2]],"Xum1KyWCyUoePYnj":[[661,1]],"XvaFs4DeEVPBZTbD":[[846,1]],"XxEIMuQssfzPazdT":[[68,2]],"XxmfTBBCTExRQ14d":[867],"Y+XTDfyh7k97NolV":[715],"Y+oJn6d1EM1LQeSk":[[642,1]],"Y36qLZQoJum22gi3":[[522,3]],"Y6EFHaaAiqvfpgqo":[736],"Y74d8FZI26EIGCBC":[[552,4]],"YCvRApFckUiEMy6/":[756],"YE02T0viUeL3z5N7":[246],"YEjnAkXF+rEnOlP5":[229],"YIDowFkbZcqWEGta":[926],"YN9Fr2rIt82mf9oi":[290],"YRa2KMhDsm/drqbC":[472],"YVqfYy0hlluxKieP":[[451,1]],"YWmJ2hsJe6hXws7b":[[567,1]],"YZD8ahckgbLYACev":[32,172],"Ygp/qPLLlUoDkyMd":[577],"Yhjd7mN+5ZY4+Foo":[[793,1]],"YhvKY8adHBRmlixI":[[281,1]],"YjQYdYLbSNkViGTQ":[[389,1],[792,1]],"YkbOsEOd1g+hwvOg":[336],"Yq/mIPbLiISzZfQC":[[918,1]],"Yqwxour0VcL1rIw1":[236],"Yr9T6stQ0oUampfm":[[283,1]],"YwCtgegQyC3S+KZB":[[611,4]],"Yzv+FycPzGt6lr2R":[[205,1]],"Z0KaaGhXW12Doty3":[[77,2]],"Z306/D4mtVihSvS0":[[876,1]],"Z4sAe6Wq33vN6a7w":[733],"Z5D4IN2yVy6rL7iX":[[273,2]],"Z6X3Z+DJZxPSwsHO":[[233,5],[740,1]],"Z6Z78ltSQocZRgz5":[[442,2]],"ZAM2nzxizSsKYtZ4":[287],"ZBSivUi5Y0pDpx4E":[[710,1]],"ZCZnk7rk9pZ48dIS":[[506,1]],"ZH94Vqpt7mp2KZBY":[[209,1]],"ZT1+CbimGUkp34bM":[258,860],"ZTufsIVvAbPru4fZ":[626],"ZUELgioWkTv2iSPB":[544],"ZVq3RY7v5AjvBFVD":[756],"ZafT3GR2OoKNnPbu":[961],"ZdpiI72gIJdXdd70":[712],"ZhazVS8NO3nOxcYT":[[335,2]],"ZhqJ7drJTQUtUZLm":[[357,1]],"ZkPnxRgBsjfwstup":[702],"ZmagnD4qhlj8X+1+":[[611,4],[331,19]],"Zup+ec5Zl8y9BhrS":[[361,1]],"ZzUMJr67rbXKmG32":[28],"ZzrMguxYIhwnGVOt":[[216,3]],"a/FO81GDWxdWBeXU":[[912,1]],"a2BJQUSR1KB0iLoe":[461],"a7lUU7ZxWnQS61d5":[[537,1]],"aFxh9+zdLLjgAIPk":[[885,1]],"aH3MnB0wRp03Mdyk":[763],"aHl+3jYFOumWLkaI":[230],"aJO8A6CfwWdm0VSq":[[927,1]],"aK1Zf1GeRIgS9owy":[[18,1]],"aKA85kvphE1iBHqB":[[594,2]],"aLVqTnyoe9nXbfKx":[195],"aMv2RsUcNn3gbw7z":[[956,1]],"aNZ8tallOzuoG8Sd":[[835,1]],"aPhTslni8ESJmDNJ":[921],"aPooOjaKte1ro970":[493],"aR2KQbXRD1wX/3fv":[411],"aYQJTGCmvExpGSU6":[936],"aYYEozPsyyki7fzW":[[685,1]],"adtV2MH2GGEkHTGq":[[176,9],[309,1]],"aergQqo3w2jS8ksC":[[932,1]],"agUJFWlgeVpAOlof":[[406,1]],"agdugJsQqv7ey2/V":[162],"ai8/oZGeqxJClyAl":[563],"amfwfXajaJmWeonD":[409],"apGvo40Mgz43h+5K":[124],"apw7RCcJxXJGIZVQ":[592],"atxA4wSjCuZTZgZn":[667],"auof5gNWvg3b4sfg":[450],"awPCLzGaWrwyW6MS":[536],"axoRE2iw77GNX6ge":[633],"b0o+cr9N47GOsMU/":[475],"b20QHP5pS/JhdPQt":[[382,1]],"b2YIukQnP/sUeEIP":[624],"b3lQGw4nFsQAkBLx":[[291,1]],"b3rxDrpFjPGah6CZ":[[500,10]],"b4jk8z3StPLpupGr":[912],"b6P2A6U0lA0md5yl":[[736,1]],"b7HvL9uDUgByeMRC":[905],"bCPkeVuqULGoVeJ6":[[234,2]],"bFTwlRl/TWQ9exjb":[738],"bGftbJaXaCi8kIz2":[556],"bJuLL6+YN/reH0Mu":[712],"bK77kvsv9Isi5vzZ":[102],"bKcj9NlzfaB+Ql57":[[919,1]],"bMWYGrxFhFCaGOQn":[437],"bOVN99p+6YCZKL7W":[695],"bOmF0Uo0DqmuQaKH":[740],"bQnFg7wkC4OVvEzg":[[899,1]],"bRKclM3BdbsFRXA3":[324],"bU4spaAG1gc7Djsf":[73],"bY5MKua0zrCMlGG7":[[290,16]],"bZQv8SCwRamCsnIk":[519],"beC8pr+phsCcKCpo":[130],"beeEeNX+yZUHFvTl":[[927,1]],"bfHm8sqPIeMq48NZ":[[707,1]],"bfdizbz46Q1W+DoP":[98],"bidgKgX1mgnoRbxe":[[797,1]],"bkavIBHCj1myJeoW":[[637,2]],"blAaeEJxIdeyZ9sU":[737],"bm//E0+QZeMeZ2fn":[681],"brMt1Uj03t/uRabO":[809],"brVfb76mo2htJ9gU":[409],"brYSCZGSxipeLQHy":[212],"brYT40cHCZvaAIL/":[[258,3],[860,1]],"btYv2stHJd8ThViq":[137],"buAkpFbk4fwaaCf3":[[327,3]],"bzBt7z+/NdjWVRRF":[254,45],"c1DAXoy0yT7yY+Lj":[287],"c4uSPl2XNUcGJ+I0":[[363,1]],"c5mmBO+aH0gUWMbm":[874],"cBnX1PYbPMMYPdpt":[[836,2]],"cBrMkmowHXjvm3v2":[937,903],"cBszOPWVDt79x9F+":[594],"cDWLN0LR+qRy5GJi":[[402,1],[786,1],[401,1],[593,2],[379,3],[229,1]],"cHjQqguNZor0C+D9":[127],"cI3a8Vtz13rQGx7N":[[10,2],[236,9]],"cI965e0z5Zbs4BBq":[540],"cKfH83EDFUCpBchG":[[726,1]],"cMzklOcp0gLFFPgf":[[683,1],[19,18],[734,3]],"cOd0boD3jGjKPrD3":[[299,14],[526,1]],"cOzC+38oSER2BJP8":[[317,1]],"cQXQtA20qH04wHHN":[814],"cTGPqWGUQzNxywGU":[348,762],"cXpGeSAlF0Q4dxWT":[191],"cZ0iC1ueQc5JR6KD":[830],"caBCfn0CP3pRW+kv":[506],"cd0F0GiL64z0gT6V":[942],"cihfyJckGuw5sALP":[[823,1]],"ckAs5FCu9bDHZhMI":[[170,1]],"ckgvjNoDWuCoirkq":[782],"clGp2lZcJ7mUicWm":[[794,1]],"cm+fj4ICBUKN/ueH":[921],"coTpeZ9En+YexJuD":[[351,5]],"csbAALF7uwye/FQ7":[451],"ctecmSWH29ZOvH4Z":[[816,1]],"cteddAvwvPx2krBW":[[399,1]],"cvyN4+qAZS7vaVQ3":[159],"cwCn9NcJBth5qcm7":[[538,2]],"czJbZ6hrUCcuXpqb":[959],"czVmzzmzja8RTD3+":[593],"d+C7MWuq9XiOQWeP":[[510,1]],"d3NAO6nXmjC4GxK+":[[760,5]],"d3bze4hMXwxEfngL":[908],"d47d67Ib65pk5gp2":[[60,3]],"d6N9IoBMHGnR7/6c":[142],"d7W8Rv37C95Qoyp0":[[167,2]],"dA5Q9B17JRadkct8":[[752,1]],"dFu7Bnd9M27FOV+F":[841],"dG7btZHEBjDJEhEm":[216],"dIAr11PLyFx7824c":[[864,1]],"dMLVywDM+cvVqdTj":[727],"dMxCRQexdWSFlOrq":[[629,1]],"dUUfjMb8+q/2ObgL":[362],"dUdQR+XlMqLjg6g3":[845],"dWw11/Bzidn5w9ZJ":[[407,1]],"daO6aYzAHkzHc4gK":[[783,1]],"decrBc7cTv8m4Da/":[173],"dh4iRtK+yolrWZMy":[[417,1]],"dhikeaDEovZ90/oS":[[853,1]],"dkqxHGwZvqN5AWvp":[[955,1]],"dm+O8Y+31i3y5wOP":[[91,1],[183,5]],"dnqqgsPHAfTkM6yJ":[[772,1]],"dnw4/o6na8acXG+u":[[9,3],[689,1]],"dq2swd/9zV59mw2A":[102],"dtKdJ2UDGZP7R8Nb":[262],"e+JrId5VXW87T/BA":[[482,2]],"e+KUlOfw+F00NseQ":[[618,1]],"e1wRArbMmG7ieWyL":[[847,1]],"e3q9WM2ow8GMFX+1":[[904,1]],"e4+fVvKfAaGzgiSV":[408],"e6WYkE8MM8fN005o":[960],"eBFlMVdzoX9U3xs1":[771],"eETCIol6DF2BXe7F":[272],"eKZUd/milzJ3lCXl":[366],"eM3ZCaTFWGItHh2Y":[402],"eN2DcNa0zBVdOm9y":[[160,2]],"eN7Cpdi4omlL5G9P":[[670,1],[715,2],[931,1]],"eP4YosgZ92Nvjtls":[550],"eUTuVWC2RuWshIiE":[573],"eV0nHjp7ehvxF5c1":[[33,1]],"ea1TzMb0rVPq/9yC":[672],"ecNhsIot1op6HyAG":[[457,7]],"ednyTxdbGgkJxWu4":[[722,2]],"ee7Xtp0XZJHISkfx":[500],"egJnEqBlH+TcJ32z":[796],"emYukkI+FPzJjZH5":[[877,1]],"epcgQVkaqX5ARa/W":[545],"epeyn3YksImAhnkT":[34],"f+uLnoYmAj8bCiWY":[648],"f/0GjKcp9sXONFy7":[[759,1]],"f7ovs7/mzF45+W90":[686],"f9TpTE99JiNYOo7x":[444],"fDLC/5h8GH8M7Zw+":[[828,1]],"fEEZ+9yHqv1JVUrt":[[568,1]],"fH/a6F8v64QrGXKh":[[173,1]],"fJJ0p6FNOEanLjEp":[[722,2]],"fJqWcI/LE3vnRtzV":[272],"fJsW6DyPSHVmXqX7":[[84,1],[769,1],[101,1],[53,1]],"fKI7S+/gN0/lxKZ2":[[838,1],[505,1]],"fN0k0m4IasRmn/Tf":[848],"fOsGCkAXklHwZ1Mw":[713],"fR6BfPLwWUom+g+k":[[619,1]],"fUmZS1tZl2+bF6gT":[60],"fUnz+V7POnB8+DnD":[[322,10]],"fW4YqnABWdUxLU2p":[580],"fXPyTuR7O8fBP4UX":[895],"fZ9U4eJnZjrK4pnL":[4],"fd+Hfaei9RKz/QQC":[171],"fgXUIJYOZYJ57lT7":[554],"fiYgEuRjyqDsmmpd":[[340,1],[787,1]],"fixBaCqcHthPddKw":[321],"fkF0L9qrOIHXIT4G":[[959,1]],"fqqBICiIqDKS3o5l":[[56,1]],"fsYxTmPWW+HmuoRT":[[220,5],[745,1]],"fsiUk42DDWPGOiJu":[562],"ftucEzYLk5WD8QdX":[145],"fu38fGoyxJmeulB5":[[716,1]],"fythb+yy+88H+3jI":[778],"g+KVsJhaK5aRCAOu":[153],"g/VZAYXXHw1Si7hf":[868],"g4kTm5l2KvbSXqhL":[67],"g6RUFfHChtu+Di5r":[395],"g7Ilk9ahP5Ie9Bjn":[240],"g7KMB0NLmcg/CZj9":[[419,3]],"g9BmA9CIGWeiqttK":[226],"g9bb3DRQ6L5+aQqp":[[906,1]],"gCT/Bbn3yCo1XLK4":[590],"gDh+/CwFRQ33dJFJ":[101,53],"gEdQEi10BZRkEu0p":[593],"gH2urSSGVOGDIEkb":[[411,1]],"gHV+XgEp/ttAXdlE":[920],"gJxBtI2itdmIXqtd":[123],"gKpgCVOc+cDZEGAC":[381],"gMbQVma+PWw3INOX":[172],"gOCiX8cV2q7WTx+U":[[509,2]],"gRwrco6z4V+GlikA":[403],"gS0qBpmsbIIEHPNq":[[358,1],[753,9]],"gS4tS1AT2btW5rxC":[[303,6]],"gSGJO5yZBEEOs+LY":[[521,1]],"gVbZdUEyKiZoqe3T":[[514,2]],"gVhfhnX54Xm/veCm":[248],"gW2DVsB0h7vIEx7r":[764],"gYbru3UwA+E7s7kP":[[106,1]],"gb6d1i8Cuv1fBH/u":[3],"gcmLs6HS2RCq9r3T":[60],"geCpqG9+L3EL+K/T":[72],"ghQ3gqJLV2Y9mU3t":[[565,1]],"ginDrp2dJjldxqSA":[501],"glfF/+06bhP8o6D6":[[735,1]],"gm/HN9WemRJXHLYe":[154],"gnDfhbVXJqN6OMgB":[[82,3]],"gncL5atdRFKhkoeF":[565],"gtoGtjzHJsCtpnCJ":[613],"guQ0QD93OgvaPq5R":[[841,1]],"gyhQAjxyx1WswGK3":[221],"h3od71q5coq7Rx5k":[763],"h7QZU9wHVi4/O0ov":[122],"hC0LYsUDQnZqMLy9":[42],"hCf9ro2FH7/dOf9M":[[834,1]],"hCib5TeHXdmcSKVE":[[858,1]],"hCxlEyEpDDbOWOJ/":[[11,2]],"hEgjdaUTxCjsyZ4i":[245],"hGTZLIHxQX8lgdE9":[[89,1]],"hKmYqDv1+VzrEmsw":[527],"hMvxEF3XX+Fehjwt":[[513,1],[645,2]],"hN6HzyZ9K1PVayah":[[267,1]],"hWqcNsxJ8pC8nZ/X":[151],"hXDRHJPYS6bT6iSP":[632],"hYYCFMaOXwkO5w+5":[311],"hZvm6t3S+XO2a73H":[887],"hamZ5pzaMdFcEqKF":[413],"hbjfhFduD9ShQ+RI":[[694,1]],"hiEPRYZUuJgUOeJT":[[576,1],[870,1]],"hnh545mDXG+ElAid":[658],"hpYuD2QXKhl3Y5md":[[471,1]],"hraiexwmz0IlJzxF":[481],"hu6JV9A5ZnFJuF+Z":[668],"hyy9wJpZjSVFpLgs":[7],"i+iSNi/wbtEJhRaG":[[149,1],[8,1]],"i0269/2kZKHwM+zU":[227],"i9dh5UL/JGa6h36M":[562],"iB03WGua7S+BZEVV":[[252,1]],"iCafYiAulGOYvNDd":[95],"iFOYro+FGvvBoqMW":[[679,1]],"iGlmV205kBu69okb":[[88,1]],"iIUxomtIwN10Z3BS":[924],"iIdBJ6ImPUfSHGS6":[[437,1]],"iK/F6mlzRsDa7Y8C":[92],"iKU7tx7bmnoM4SvU":[382],"iKWwFVWuDzdQjt5u":[[579,2]],"iL8rAyKmFtjiDEeB":[[652,1]],"iO6O9RFp01iTlxuG":[[403,4]],"iONM40lR35rdn3kX":[544],"iOUxGQLH0pDdOWvN":[[550,1]],"iP6bKuw9PAgTx95v":[495],"iPwTZimXJzHZDpMR":[291],"iQnTwUrLCxGUAnpV":[604],"iU9ZO37rkGvl9Ozr":[81],"iVcljgS0hKrZQdfo":[150],"iVhOImyWOjODashC":[95],"icv3cRptmu2MgctN":[508],"idiKPVpEvHRhgjxi":[338],"if/UVf9eJLPNqXu3":[[788,1]],"ik3agO6kHrQI3m5X":[214],"im9HXQVOihUztOnu":[46],"iqRv4BGsL+bLcV0Q":[655],"isW18PQ84vTUPblw":[301],"ivCV7PRPvgv9DdaF":[661],"iva0/Z2AjlEtwk3D":[[557,1]],"iwt0bM8REtffUpz1":[792],"ixRRMzaQyXgxKMop":[770],"ixX3veq2lv5Nms79":[[394,1],[773,1]],"izTzodqJNOoS5Fue":[894],"j/KGV28BRfDbV7VX":[204],"j4FgbdS7n7M81BOU":[[925,1],[875,1],[257,5]],"j7em9Q4lYzM84aA2":[114],"jAEY/mpuuBQjEkb7":[[221,1]],"jCwwrn5ab4YkDhRT":[607,700],"jDCs8eaU/o0mILCQ":[465],"jJE/071sG/oWYibR":[[701,1]],"jMGGge1GEliSU1MR":[539],"jMpRGe8EKi06k6Cs":[[706,1]],"jQ1bpres+Rt8op6E":[[885,1],[755,1],[929,1]],"jRIVXqHar2FHdsd4":[[66,1]],"jTRUrFEEnIbXmq65":[[663,2]],"jTZvL+VAmnzuGIa0":[[586,2]],"jTiFIdrysElp+1zb":[674],"jVXwbo+fza9iw7Ha":[[349,1]],"jXTYFmUh/wiekowy":[492],"jYBXtXeDUYkh+TJC":[391],"jYoYNbkJubjp94Cm":[[865,1],[139,10]],"jZK1D69FIbtQ9Lqz":[952],"ja1MLP/baSetOCC2":[[217,1]],"ja9tr3wrejRQZchs":[456],"jbWgCcGNblDueVai":[[64,13]],"jeenyUqQ9dT9RX3O":[[260,1]],"jj+NF6nc+DPk+ToA":[[947,1]],"jkGJWLon0KilLIyT":[689],"jl4yRFftYWfZQMZr":[[786,1]],"jnHSEoqvBnj4BXcy":[[235,1]],"jt4KkFUCN+tr4l62":[[815,1]],"jvYyJ9csIe/qqDeX":[[412,1]],"k1UFUHmzzmeNpeik":[548],"k5UZdUbvFnm5tVtj":[[393,1]],"k5qU3Ks0jVV6czMp":[[621,1]],"kBK919sxRESqy8vR":[[530,1],[347,1],[390,3]],"kBzDsZuPz9YweS6q":[[265,1]],"kEMps4caP3iJOp5k":[[688,4]],"kFMmHoRLRhBVnMCq":[542],"kH67rgZ6OwnLQhuv":[501],"kLLrOR9QcsGo2rCI":[693],"kLjABipeMtr8DhOv":[654],"kMqVmOtfDkC03cyM":[[957,1]],"kPX1T7Z+HbNiY+C5":[494],"kSV4+kOaDRn95sn7":[[863,2]],"kU9ndGvVPvaWzs79":[374],"kUvaIgewK0IoyEQO":[[582,1]],"kW8n9VyQ2D9sZRhf":[[695,1]],"kXVPzDyIXvo7xfBJ":[211],"kZAAN/gqh9mnJ9o7":[435],"kbr/8PXNk15xerHe":[867],"kccbiht0NzcPRG/y":[319],"kgCx+9yI4Hkveggl":[[547,1],[822,1],[923,1],[294,2],[496,7],[706,1],[743,1],[513,1],[735,1],[804,1],[645,2],[514,2],[327,3],[957,1],[663,2],[625,1],[561,3],[509,2],[512,1],[421,3],[872,1],[651,1],[783,1],[690,1],[751,1],[806,1],[335,2],[839,1],[837,1],[907,2],[885,1],[755,1],[929,1],[522,3],[361,1],[791,1],[552,4],[410,1],[657,1],[318,4],[879,1],[913,1],[947,1],[928,1],[902,2],[873,1],[515,1],[884,1],[342,16],[664,1],[660,10],[821,1]],"km9swR098q3ylzkC":[754],"knl8tLZA9Q+TIWit":[[561,3]],"kow25OnOJQf/vY30":[366],"kt7897AW9fOoWZ/x":[[280,1]],"kuZsK3lvL5sNwLKu":[[677,1]],"l0fedJ949O+PLKzJ":[[418,1]],"l2UXHEnNq7nhpZMr":[[910,1]],"l6WaiZk5YAYs1aGh":[358,753],"l7lNQL7TkLqGfVwa":[75],"l7yuyD+qzJpkW2SC":[[496,7]],"lAa7cZM0xNFE97uy":[[383,1]],"lCU2QuEa7xkTeSdd":[43],"lEFfkB1yBAJWA1tU":[87],"lEJD8Uvo7qHzthOo":[[99,1]],"lEMOM4LrilKJNHQi":[[320,12]],"lGJCJSSGL/bvVB3B":[565],"lJ7e8l/yHFtZjkGf":[[784,2],[299,14]],"lNwn2cVwqT3tOyAm":[[866,1]],"lNzhF5fTz71OlM6Q":[537],"lUsWvVCqIlZkz1gB":[[457,7],[147,22]],"lZDtjBTzkfM39vTx":[792],"lZFd4qWEPHTmA+ya":[326],"lZyhUsw/SBMt1Uxt":[[16,1]],"lfrwrpODBJ1hjCXl":[773],"lh4EF6IF9BshILsO":[[181,1]],"liOkQsE2PqxI+8jy":[[479,2]],"lmd9o09C9iHZQyqI":[769],"lsevfu3riS4JAQyN":[109],"lu1XUBjXv4bxPEuW":[213],"luNUO6JVns3t4cOa":[[728,2]],"lvb+UAP4P7VUXL/n":[329],"m+ZFklKMoAgs1lAg":[[616,2]],"m0dbU2jm0/FCqSp5":[938],"m1+GN+FFW9sV/jn+":[695],"m4Z3uH7WLHnf/eBB":[708],"m5C3DsCc229OFPC3":[719],"m5Liyz5wCImr7xBi":[530],"mBOl2yeo1U9+WU0n":[875],"mC1M5K63QsotGu4N":[351],"mCKF4MsMudqRHGKE":[209],"mDJPg/t3eQyw3wZU":[[546,1]],"mDSBZK0QcLeappyN":[587],"mESTc1CKi+Oa0e9t":[300],"mEzAHczDcU9PIKYo":[589],"mHDS9psVWabjrezY":[[705,1]],"mHn6d22BQ2zZczic":[[699,1]],"mJHnWsGxGTqGZ7Ta":[[423,1]],"mJV89VsCBZSeIb28":[937],"mN0mSe2w3/RVIwlv":[450],"mN1QwQ3VytKsqq8x":[[629,1],[723,1]],"mPdkAC79BR17HJ3p":[[226,1]],"mQvl9PABc2Ry5J7O":[861],"mXLpQDLIdUF2iU4G":[[562,2]],"mZU2vFqwRjlhJ0nB":[[519,1]],"mbyTSJB8Ui22RC8G":[793],"md6RVZEcFprtQWWJ":[572],"mdrfvnp45H9XvSJN":[[937,1],[903,1]],"mduYPmGalTJ6/Ja9":[437],"mffMaLTfWAwNL8mv":[432],"mgBahkh8SvnsZ7Tq":[297],"mhkVV9WRsDouqjlU":[560],"mib4rABVWvrMUXvR":[[842,1]],"mjKpbRmMlmj4EYsB":[[214,7]],"mlQO6txzHIlOYZTR":[90],"mpTzEP24kia8G7X4":[[467,1]],"mpmif0DgZMM6Uj4Z":[389],"msLhUahuhMTgBb1C":[[671,1]],"mvdiiHoQqYHqexJt":[[79,3],[490,1]],"myfmPitJklCHP0gy":[[104,10]],"mzlnePs5A6uE5g89":[[215,3]],"n/xPQ3BadvUtAFWN":[624],"n1F+WefHEGrJ8kmg":[291],"n2KO21gYLlqhpTca":[54],"n2jlLjNW7CQ/4r2r":[[814,1]],"n4+zs5UM644Zu8GN":[498],"n6HVfmhdcjovDxlR":[[829,5]],"n6R3x5FRESrgIif3":[227],"nBNqbZNf6VWh5mEY":[289],"nM5qFAjp8IYyj1ec":[[801,1]],"nRtdxPKR6dalwWQG":[[114,1]],"nUcKPb3kzXdU0XYL":[204],"ndYjIf9IPH/8q5ap":[406],"nh7xv4HBjGZ7Co8+":[[682,1]],"nhsGfU8ptYn08M1p":[106],"nj7QOp1b1N95lTMs":[[620,1]],"njDi+STK1ZJUD1s6":[[778,1]],"npvzM4SpqdGtS+0j":[[256,1],[135,17]],"nrNRJyHrMeW739zw":[326],"nscsnNJmLslg3mjd":[426],"nt7NZyC7VaxEYsRa":[[861,1]],"nuLranY/1jhuZwxM":[[856,2]],"nuWBcPvOCWpci8nk":[368],"nv08TBS1kfLDwKoF":[[672,1]],"nx2DnkILY7LKc1Ai":[[457,7]],"nyZBazKfsm98gWKZ":[[397,3]],"nyqCEu2bDZSnjm8d":[126],"nz7qIV4ehoOxc4HU":[[933,1]],"o1rxwKnQSVzQWG1n":[959],"o63lMTOcj6jW/BKN":[[361,1]],"o6oU974L6pBasTd5":[[332,7],[57,1],[464,2]],"oAz8qY4frxi6rgOF":[733],"oC5ptY1u8fegKUGd":[[138,1]],"oF1oh68CPfe25gY6":[[497,2]],"oGHSzJCTf9VLQmVl":[[366,4]],"oHNL2UG3riCPhhuM":[[315,6]],"oIGrSFdeHCoNRB5/":[180],"oIa8FZ9W9g1RXEMG":[[696,3]],"oIosBXOunyHf4qWQ":[[420,2]],"oLzq3Y3b/+hW6nAK":[726],"oSMLWIbt1v4bLM5b":[749],"oTJsm0eqMQoOCTOO":[[259,2]],"oWlQPhlGhzPQv1or":[[488,2]],"oWnVbg/O4PX91rT9":[853],"ocYtEydOwncpSScC":[[139,10]],"oh0kR6Mdrh23fDvY":[377],"ojp4YhHD2KYX0M5c":[83],"olpqirPGbpF7xILP":[594],"omSi4ZsHzBYz+UwP":[649],"onZ2MrZ+bjVlPi4X":[[325,13]],"opkPto64vyzqs/by":[74],"orcVpTGP0f6kCY4g":[880],"ovKQ9V6SsTsf3QmC":[[116,3],[117,26]],"ovQQM09OUi4rRTYv":[[354,3],[299,14]],"ovfuVsM/dreHH42y":[[816,1]],"ow0usGyD569o07nH":[[380,1]],"owrC4eXBzn9uJLqO":[58],"p++vVk++Uvvvl8MX":[[951,1]],"p+WzLzEPouiikkO0":[568],"p+bb/Hsyux2V/Nra":[925],"p/EkbIqmamo0PokQ":[[39,1]],"p14YmX3YGkHMXZFB":[430],"p1ipnJpdnA/3M6Wl":[[179,2],[854,1],[408,2]],"p5AzPiNijz2Jv09b":[337],"p6WSELbdlAKA63ry":[[531,12]],"pAXYdA4SRMBvflVj":[684],"pBM2g1+lhTP8xNps":[383],"pC8Lc8XDxzo0ATBo":[571],"pCpMCneh87MSdfMD":[[756,1]],"pFMKEe7FQoz8vRNd":[808],"pG5IWTyJ6kjOzC3m":[213],"pI1uVAQeEylDL+jR":[[93,8]],"pMoCHsnYBZq5J9r7":[270],"pO87th6WPQhu8tHd":[629],"pObUY81j/jgY5jtQ":[[269,2]],"pQmYdbG6pfCjxKNV":[[662,2]],"pT3h8AkMtlqnXxpZ":[841],"pTKGtcB0xN86hNdY":[441],"pU7sxdGxoGuLaysl":[479],"pV0tZaiRHUCixGo3":[[622,1]],"paWg4hYJWyaHBJ4a":[[444,7]],"pbVrCFhrzK6B1Skz":[860],"pie+VZcRmIXhz4E2":[641],"pm1ktM9WjK9n4Mqk":[[289,1]],"ppqBK0Ppe7S9J0T8":[169],"pqmxJuKhSHPLy0We":[882],"pquGu29+1cUDcdHB":[324],"prYlNgXVgp4b07RM":[[462,1]],"psT0njuo5E8Cfv7Z":[[731,1]],"pt0GB0N0U3WQJyf1":[622],"pur/gmyKc1SP50aB":[[507,1]],"pvm4Yi2fl+iRmAml":[[40,2]],"pwK+AVZ4lcbBFQDs":[[105,2]],"px39W+khmt5pJHFR":[221],"px5d065GkD9PB6wb":[99],"pyy4zokJzMbnvcoO":[[721,1]],"q+Ti0Svupfg3tt2X":[720],"q1LJivFEMZiAC6Q4":[[835,1]],"q2eutUUo+O31Wsfx":[728],"q4ubn2Ss9eiX3NHf":[[242,4],[132,1],[37,35]],"q6amWpNG/SbeECo7":[550],"qB44b2kGeWlBL1yM":[[145,2]],"qBB/QNK2HcVWA9su":[[196,1]],"qCN968AEPUMMkTi1":[[536,1]],"qDWo61IG+PVjaKCr":[155],"qF/S/JYUmV/1sJ8O":[107],"qOqEpGVfvKLAk43M":[[935,1]],"qQsMYhITxIADSg/R":[363],"qRbsw1muoc2IYdLP":[[751,1]],"qV+awtkvm8nC2jU/":[186],"qWeCow/M7stbf4Vm":[[944,1]],"qbZmW6AdKKtrC0DW":[143],"qe/1N5w93EJR4SEi":[370],"qfUM/8SSatCOY02u":[870],"qfwoiRTXGwP/vsjq":[[673,2]],"qi514uaRAS37RqYa":[[197,3]],"qiQhtL2TIT9KMVyC":[855],"qjRzQNT/Tpjan6fl":[596],"qk3pc2yoHMtwBJUF":[591],"qkpp4PSUo+q858dh":[252],"qmyTNggJ14nxOfV6":[[238,1]],"qoKTr6GKBG0WQY+o":[106],"qqUeDJDY72IUWxTG":[201],"qtflqf8prM2Bz5c6":[[297,2]],"quBf13OJVhzwxP5U":[[904,1]],"qwWkksgT6ekJDZ16":[[185,6]],"qxYFbDz/TiKJzFvy":[[578,7]],"qyCFnoqcTnCSeVRl":[917],"qzWNwcFIs9iY1Dlz":[676],"r+62j7CrCYGMnceP":[[913,1]],"r1wpWhfrGPkgCrqf":[809],"r1wso1tPyG4e29yQ":[474],"r5z49YzcSojT/Dlh":[[249,2]],"rA77+ugFnoRDKIDv":[811],"rDblTrCa5W0C5zJx":[[92,2]],"rDyGVZNVQHGbTBDA":[[95,1]],"rEYfSxEf/9QeYyiS":[[284,1]],"rFCp25WaUU6r7xaB":[[960,4]],"rG+MR7pLfvjhSD9p":[145],"rOu6LAmWcDqPbQyI":[592],"rPpHTzw7hQoOV/5i":[[872,1],[764,1]],"rQLxfgHgYrlr5me2":[[324,2]],"rQQwtbUVfBLyJbHL":[283],"rQv4uy73TX+7ZrBw":[[928,1]],"rUYj0bSFji6Pwy0y":[[522,3],[342,16]],"rcel9/psm8Ew8Tl7":[[824,1]],"rf7Y5b255a6/n25h":[316],"rnvqhs+EB7R4bRJP":[[744,1]],"roHMHJe1YQNPnzGc":[[410,1],[776,1]],"rwBd+rY3RMsJ9+S0":[[586,2]],"rwoDxOWJohwjFtqO":[[907,2]],"rxd0jwwDXwO1iBsQ":[716],"ryOe36rx7yFWQOEx":[330],"ryjowI7wEV14WYu8":[723],"s0YGEW4FaPuUNGO4":[[818,1]],"s3xEee7mn8OSitfy":[731],"s45syg9IdyL7zyzl":[[733,2]],"s6Sm+jt5GV5bNnTU":[[385,1]],"s6xnLBhUSTMG1fWc":[[524,2]],"sBdy9zyQn4GzHdW1":[[820,1]],"sEfEuEY3bs8b2y81":[269],"sInbYYuu61voUbSF":[33],"sIqj7PkM3Oc9aSjY":[[871,1]],"sJWJHc0iAB0Y3c4p":[[553,1]],"sM6beZBf/ECrz4/+":[451],"sRWuP4Vj5jqBC1kB":[[35,3]],"sS/j52HBXpt4+Am/":[176],"sWFHDiWgIlYPcviW":[264],"sWSfL87TGfWIug7T":[265],"sXftGSEtfWTLwK4h":[34],"saWCP8G6qLFba/M6":[197],"sbvMvnEq5qYcGpOI":[197],"scSHlwsFAquq5dNO":[[706,1]],"sg/TrVbFEvh72WcI":[[443,1],[386,1]],"sgw5abnYshe/RFDN":[215],"shzn9riXTb0l1zI9":[244],"sj2pm9bQjXahLpfZ":[[926,1]],"sk0ZZUgj7wWn7Tfm":[396],"skpjApeW2Tyt0ipe":[[911,1]],"stmVQtw3nl8bjp87":[431],"suU9yeIjNmXWKoVB":[[440,2]],"sum7kSXy1/T8gFOC":[739],"suyDLDQPca0z4LZ0":[800],"swQrp/o1GHqEzOGW":[852],"t+yQnbLsgIX5Ta85":[125],"t1RcF+xAYz9PAa+k":[903],"t7nH9rX9JH3jl9Qd":[353],"tA6t70VHzbsfUmun":[[154,2]],"tApHUVGzeBxYoicJ":[[450,3]],"tBODwwrPSmpEB2ZW":[[532,1]],"tGuYPy+eJBWFAs1y":[470],"tIr6SuA4XpAtOnWq":[[412,1]],"tJmVx2tt+mGg2Ur4":[[334,2]],"tJyvJW5qUuU/YFTI":[831],"tK2l6ZvErsxKYTfR":[13],"tMbonej9bQOpNSX2":[[477,2]],"tQFT/u8T8x1SmPzA":[62],"tR8AzV5YuNrrfJPG":[[678,1]],"tSLQdMkah/kj0FoD":[557],"tSmk7bnq++Fr85al":[711],"tUGHOHxPfiIvoU3c":[[624,1]],"tVOBJhVLEaMuO4ZE":[[892,1],[910,1],[718,1],[775,1]],"tXts6ahiKoGN2Jrf":[[208,10],[151,9]],"tgcpW2sjGvSodoVk":[579],"tiHkdqiYXIXFKEj1":[861],"tibUArn31JtN3qWU":[257],"tnBjhTe78Q8dkNYU":[589],"to5Oawcu+5Fc9Gse":[263],"tpHFsR0QGUahx9Np":[[421,3]],"tpp2KykGRTQL85m1":[203],"tqlcddtfptXkebCH":[340],"ts1Zigk4Z2XPIFox":[[26,4],[904,1]],"tt2pq14RISzxjsou":[[754,1]],"txdSwQ0dgclwlQCS":[313],"tyZFINb8OlFkqrLY":[[478,2]],"tzPqrVkw2qZ36qlZ":[941],"u+Q1ss3zUi5H6n+f":[[493,2]],"u+jxC7oLweQsl3GF":[476],"u1KKj7Q4JaneRqAq":[86],"u5FVmreXGDi9mkXk":[728],"u8IsHTYuBUuHWBQW":[604],"u8ply3pTZfLfn0t2":[[592,2]],"uB1rKmor7gMht+0r":[551],"uEYTmVDDEF8sZOUU":[26],"uFwtlUHNx8v9D+Gl":[442],"uHLr8ZGtVkofYZac":[[3,6]],"uL9b6jenqZ/KMJir":[219],"uMJjF0ufGAxb14Ao":[[822,1]],"uN8gxF2+BcYbOT0H":[280],"uPCRZUkw1oV9RLQw":[188],"uQHM5bkcMqoLIZMA":[259],"uVFnCVLPGNQDgdIu":[[243,1],[125,2]],"uWXQN2demJb0MzsU":[[710,1]],"uZMh5Oh13N8mtSqD":[[483,4],[187,1],[123,11]],"ubeF07YuxAf12mqp":[[456,3]],"ue9ILz6qSAQ0Nojh":[[323,8],[368,3]],"ufC2XusXvYFLkxPN":[[618,1]],"ufHeM9PuaNKqUOrG":[212],"ug8Mog1erB8ksroV":[[426,5]],"uguS9FZUDoLWw+2D":[[730,1]],"uhR8+hB5E0ieqXQA":[[795,1]],"uivQIEdAdaElf14+":[[465,1]],"uoHYAeQAORDrm+sP":[216],"upLfTwhpW/Z6c8B4":[[385,1]],"urPJHOoWLUSPlGdx":[714],"urYGHTWW6mWh4Wth":[449],"uscKphsmzKfS0NUo":[897],"utpdzEMcmEr32I9x":[98],"uwsuV3IV7pboiJjO":[[725,1]],"v0HPzUkxHG+WY/vw":[829],"v2SRMsXg/YnQWDj9":[[27,2]],"v2YEB0qTmndkF+CW":[[905,1],[709,3]],"v5O+t8V8rr84963q":[323],"v7odzEYMpVEHGFWH":[[189,1]],"v8FSOI+07Pf8y4d3":[238],"vBoWxTh5f7NGbY3X":[322],"vCdgMJuptPNzlNgW":[650],"vKe2lZdwj5yotIGG":[134],"vQVYjjzeqGxv0a/C":[[87,2]],"vRFERVeTZLT65kLi":[[452,6]],"vTN4CXyLJZPL2hQA":[[741,1]],"vUu4H+ykk7pPahm4":[[686,1],[445,1]],"vVzyBHgh0cEM06Jg":[729],"vXYf8XuKfPbIA33b":[687],"vavUNldk6NQ5ybbA":[[564,1]],"vdwP5ZrGFjr4Kv1y":[[891,1]],"vhcrqQnyrkwkzqwV":[[333,1]],"vhmInjsrP0uglbPM":[276],"viO/vC5q7B4LN5Ix":[[109,1]],"vkEDk4/N7wUA72h6":[[648,1]],"vlLfaDi36ksiUKW+":[289],"vlZlup4fGGdkdu6m":[[767,1]],"vmRacwG9Rk+j+jMo":[862],"vnB0F475cH1b1vfL":[[768,2]],"vpTqvHrC+r4EtFrK":[238],"vqesod2qtc4CNHA2":[[526,1]],"vqrTWQt74UkeDhS5":[567],"vrsfaWlkdtV2OO//":[[834,1]],"vsS5WXTGcAEkS8RY":[[392,1]],"vtq0FkqP+voV8FJz":[570],"vvlByzv0WLGjnRgh":[[821,1]],"vwknBMOg8qhyh4Ek":[[122,25]],"w2do0Q8BdRNg15lt":[[588,1]],"w64RDw/CeCa9v8Jl":[[936,1]],"w6rNyc7u8UQJvQEw":[596],"w9YD8ZC/Ac6vDFDL":[820],"wBFwnyWWIG9wIyoC":[[379,3]],"wFk745pQaZ1rb+G8":[[874,1]],"wGi0OTmIiFC4WKLv":[[171,3]],"wKIEAnoWXKlWZ+Bd":[[266,1]],"wN62K371OS8me3z/":[3],"wQr5GBr+YA/pQ66Q":[[381,1]],"wVXDPGWDrzYoS3jk":[[32,1],[172,24]],"wVyuMfHFxzhKjb8d":[[94,6]],"wWWijPxcSZxiTamu":[325],"wZmqI8hqtHECPvef":[[362,1]],"waBs1DHqKiPWOqie":[[800,1]],"waWSPw6Ec9fEf8yQ":[[476,2]],"wd/5/Z8HBIsM/B2N":[605],"weKmdDHPc8rzLDJ3":[182],"wqIRh1p+6sxslecf":[[292,1]],"wuVkNhYHcgjCbFUZ":[55],"wxi7NDis2KD4m0BW":[12],"x/J4j5d5NJ8LhZ7k":[189],"x9DLcU+x8D+3l9cU":[[318,4]],"xBcOhUQcenhmV1OZ":[268],"xBhoD8loV5hqCF5n":[[590,1],[311,1],[146,2]],"xBvi8nNSK/rnCzWI":[187,123],"xCUm26ihVUHG9fx+":[[74,11]],"xDlpth0dMNwSt5jE":[627],"xEWytcIhPDZMaP15":[709],"xFwxaEDpYEgMs/F4":[[464,2]],"xJzGOSk2CEsp51/c":[758],"xLIBmZ6tE+Q47w53":[[395,1]],"xLJ7AM/flt+/E9qZ":[105],"xWdfCmwJU/EahEC3":[317],"xWoPUfVXjEyXugUo":[[541,2]],"xY75U1y3RMZMvqPU":[700],"xZDL+QAHg9RgHmb4":[[831,1]],"xamv0nnLpldy8bfp":[67],"xcp3kVpMWllp0knz":[350],"xdFnr5zPB04BZyVk":[[327,3]],"xeLfQD0no3st2Xnd":[[70,4]],"xhX/go6nJVA3rGOQ":[170],"xjqLJJ5ch9pEVIeu":[[817,1]],"xmODXRvO9FHLLVS6":[568],"xnUuLtmi7jzUC2xq":[854],"xnogQiV6cW1ZOVs6":[621],"xo/tUovx4xTmoD7Z":[[263,1]],"xo4sPs1YvmO+Z6kc":[391],"xqbrF59mIXjOmVBC":[[770,2]],"xqz8YmtybC31zx4i":[7],"xrBtUAEtcOnoow0Y":[455],"xtDObZf3UWykds1B":[[232,4]],"xupCvDSDhYRf+DrB":[745],"xzb7FGyPheLM3blv":[395],"y+jljJvUUdVJlr/y":[140],"y178j0j1M8z3LXzX":[[821,1]],"y2pj4xwGnIXKVAwd":[93],"y5Brw5nZzVy1O4Hm":[[722,2]],"y73wwjM5EAEUr2rI":[516],"y9PVnsvcdHp6NNSo":[[276,3]],"yBNWYCrMCa8seBA3":[208],"yCGgxYrXenJyCNXr":[[676,1]],"yKQBMAw04KoQTczM":[149],"yPSPaFHdNvUW6ypL":[402],"yQhGdNV47FKmaM7n":[639],"yQrqg8Mzm4ubZ92E":[[400,2]],"ySbaPKSjxCRTFa7R":[619],"yUkaE4DwuOeOEA92":[[69,10]],"yUpy/v0nUQB+A8fO":[943],"yXwQukm70kPpnOff":[696],"yY3sP4OwX/W0eArR":[633],"yYchCxHj8LeJ8XH2":[[147,22],[200,2]],"ycNB1n6AmddB+Q4c":[[131,9]],"yeWbGKCrOjjBTGi9":[[223,2]],"yjGe6OwxInC6HVep":[[554,1],[211,1],[909,1],[300,1]],"ykJVeVQZ9ujW9VQ0":[[613,1]],"yv8IzWS3HWgRmcnl":[[253,1]],"ywhWQtcXKmbGtrI3":[242],"yyT3eyxb224awtcb":[741],"yz4/v7Cd7Hce5AS0":[[882,2]],"z0z8yNaCgUetwc1K":[[166,1]],"z1/gIXf2xczmnL/k":[654],"z2cyyOTT1WKsNWQD":[[547,1]],"z5RPDhA5FGfF3zFr":[826],"z7DMTRTeaUqNBiFl":[[913,1]],"z8p52nrrzlkJOavc":[908],"zD6lbuGnKT/XRd1r":[436],"zE+YvYyCJeHh/G/7":[[657,1]],"zF53VR18nUrT5c+7":[[404,1]],"zFk4L4Not3+eFzMt":[[806,1]],"zHvINiK3Idr4+YIs":[742],"zK0Dg/gTwEW4oZbN":[[878,1]],"zK2ITAyIOjQ/6YYR":[[137,5]],"zKFDW3YP59LZ29lI":[[55,3]],"zOihMgRDtTKD3cGu":[[929,1]],"zOwmGGuBTJEQhr6Y":[284],"zSN8Te4vcGYO0J0g":[845],"zScXostr6e3rTewd":[125],"zULRSvf3sqBa099X":[[304,1]],"zYQ/jZwKv5qsx9I3":[[575,1]],"zYtRsen26AfXKTXl":[243],"zaPWnDW0dD5DYQmO":[[118,1]],"zbX80YBPQBbTTgE2":[901],"zd3St5nZJRLi0eBR":[[639,2]],"zgcl+0N8ExtivlQ7":[[681,1]],"ziXztRdY1urz/ukf":[143],"zjJLSQbjcGRBYmXf":[[124,1]],"zkFjubuJBd4I9nGt":[747],"zlIRZ7EAdSZTdE+o":[[97,1]],"zmWmXVQPaJyK7J5Z":[247],"zorSoxx+mEI2pc3D":[401],"zr9NLT/F7WsrhjD8":[[502,1]],"zrDhyjrYeO1R+D4o":[[239,1]],"zrU5QdAqMCaCAXOt":[268],"zsU+UTkELaxlDWHw":[[902,2]],"zuIA5izPAX3d8e1t":[[470,2]],"zwCkIToyiI8KO/Bk":[422],"zz64M/Qu3KfjX0Ze":[15]};
+function formsStudio(word){
+ const choices=new Set([word]);
+ if(word.length>=5)for(const [a,b] of [['ов','ова'],['ев','ева'],['ин','ина'],['овы','овых'],['евы','евых'],['ины','иных'],['ский','ского'],['ский','скаго'],['цкий','цкого'],['цкий','цкаго'],['ая','ой']]){
+  if(word.endsWith(a))choices.add(word.slice(0,-a.length)+b);
+  if(word.endsWith(b))choices.add(word.slice(0,-b.length)+a);
+ }
+ return [...choices];
+}
+async function studioLookup(word){
+ const bytes=new TextEncoder().encode('hisdoc/studio/v1/'+word);
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return studioIndex[btoa(String.fromCharCode(...new Uint8Array(digest,0,12)))]||[];
+}
+async function sectionsFor(labels){
+ const clues=labels.map(markClue);
+ if(!clues.length||clues.some(c=>!c||(c.kind&&c.kind!=='Ателье')||!/^\p{L}{3,}$/u.test(c.surname)))return [];
+ const forms=clues.map(c=>formsStudio(c.surname));
+ if(forms[1]?.some(word=>forms[0].includes(word)))return [];
+ const matches=await Promise.all(forms.map(async (options,i)=>{
+  const ini=clues[i].initials,map=new Map();
+  const lists=await Promise.all(options.map(async w=>[await studioLookup(w),ini?await studioLookup(w+':'+ini):[]]));
+  lists.forEach(([items,known],n)=>{
+   for(const [id,size] of items){
+    if(!map.has(id))map.set(id,{id,size,exact:n===0,checked:0});
+    if(known.includes(id))map.get(id).checked=1;
+   }
+  });
+  return map;
+ }));
+ const results=[];
+ for(const [id,row] of matches[0]){
+  const other=matches[1]?.get(id);
+  if(matches[1]&&!other)continue;
+  results.push({...row,exact:row.exact&&(!other||other.exact),checked:row.checked+(other?.checked||0)});
+ }
+ return results.sort((a,b)=>b.checked-a.checked||Number(b.exact)-Number(a.exact)||b.size-a.size||a.id-b.id);
+}
+async function suggestStudio(mark,second,street,demo,hasPhotos,version){
+ const labels=[mark,second].filter(Boolean);
+ if(!mark||!window.crypto?.subtle)return;
+ const rows=await sectionsFor(labels);
+ if(!rows.length||taskVersion!==version)return;
+ const box=by('studio-list'),panel=by('studio-result'),ini=labels.filter(v=>markClue(v)?.initials).length;
+ if(!hasPhotos)by('match-count').textContent='';
+ const heading=second?'Оба слова в названии раздела':'Совпадения в указателе';
+ by('studio-summary').textContent=labels.join(' и ');
+ if(hasPhotos){
+  const tail=by('match-actions').nextElementSibling===by('mounts')?by('mounts'):by('match-actions');
+  tail.after(panel);
+  }else (by('directory-fast').hidden?by('find-mark').parentElement:by('directory-fast')).after(panel);
+ const caution=(street?'Адрес здесь не учитывается. ':'')+'Откройте раздел и сравните адрес на бланке. По одному названию город съёмки установить нельзя.';
+ by('studio-warning').textContent=caution;
+ const md=['# '+heading,'','    '+labels.join(' · '),'',caution,'','[Указатель фотографов HisDoc](https://www.hisdoc.ru/photographs/) · 31 декабря 2026 года',''];
+ for(const row of rows){
+  const item=document.createElement('li'),a=document.createElement('a'),caption=document.createElement('small');
+  a.href='https://www.hisdoc.ru/photographs/'+row.id+'/';a.target='_blank';a.rel='noopener noreferrer';
+  a.textContent='Раздел № '+row.id+' ↗';
+  a.onclick=()=>{if(!demo)count('ph_index_open')};
+  const reason=[row.exact?'Точное написание':'Вариант окончания'];
+  if(ini)reason.push(ini===row.checked?'инициалы совпали':'сверьте инициалы');
+  const n=row.size%100,m=n%10;
+  reason.push(row.size+' '+(n>10&&n<15?'снимков':m===1?'снимок':m>1&&m<5?'снимка':'снимков'));
+  caption.textContent=reason.join(' · ');
+  item.append(a,caption);box.append(item);
+  md.push('- [Раздел № '+row.id+']('+a.href+') · '+caption.textContent);
+ }
+ const price=by('studio-price');
+ price.href=by('price').href;
+ price.onclick=()=>{if(!demo){count('ph_index_price');count('ph_price')}};
+ md.push('','[Узнать цену ручной сверки]('+price.href+')','');
+ by('studio-save').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  a.download='Разделы фотографов.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  if(!demo)count('ph_index_save');
+ };
+ panel.hidden=false;
+ if(!demo)count('ph_index_hit');
+ const first=by('directory-fast').hidden?panel:by('directory-fast');
+ if(!hasPhotos&&(first.getBoundingClientRect().top<0||panel.getBoundingClientRect().top+210>innerHeight))first.scrollIntoView({block:'start'});
+}
+let pairExample=false,studioDemo=false,pairOrder=false,taskVersion=0;
 function clearMatches(){
- taskVersion++;pairExample=false;pairOrder=false;
+ by('directory-fast').hidden=true;
+ taskVersion++;pairExample=false;studioDemo=false;pairOrder=false;
+ by('studio-result').hidden=true;by('studio-list').replaceChildren();by('studio-save').onclick=by('studio-price').onclick=null;
  by('mounts').replaceChildren();by('match-count').textContent='';
  by('pair-status').textContent='';by('pair-tools').hidden=by('pair-fallback').hidden=true;
  by('match-actions').hidden=true;by('save-mark').onclick=null;
- nextOffer.href='#offer';nextOffer.textContent='Узнать цену ручной сверки ↓';
+ nextOffer.onclick=null;nextOffer.href='#offer';nextOffer.textContent='Узнать цену ручной сверки ↓';
 }
 function findMark(demo=false,stay=false){
  clearMatches();
@@ -263,28 +478,57 @@ function findMark(demo=false,stay=false){
  const {message,hits}=matchMounts(mark,street,second);
  const note=by('match-count');
  if(message){note.textContent=message;return}
- if(!demo){count('ph_check');if(second)count('ph_pair')}
+ if(!demo){count('ph_check');count('ph_mount_try');if(second)count('ph_pair')}
+ const current=taskVersion;
+ suggestStudio(mark,second,street,demo,hits.length>0,current).catch(()=>{
+  if(!hits.length&&taskVersion===current)note.textContent='Откройте указатель HisDoc ниже, чтобы проверить фамилию вручную.';
+ });
  if(!hits.length){
+  const clue=markClue(mark);
+  if(!demo&&!second&&(!mark&&street||clue&&mark.length<=75&&/^[\p{L}’' .-]+$/u.test(mark)&&(!clue.kind||clue.kind==='Ателье'))){
+   const link=by('directory-fast');
+   link.textContent=street?'Сверить адрес в другом справочнике ↓':'Проверить фамилию по губерниям ↓';
+   link.hidden=false;
+   link.onclick=e=>{
+    if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.button!==0)return;
+    e.preventDefault();
+    count('ph_dir_next');
+    transferHints(true);
+    by('dir-query').hidden=false;
+    by('dir-query').textContent='Ваш запрос — '+[mark,street].filter(Boolean).join(' · ');
+    if(input.value.trim())runDirectory();
+    else by('manual').scrollIntoView({block:'start'});
+   };
+  }
   note.textContent=second?'Уберите адрес или проверьте фамилии по одной. Ниже есть справочник по губерниям.':'Попробуйте одну фамилию без инициалов или откройте справочник ниже.';
   return;
  }
+ if(!demo)count('ph_mount_hit');
  if(second&&!demo)count('ph_pair_hit');
- if(second&&demo){
+ if(second&&demo&&tokens(mark).join(' ')==='орлов'){
   pairExample=true;
   by('pair-tools').hidden=false;
   for(const button of by('pair-streets').querySelectorAll('button'))button.setAttribute('aria-pressed',String(street===button.dataset.street));
   note.textContent=street==='Миллионная'?'Шуя. На Миллионной улице находилось ателье И. Боруцкого. М. Орлов подписал подарок.':street?'Тверь. В доме Губченко работал фотограф Д. И. Орлов. Покорный указан у литографии.':'Обе фамилии есть на двух снимках. Выберите Миллионную улицу и проверьте, кем был Орлов.';
- }else note.textContent=second?'Снимков с обеими фамилиями — '+hits.length+'. Сравните роли и адрес.':'Снимков для сравнения — '+hits.length+'. Проверьте форму фамилии, инициалы и роль в каждом источнике.';
+ }else note.textContent=second?'Снимков с обеими фамилиями — '+hits.length+'. Сравните роли и адрес.':'Снимков для сравнения — '+hits.length+'. Адрес ателье ещё не подтверждает место съёмки.';
  const box=by('mounts');
  const out=['# Надпись на старой фотографии','','    Фамилия — '+(mark||'—'),...(second?['    Вторая фамилия — '+second]:[]),'    Адрес — '+(street||'—'),'',
- 'Подборка для сравнения содержит 16 снимков из коллекции «История России в документах». В поиске учтены варианты написания фамилий. Совпадение не устанавливает личность и место жительства семьи.'];
+ 'Подборка для сравнения содержит 50 снимков из коллекции «История России в документах». В поиске учтены варианты написания фамилий. Адрес ателье не подтверждает место съёмки или место жительства семьи.'];
  for(const [i,group] of (second?['Обе надписи на одном снимке']:groups).entries()){
   const items=hits.filter(h=>h.main===(i===0));
   if(!items.length)continue;
   const section=document.createElement('section'),h=document.createElement('h3');
   h.textContent=group;section.append(h);box.append(section);
   out.push('','## '+group);
+  const grouped=new Map();
   for(const item of items){
+   const key=JSON.stringify([item.title,item.detail,item.roles,item.hint]);
+   const prev=grouped.get(key);
+   if(prev){prev.push(item);continue}
+   grouped.set(key,[item]);
+  }
+  for(const refs of grouped.values()){
+   const [item]=refs;
    const card=document.createElement('article');
    for(const [tag,text] of [['strong',item.title],['p',item.detail],['small',item.hint]]){
     if(!text)continue;
@@ -295,10 +539,16 @@ function findMark(demo=false,stay=false){
     for(const text of item.roles){const p=document.createElement('p');p.textContent=text;roles.append(p)}
     card.querySelector('small').before(roles);
    }
-   const a=document.createElement('a');
-   a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Снимок № '+item.id+' и описание ↗';
-   card.append(a);section.append(card);
-   out.push('','### '+item.title,'',...([item.detail,...(item.roles||[]).map(t=>'- '+t),'',item.hint].filter(Boolean)), '', '[Снимок № '+item.id+' и описание]('+item.url+')');
+   const links=document.createElement('div');links.className='also';
+   for(const ref of refs){
+    const a=document.createElement('a');
+    a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';
+    a.textContent=(refs.length>1?'№ '+ref.id+' ↗':'Снимок № '+ref.id+' и описание ↗');
+    if(!demo)a.onclick=()=>count('ph_mount_open');
+    links.append(a);
+   }
+   card.append(links);section.append(card);
+   out.push('','### '+item.title,'',...([item.detail,...(item.roles||[]).map(t=>'- '+t),'',item.hint].filter(Boolean)), '', ...refs.map(ref=>'[Снимок № '+ref.id+' и описание]('+ref.url+')'));
   }
  }
  out.push('','## Задание для ИИ','','Сравни фотографии по надписям. Отдели название ателье от литографии, прежнего владельца и дарителя. Для каждого вывода процитируй слова, которые действительно читаются. Укажи сомнительные буквы. Не переноси на мой снимок даты и имена людей с образца.');
@@ -307,8 +557,10 @@ function findMark(demo=false,stay=false){
   nextOffer.href=by('price').href;nextOffer.textContent='Узнать цену сверки своей надписи ↗';
   out.push('','[Узнать цену сверки своей надписи]('+by('price').href+')');
  }
+ if(hits.length>3)box.before(by('match-actions'));else box.after(by('match-actions'));
+ nextOffer.onclick=demo?null:()=>count('ph_mount_offer');
  by('match-actions').hidden=false;
- if(!stay&&note.getBoundingClientRect().bottom+210>innerHeight)note.scrollIntoView({block:'start'});
+ if(!stay&&(note.getBoundingClientRect().top<0||note.getBoundingClientRect().bottom+210>innerHeight))note.scrollIntoView({block:'start'});
  by('save-mark').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/markdown;charset=utf-8'}));
   a.download='Сравнение надписей.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);if(!demo)count('ph_save');
@@ -317,9 +569,13 @@ function findMark(demo=false,stay=false){
 nextOffer.addEventListener('click',()=>{if(nextOffer.hash==='#sverka'){count('ph_price');if(pairOrder)count('ph_pair_price')}});
 for(const id of ['mark','mark-two','street']){
  by(id).oninput=clearMatches;
- by(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findMark(pairExample)}};
+ by(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();by('find-mark').click()}};
 }
-by('find-mark').onclick=()=>findMark(pairExample);
+by('studio-example').onclick=()=>{
+ by('mark').value='Куракин';by('mark-two').value='Шмыров';by('street').value='';
+ findMark(true);studioDemo=true;count('ph_index_demo');
+};
+by('find-mark').onclick=()=>{const wasStudio=studioDemo;findMark(pairExample||wasStudio);studioDemo=wasStudio};
 by('reset-mark').onclick=()=>{clearMatches();by('mark').value=by('mark-two').value=by('street').value='';by('mark').focus()};
 for(const b of document.querySelectorAll('.trials button'))b.onclick=()=>{
  by('mark').value=b.textContent;by('mark-two').value=by('street').value='';findMark(true);
@@ -354,9 +610,9 @@ function directoryHeading(line){
  if(!/(?: ГУБЕРН[ИІ]Я| ОБЛАСТЬ| КРАЙ|^(?:ЛИФЛЯНДИЯ|КУРЛЯНДИЯ|ФИНЛЯНДИЯ|ЭСТЛЯНДИЯ))$/u.test(line))return '';
  return line.toLowerCase().replace(/(^|[-(])([а-яё])/gu,(_,p,c)=>p+c.toUpperCase());
 }
-function transferHints(){
+function transferHints(replace=false){
  if(clean(by('mark-two').value))return;
- if(['name','initials','address'].some(id=>by(id).value.trim()))return;
+ if(replace!==true&&['name','initials','address'].some(id=>by(id).value.trim()))return;
  const mark=clean(by('mark').value);
  const parts=mark.replace(/^(?:фотограф(?:ия|а)?|ателье|фотоателье)\s+/iu,'').trim().split(/[\s.]+/u).filter(Boolean);
  const single=s=>/^\p{L}$/u.test(s);
@@ -365,6 +621,7 @@ function transferHints(){
  if(!initials)while(parts.length&&single(parts.at(-1)))initials=parts.pop()+initials;
  const surname=parts.join(' ');
  if(/^(?:от|бывшая|быв|лит|литография)(?:\s|$)/iu.test(surname))return;
+ if(replace===true&& !surname){by('name').value='';by('initials').value=''}
  if(surname.length<=75&&/^[\p{L}’' -]+$/u.test(surname)&&initials.length<=2){
   by('name').value=surname;
   by('initials').value=Array.from(initials,x=>x.toUpperCase()+'.').join(' ');
@@ -374,13 +631,36 @@ function transferHints(){
  resetResults();
 }
 by('to-directory').onclick=transferHints;
+// Allow common oblique street forms. Do not mix parts of different addresses.
+function addressKey(word){
+ if(/^(?:князя|князь|кн)$/u.test(word))return 'кн';
+ if(/^(?:больш(?:ая|ой|ую)|б)$/u.test(word))return 'б';
+ if(/^(?:мал(?:ая|ой|ую)|м)$/u.test(word))return 'м';
+ return word.replace(/(ск)(ая|ой|ую)$/u,'$1ая').replace(/([внрл]к)(а|е|у|и)$/u,'$1а');
+}
+function addressWords(value){
+ return tokens(value).filter(t=>!['д','дом','ул','улица','улице','улицы','г'].includes(t)).map(addressKey);
+}
+function directoryAddress(text,keys){
+ if(!keys.length)return '';
+ const parts=text.split(/(?<=\d),\s*(?=[А-ЯЁ][а-яё]{3,})|[;·]|\s+[/–—]\s+|\)\s+\(/u);
+ for(const part of parts){
+  const words=addressWords(part);
+  if(!keys.every(k=>words.some(w=>/^\d+$/.test(k)||k.length===1?w===k:w.startsWith(k))))continue;
+  const piece=clean(part);
+  if(/[?]/.test(piece))continue;
+  return piece.replace(/\)\s*[*→]*$/u,'');
+ }
+ return '';
+}
 function compare(raw,last,ini,place){
  if(raw.length>500000)return {message:'Вставьте до 500 000 знаков за один раз. Разделите текст по губерниям.'};
- const wanted=tokens(last),initials=tokens(ini).join(''),addr=tokens(place);
+ const wanted=tokens(last),initials=tokens(ini).join(''),addr=addressWords(place);
+ const locationOnly=!last.trim()&&!initials&&addr.some(k=>/^[а-яё]{4,}$/iu.test(k));
  const useful=wanted.join('').length>=2&&wanted.length<=6&&wanted.every(w=>/^\p{L}+$/u.test(w));
- if(!useful)return {message:'Укажите фамилию или название ателье без инициалов.'};
+ if(!useful&&!locationOnly)return {message:'Укажите фамилию без инициалов или хотя бы четыре буквы адреса.'};
  if(!/^\p{L}{0,2}$/u.test(initials)||/[^\p{L}.\s]/u.test(ini))return {message:'Укажите одну или две буквы инициалов.'};
- if(place.trim()&&(!addr.length||addr.some(t=>t.length===1&&!/^\d$/.test(t))))return {message:'Введите часть адреса, например «Почтов» или «Губченко».'};
+ if(place.trim()&&(!addr.length||addr.some(t=>t.length===1&&!/^[бм0-9]$/u.test(t))||!addr.some(t=>t.length>1||/^\d$/.test(t))))return {message:'Введите часть адреса, например «Почтов» или «Губченко».'};
  const hits=[];
  let start=0,section='';
  for(const [index,line] of raw.split(/\r\n?|\n|\u2028|\u2029/).entries()){
@@ -398,7 +678,7 @@ function compare(raw,last,ini,place){
    const nameOnly=trimmed.split(/[();·]| +[–—] +/,1)[0].replace(/ и (?=[^.]|$)/gu,' ; ');
    const names=nameOnly.split(';').map(tokens);
    const begins=(arr,j)=>wanted.every((w,n)=>arr[j+n]===w);
-   const found=words.some((_,j)=>begins(words,j));
+   const found=locationOnly||words.some((_,j)=>begins(words,j));
    let initial=false;
    if(initials&&found){
     for(const segment of names)for(let j=0;j<segment.length;j++){
@@ -410,17 +690,71 @@ function compare(raw,last,ini,place){
     }
    }
    if(!found)continue;
-   const address=addr.length>0&&addr.every(k=>words.some(w=>/^\d+$/.test(k)?w===k:w.startsWith(k)));
-   const fits=(!initials||initial)&&(!addr.length||address);
+   const addressText=trimmed.includes('(')?trimmed.slice(trimmed.indexOf('(')+1):trimmed.replace(/^.*?(?:[;·]|\s[–—]\s)/u,'');
+   const fragment=directoryAddress(addressText,addr);
+   if(locationOnly&&(!fragment||addressText===trimmed&&!/[·;]|\s[–—]\s/u.test(trimmed)))continue;
+   const nameMatch=locationOnly||names.some(segment=>segment.some((_,i)=>begins(segment,i)));
+   const address=!!fragment;
+   const fits=nameMatch&&(!initials||initial)&&(!addr.length||address);
    const detail=['Строка '+(index+1)];
    if(section)detail.push(section);
+   if(locationOnly)detail.push('поиск только по адресу');
+   if(!nameMatch)detail.push('упоминание за пределами имени или названия');
    if(initials)detail.push(initial?'совпали начальные буквы':'проверьте инициалы');
    if(addr.length)detail.push(address?'есть фрагмент адреса':'проверьте адрес');
-   hits.push({text,index:index+1,section,start:offset,length:line.length,info:detail.join(' · '),fits});
+   hits.push({text,fragment,index:index+1,section,start:offset,length:line.length,info:detail.join(' · '),fits});
  }
  return {hits:hits.sort((a,b)=>Number(b.fits)-Number(a.fits)||a.index-b.index),extra:!!(initials||addr.length)};
 }
 const input=by('lines'),area=by('area'),result=by('result'),download=by('save');
+// Read a user-selected text or saved HTML copy. No DOM parsing of the saved page.
+// Breaks keep individual directory entries apart. No external URL is read from the file.
+const decodeEntities=s=>s.replace(/&(#x[\da-f]+|#\d+|nbsp|amp|quot|apos|laquo|raquo|mdash|ndash|lt|gt);/gi,(code,part)=>{
+ const key=part.toLowerCase();
+ if(key[0]!=='#')return {nbsp:' ',amp:'&',quot:'"',apos:"'",laquo:'«',raquo:'»',mdash:'—',ndash:'–',lt:'<',gt:'>'}[key];
+ const n=key.startsWith('#x')?parseInt(key.slice(2),16):Number(key.slice(1));
+ return n>0&&n<=0x10ffff?String.fromCodePoint(n):' ';
+});
+function readDirectory(bytes,html){
+ let raw;
+ try{raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+ catch{raw=new TextDecoder('windows-1251').decode(bytes)}
+ if(raw.includes('\0'))throw Error('format');
+ if(!html)return raw.replace(/\r\n?/g,'\n');
+ return raw.replace(/<!--[\s\S]*?-->/g,'')
+  .replace(/<(script|style|head|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
+  .replace(/[\r\n]/g,' ').replace(/<(?:br\b[^>]*|\/(?:p|li|tr|div|h[1-6])\s*)>/gi,'\n')
+  .replace(/<[^<>]{0,8000}>/g,'').split('\n').map(s=>clean(decodeEntities(s))).filter(Boolean).join('\n');
+}
+let loadVersion=0;
+const fileBox=by('dir-file'),fileStatus=by('dir-status');
+function unsaved(){loadVersion++;fileStatus.textContent='';fileBox.value=''}
+fileBox.onchange=async()=>{
+ const file=fileBox.files?.[0];
+ if(!file)return;
+ const v=++loadVersion;
+ if(file.size>2500000){fileBox.value='';fileStatus.textContent='Выберите HTML или TXT размером до 2,5 МБ.';return}
+ fileStatus.textContent='Читаем файл на этом устройстве…';
+ try{
+  const bytes=await file.arrayBuffer();
+  if(v!==loadVersion)return;
+  const raw=readDirectory(bytes,/\.html?$/i.test(file.name));
+  if(!raw.trim()||raw.length>500000||!/[а-яё]{3}/iu.test(raw))throw Error('text');
+  input.value=raw;input.scrollTop=0;input.scrollLeft=0;
+  resetResults();
+  fileStatus.textContent='В файле строк — '+raw.split('\n').length+'. Можно искать снова, пока открыта страница.';
+  count('ph_dir_file');
+  if(by('name').value.trim()||by('address').value.trim())runDirectory();
+  else by('name').focus();
+ }catch{if(v===loadVersion){fileBox.value='';fileStatus.textContent='Нужен текст справочника до 500 000 знаков. Можно вставить несколько строк ниже.'}}
+};
+function runDirectory(){
+ resetResults();
+ if(!input.value.trim()){by('notice').textContent='Вставьте строки справочника вместе с заголовками.';input.focus();return}
+ render();count('ph_check');count('ph_dir_check');
+ const target=by('region-options').hidden?by('notice'):by('region-options');
+ if(target.getBoundingClientRect().bottom+155>innerHeight||target.getBoundingClientRect().top<0)target.scrollIntoView({block:'start',behavior:'instant'});
+}
 function areaLink(){
  by('catalog').href=base+(area.value?'#'+area.value:'');
  by('catalog').textContent=area.value?'Открыть раздел «'+area.selectedOptions[0].text+'» ↗':'Открыть весь справочник ↗';
@@ -431,6 +765,7 @@ area.onchange=areaLink;
 input.addEventListener('paste',event=>{
  const plain=event.clipboardData?.getData('text/plain');
  if(!plain||plain.length<16000)return;
+ unsaved();
  event.preventDefault();
  const start=input.selectionStart,end=input.selectionEnd;
  const next=plain.replace(/\r\n?/g,'\n');
@@ -450,7 +785,7 @@ function render(demo=false){
  const box=demo?by('example-results'):result,summary=by(demo?'demo-note':'notice');
  box.replaceChildren();if(!demo)download.hidden=true;
  let {hits,message,extra}=compare(demo?examples.join('\n'):input.value,...fields);
- if(!hits?.length){summary.textContent=message||'Проверьте написание фамилии и границы выбранного раздела.';return}
+ if(!hits?.length){summary.textContent=message||'Проверьте слова и границы выбранного раздела.';return}
  const headings=[...new Set(hits.map(h=>h.section).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
  const separate=!demo&&headings.length>1;
  if(separate){
@@ -468,12 +803,18 @@ function render(demo=false){
   if(sel.value)hits=hits.filter(h=>h.section===(sel.value==='*'?'':sel.value));
  }
  const good=hits.filter(h=>h.fits);
- summary.textContent=extra?'Совпало по всем признакам — '+good.length+' из '+hits.length+'.':'Упоминаний — '+hits.length+'.';
+ if(!demo&&fields[2]&&good.length){count('ph_dir_address');if(!fields[0])count('ph_dir_only')}
+ summary.textContent=!fields[0]?'Строк с этим адресом — '+good.length+'. По адресу нельзя установить фотографа без других признаков.':extra?'Совпало по всем признакам — '+good.length+' из '+hits.length+'.':'В имени или названии — '+good.length+' из '+hits.length+' упоминаний.';
  function fill(parent,items){
   for(const item of items.slice(0,40)){
     const row=document.createElement('li'),note=document.createElement('small');
     row.textContent=item.text;note.textContent=item.info;row.append(note);parent.append(row);
     if(!demo){
+      if(item.fits&&item.fragment){
+       const detail=document.createElement('span');detail.className='found-address';
+       detail.textContent='Совпал фрагмент — '+item.fragment;
+       row.append(detail);
+      }
       const look=document.createElement('button');
       look.type='button';look.className='inspect-row';look.textContent='Показать строку в тексте';
       look.onclick=()=>{
@@ -497,17 +838,17 @@ function render(demo=false){
  if(!demo){
    download.hidden=false;
    by('manual-offer').hidden=false;
-   by('manual-offer').onclick=()=>count('ph_region_offer');
+   by('manual-offer').onclick=()=>{count('ph_region_offer');count('ph_dir_offer')};
    download.onclick=()=>{
     const lines=['# Проверка оборота фотографии','','Поиск по вставленным строкам. Номера относятся к исходному тексту. Заголовок раздела нужно сверить с городом в справочнике.'+(separate&&by('region').value?' Сохранены только строки выбранного раздела.':'')+'','',
-      '    Фамилия или ателье — '+fields[0],'    Инициалы — '+(fields[1]||'—'),'    Адрес — '+(fields[2]||'—'),'',
-      '## Упоминания','',...hits.flatMap(h=>['- '+h.info+(extra&&h.fits?' · совпали все признаки':''),'','        '+h.text,'']),
+      '    Фамилия или ателье — '+(fields[0]||'—'),'    Инициалы — '+(fields[1]||'—'),'    Адрес — '+(fields[2]||'—'),'',
+      '## Упоминания','',...hits.flatMap(h=>['- '+h.info+(extra&&h.fits?' · совпали все признаки':''),'','        '+h.text,...(h.fits&&h.fragment?['','        Совпал фрагмент — '+h.fragment]:[]),'']),
       '## Проверка','',
       '- [ ] Переписать подпись на лице и обороте. Сохранить исходное написание.',
       '- [ ] Отделить ателье от литографии. Проверить инициалы и адрес на втором бланке.',
       '- [ ] Сверить год по датированному источнику. Адрес ателье не подтверждает место жительства семьи.','',
       '## Задание для ИИ','',
-      'Покажи отдельно надписи фотографа, типографии и владельца. Для каждой приведи цитату, город и основание. Отметь спорные буквы. Не называй человека на портрете по фамилии фотографа.','',
+      'Сначала отдели разные адреса в одной строке. Не объединяй улицу и номер дома из разных частей. Покажи отдельно надписи фотографа, типографии и владельца. Для каждой приведи цитату, город и основание. Отметь спорные буквы. Не называй человека на портрете по фамилии фотографа.','',
       '[Справочник]('+base+') · [Образец с двумя городами]('+sample+') · [Проверить надпись](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=notes#pechat)',''];
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));a.download='Оборот фотографии.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);count('ph_save');
    };
@@ -517,10 +858,187 @@ function resetResults(){
  by('region-options').hidden=true;by('region').replaceChildren();by('region').onchange=null;
  by('manual-offer').hidden=true;by('manual-offer').onclick=null;
  result.replaceChildren();by('notice').textContent='';download.hidden=true;download.onclick=null}
-by('check').onclick=()=>{resetResults();if(!input.value.trim()){by('notice').textContent='Вставьте строки справочника вместе с заголовками.';input.focus();return}render();count('ph_check')};
-by('clear').onclick=()=>{for(const id of ['name','initials','address','lines'])by(id).value='';resetResults();by('name').focus()};
+by('check').onclick=runDirectory;
+for(const id of ['name','initials','address'])by(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();runDirectory()}};
+by('clear').onclick=()=>{by('dir-query').hidden=true;by('dir-query').textContent='';unsaved();for(const id of ['name','initials','address','lines'])by(id).value='';resetResults();by('name').focus()};
 for(const id of ['name','initials','address','lines'])by(id).oninput=resetResults;
+for(const id of ['name','initials','address'])by(id).addEventListener('input',()=>{by('dir-query').hidden=true;by('dir-query').textContent=''});
+input.addEventListener('input',unsaved);
 by('clue').onchange=()=>render(true);
 by('price').onclick=()=>count('ph_price');
 areaLink();render(true);count('ph_view');
+const shuya=by('shuya');
+function openShuya(){
+ shuya.hidden=!campaign&&location.hash!=='#shuya';
+ if(!shuya.hidden){
+  by('shuya-price').href=by('price').href;
+  if(location.hash==='#shuya'||!location.hash)shuya.scrollIntoView({block:'start'});
+ }
+}
+by('shuya-original').onclick=()=>count('ph_clip_source');
+by('shuya-own').onclick=()=>{
+ by('check-photo').scrollIntoView({block:'start'});by('mark').focus({preventScroll:true});count('ph_clip_try');
+};
+by('shuya-price').onclick=()=>{count('ph_clip_price');count('ph_price')};
+window.addEventListener('hashchange',openShuya);
+openShuya();
+
+// Две опорные точки задают подобие. Третья не участвует в подгонке.
+(()=>{
+ const el=k=>by('pr-'+k),sheet=el('sheet'),g=sheet.getContext('2d'),blend=el('blend');
+ const slots=[el('a'),el('b')],photos=[null,null],tickets=[0,0],marks=[];
+ let demo=false,cursor=null;
+ const note=s=>el('note').textContent=s;
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ function align(){
+  const [a,b,c,d,e,f]=marks;
+  const x=b.x-a.x,y=b.y-a.y,u=e.x-d.x,v=e.y-d.y,n=u*u+v*v;
+  const k=(x*u+y*v)/n,r=(y*u-x*v)/n;
+  const tx=a.x-k*d.x+r*d.y,ty=a.y-r*d.x-k*d.y;
+  const expected={x:k*f.x-r*f.y+tx,y:r*f.x+k*f.y+ty};
+  const err=distance(c,expected)/distance(a,b)*100;
+  return {matrix:[k,r,-r,k,tx,ty],summary:'Расхождение третьей точки — '+err.toLocaleString('ru-RU',{maximumFractionDigits:2})+' % расстояния между первыми двумя.'};
+ }
+ function render(){
+  const complete=marks.length===6,side=marks.length>=3&&!complete?1:0,index=marks.length%3;
+  const photo=photos[side];
+  const preview=el('preview');
+  el('ref').hidden=!side;
+  if(!side){el('ref').open=false;preview.width=1}
+  sheet.width=photo.width;sheet.height=photo.height;
+  sheet.style.width=Math.min(780,480*photo.width/photo.height)+'px';
+  sheet.classList.toggle('done',complete);sheet.tabIndex=complete?-1:0;
+  g.drawImage(photo,0,0);
+  el('range').hidden=el('save').hidden=!complete;
+  el('undo').hidden=el('again').hidden=!marks.length;
+  if(complete){
+   const {matrix,summary}=align();
+   g.save();g.setTransform(...matrix);g.globalAlpha=Number(blend.value)/100;
+   g.drawImage(photos[1],0,0);g.restore();
+   el('prompt').textContent=(demo?'Пример. ':'')+summary;
+   el('tip').textContent=(demo?'Следите за правым окном. На втором рисунке появился цветок. ':'')+'Двигайте ползунок и сравните детали в общей части. За её краями остаётся первый снимок. Расхождение зависит от точности нажатия. Это не вероятность совпадения.';
+   return;
+  }
+  const hint=side?'Повторите отметки в том же порядке. Подсказка под снимком.':['Выберите заметный угол окна или край стула.','Выберите другую деталь подальше от первой.','Выберите деталь в стороне от первых двух.'][index];
+  el('prompt').textContent=(side?'Второй':'Первый')+' отпечаток · точка '+(index+1)+' из 3. '+hint;
+  el('tip').textContent='Нажмите на деталь. С клавиатуры — стрелки и Enter. С Shift шаг больше.';
+  const radius=14*sheet.width/(sheet.getBoundingClientRect().width||320);
+  function circle(p,num,g=sheet.getContext('2d'),size=radius){
+   const radius=size;
+   g.beginPath();g.arc(p.x,p.y,radius,0,2*Math.PI);
+   g.fillStyle=num?'#13473d':'#773516';g.fill();
+   g.strokeStyle='white';g.lineWidth=radius/7;g.stroke();
+   g.textAlign='center';g.textBaseline='middle';g.fillStyle='white';g.font='bold '+radius+'px system-ui';
+   g.fillText(String(num||'+'),p.x,p.y);
+  }
+  marks.slice(side*3).forEach((p,i)=>circle(p,i+1));if(cursor)circle(cursor,0);
+  if(side){
+   preview.width=photos[0].width;preview.height=photos[0].height;
+   preview.style.width=Math.min(450,280*preview.width/preview.height)+'px';
+   const ctx=preview.getContext('2d');ctx.drawImage(photos[0],0,0);
+   marks.slice(0,3).forEach((p,i)=>circle(p,i+1,ctx,preview.width/24));
+  }
+ }
+ function refresh(){
+  cursor=null;marks.length=0;blend.value='50';sheet.width=1;sheet.height=1;el('preview').width=1;
+  el('reset').hidden=!photos.some(Boolean)&&!slots.some(s=>s.files.length);
+  el('board').hidden=!photos.every(Boolean);
+  if(!el('board').hidden)render();
+ }
+ function clear(){
+  demo=false;note('');
+  slots.forEach((s,i)=>{tickets[i]++;s.value='';photos[i]=null});refresh();
+ }
+ slots.forEach((s,i)=>s.onchange=async()=>{
+  const file=s.files[0];
+  if(demo){demo=false;photos.fill(null)}
+  const ticket=++tickets[i];photos[i]=null;refresh();note('');
+  if(!file)return;
+  let bmp;
+  try{
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20e6)throw Error();
+   bmp=await createImageBitmap(file);
+   if(tickets[i]!==ticket)return;
+   const scale=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+   const img=document.createElement('canvas');
+   img.width=Math.round(bmp.width*scale);img.height=Math.round(bmp.height*scale);
+   if(Math.min(img.width,img.height)<60)throw Error();
+   img.getContext('2d').drawImage(bmp,0,0,img.width,img.height);
+   photos[i]=img;refresh();
+   note(photos.every(Boolean)?'':(slots[1-i].files.length?'':'Добавьте ещё один файл для сравнения.'));
+  }catch{
+   if(tickets[i]!==ticket)return;
+   s.value='';refresh();note('Не удалось прочитать '+(i?'второй':'первый')+' снимок. Выберите другой JPEG, PNG или WebP до 20 МБ.');
+  }finally{if(bmp)bmp.close()}
+ });
+ function put(p){
+  if(marks.length>=6||el('board').hidden)return;
+  const i=marks.length%3;
+  if(i&&marks.slice(-i).some(q=>distance(p,q)<Math.hypot(sheet.width,sheet.height)*(i===1 ? .08 : .025))){
+   note('Точки слишком близко. Выберите более далёкую деталь или начните разметку заново.');return;
+  }
+  marks.push(p);cursor=null;note('');render();
+  if(marks.length===6){if(!demo)count('ph_align');blend.focus({preventScroll:true})}
+ }
+ sheet.onclick=e=>{
+  const box=sheet.getBoundingClientRect();
+  put({x:(e.clientX-box.left)*sheet.width/box.width,y:(e.clientY-box.top)*sheet.height/box.height});
+ };
+ sheet.onkeydown=e=>{
+  if(marks.length===6)return;
+  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!delta&&e.key!=='Enter')return;
+  e.preventDefault();
+  if(!cursor)cursor={x:sheet.width/2,y:sheet.height/2};
+  if(!delta){put(cursor);return}
+  const step=e.shiftKey?Math.max(3,Math.round(sheet.width/30)):1;
+  cursor.x=Math.min(sheet.width-1,Math.max(0,cursor.x+step*delta[0]));
+  cursor.y=Math.min(sheet.height-1,Math.max(0,cursor.y+step*delta[1]));render();
+ };
+ el('undo').onclick=()=>{marks.pop();cursor=null;note('');render();sheet.focus({preventScroll:true})};
+ el('again').onclick=()=>{refresh();note('');sheet.focus({preventScroll:true})};
+ el('reset').onclick=clear;
+ window.addEventListener('pagehide',clear);
+ blend.oninput=render;
+ el('save').onclick=()=>{
+  const lines=['# Сверка двух отпечатков',demo?'\nУчебный пример с домом.':'','',align().summary,
+   'Первые две точки задают перенос, поворот и единый масштаб. Третья служит контролем. Это не оценка вероятности.',
+   '', '## Где поставлены точки','', 'Координаты в процентах ширины и высоты от левого верхнего угла. Порядок одинаковый для обоих снимков.',''];
+  photos.forEach((p,i)=>lines.push('- '+(i?'Второй':'Первый')+' — '+marks.slice(3*i,3*i+3).map(q=>'('+(100*q.x/p.width).toFixed(2)+'%, '+(100*q.y/p.height).toFixed(2)+'%)').join(' → ')));
+  lines.push('','## Что проверить вручную','','- [ ] Сравнить края одежды, пальцы, тени и фон. Отметить отличия и обрезанные места.',
+   '- [ ] Записать, от кого получены оба отпечатка и кто мог сделать надписи.',
+   '- [ ] Переписать текст с каждого оборота отдельно. Не переносить имена с одной копии на другую без проверки.',
+   '', '## Вопрос для ИИ по обезличенным выпискам','','Сопоставь только приведённые цитаты. Какие подписи совпадают, где они противоречат друг другу и что нужно спросить у владельцев? Не достраивай имена и родственные связи.',
+   '','[Повторить сверку](https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html#dva-otpechatka)','');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+  a.download='Два отпечатка.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);if(!demo)count('ph_align_md');
+ };
+ el('demo').onclick=()=>{
+  clear();demo=true;
+  const t=new DOMMatrix().translate(-121,-34).rotate(-4).scale(1.25);
+  for(let i=0;i<2;i++){
+   const img=photos[i]=document.createElement('canvas');img.width=900;img.height=520;
+   const ctx=img.getContext('2d');if(i)ctx.setTransform(t);
+   const ink='#604934',paper='#f6e8cd',dark='#364c46';
+   ctx.fillStyle=paper;ctx.fillRect(-150,-150,1200,820);
+   function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+   function oval(x,y,w,h,color){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+   oval(159,132,58,58,'#e6b778');rect(0,409,900,120,ink);
+   for(const x of [100,145,735,820]){rect(x-6,265,12,164,ink);oval(x,248,53,112,x%2?dark:'#7a8465')}
+   rect(538,72,48,105,ink);rect(208,190,484,232,'#c49365');
+   for(let y=199;y<420;y+=16)rect(208,y,484,2,ink);
+   ctx.beginPath();ctx.moveTo(170,200);ctx.lineTo(450,45);ctx.lineTo(730,200);ctx.closePath();ctx.fillStyle=dark;ctx.fill();
+   oval(450,136,35,35,paper);oval(450,136,27,27,ink);
+   rect(392,232,116,190,paper);rect(402,242,96,180,dark);oval(477,335,6,6,paper);
+   for(const x of [248,554]){
+    rect(x,238,98,118,paper);rect(x+9,247,80,100,dark);
+    rect(x+46,242,6,110,paper);rect(x+7,280,84,6,paper);rect(x-9,353,116,10,paper);
+   }
+   if(i){rect(618,315,6,28,'#a2bb70');oval(621,310,17,17,'#e48a50');oval(621,310,6,6,paper);rect(602,335,38,18,'#b2542b')}
+   for(let n=0;n<3;n++)rect(381-16*n,422+16*n,138+32*n,12,'#ba986d');
+  }
+  refresh();const points=[{x:248,y:238},{x:652,y:238},{x:450,y:136}];
+  marks.push(...points,...points.map(p=>t.transformPoint(p)));render();count('ph_align_demo');
+ };
+})();
 </script></body></html>

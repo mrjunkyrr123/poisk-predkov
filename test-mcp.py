@@ -147,30 +147,43 @@ class Search(unittest.TestCase):
             rows = search(**query)
             self.assertEqual({r['id'] for r in rows}, set(expected))
             self.assertEqual(len(expected), len(rows))
-            self.assertEqual(rows, lookup('photo_marks', query)['items'])
+            part = lookup('photo_marks', query)
+            self.assertEqual(part['total'], len(expected))
+            all_rows = list(part['items'])
+            while 'next_offset' in part:
+                self.assertEqual(len(all_rows), part['next_offset'])
+                part = lookup('photo_marks', dict(query, offset=len(all_rows)))
+                self.assertTrue(part['items'])
+                all_rows.extend(part['items'])
+            self.assertEqual(rows, all_rows)
             for row in rows:
                 self.assertEqual(row['url'], 'https://www.hisdoc.ru/photos/%s/' % row['id'])
                 self.assertEqual(sum(m['matched'] for m in row['marks']), int('mark' in query)+int('second' in query))
             return rows
 
         data = json.loads((REF / 'photos.json').read_text('utf8'))
-        self.assertEqual((len(data), len({r[1] for r in data})), (16,9))
+        self.assertEqual((len(data), len({r[0] for r in data})), (50,50))
+        self.assertEqual(len({city for r in data for city in r[1].split(' или ')}), 15)
+        self.assertTrue(all(any(mark[3]=='Ателье' for mark in r[4]) for r in data))
         # Reference numbers checked independently of the bundled rows.
         for mark, expected in {
             'Орловъ': [21994,23188], 'фотограф Д. І. Орловъ': [23188], 'от М. Орлова': [21994],
             'Боруцкаго': [21994], 'С. Кринскаго': [24626], 'Тачалова': [21894],
-            'Фишер': [24769], 'Дьяговченко': [24769,22485], 'фотография И. Дьяговченко': [22485],
+            'Фишер': [24769,19334,22038,22814], 'Дьяговченко': [24769,22485,22038,23633,22814],
+            'фотография И. Дьяговченко': [22485,23633], 'Рембрандта': [22490,20181],
             'Шерер, Набгольц и Ко': [20307], 'К.К.Булла': [24544], 'Левицкий': [23349],
             'Вейденбаум': [21016], 'Г.Ф. Локке': [25110], 'Лазовскаго': [22389], 'Марковъ': [22352],
             'М. Дмитриева': [24679], 'G. Mahn': [25170], 'М. Овчинников': [19043],
-            'Лит. И. Покорнаго': [23188,21994,22389], 'Скамони': [24544,23349],
+            'Лит. И. Покорнаго': [23188,21994,22389,22181,18713,20181,23468,20544,24408,25201,24539,16111,24862,24994,22406,21583],
+            'Скамони': [24544,23349,24992,24424,23850,20419,23455,23061,24505,22178,19334,
+                        21326,19898,26306,22038,15647,19668,21845,23633,22814,19965,19600],
             'Литография Скамони': [], 'Боруц': [], 'от Д. И. Орлова': [], 'фотограф Покорный': []
         }.items():
             ids(expected, mark=mark)
         for a,b,expected in [
             ('И. Боруцкий','от М. Орлова',[21994]), ('Орлов','Литография И. Покорного',[21994,23188]),
-            ('быв. И. Дьяговченко','К. А. Фишер',[24769]), ('К. Эргот','Дьяговченко',[22485]),
-            ('Скамони','Левицкий',[23349]), ('Дьяговченко','фотограф Фишер',[24769]),
+            ('быв. И. Дьяговченко','К. А. Фишер',[24769,22038,22814]), ('К. Эргот','Дьяговченко',[22485]),
+            ('Скамони','Левицкий',[23349]), ('Дьяговченко','фотограф Фишер',[24769,22038,22814]),
             ('Д. И. Орлов', 'Боруцкий',[]), ('Шерер','Набгольц',[]), ('Дьяговченко','И. Дьяговченко',[]),
             ('фотограф Дьяговченко','К. А. Фишер',[]), ('Тачалов','Кринский',[])]:
             ids(expected,mark=a,second=b)
@@ -180,7 +193,20 @@ class Search(unittest.TestCase):
         ids([24626,21894,23188],street='Трехсвятская')
         ids([22352],street='Крещатик, 6')
         ids([],street='Крещатик, 2')
-        ids([],mark='Покорный',street='Москва')
+        ids([20181],mark='Покорный',street='Москва')
+        ids([],mark='Лазовский',street='Одесса')
+        ids([],mark='Рембрандт',street='Сретенка Эккерман')
+        ids([],mark='Малкус',street='Троицкой 27')
+        ids([22490],mark='Рембрандта',street='Маршалковская 151')
+        rows=ids([20181],mark='Рембрандт',street='Воскресенская Эккерман')
+        self.assertEqual(rows[0]['matched_addresses'], ['Казань · Воскресенская улица, дом Эккерман'])
+        self.assertIn('Совпал адрес · Казань', mod['report'](rows))
+        rows=ids([18713,22181],mark='Г. Куракин',second='А. Шмыров',street='Плешкова')
+        self.assertTrue(all(row['studio']=='Г. Куракин и А. Шмыров' for row in rows))
+        ids([19898,26306],mark='Крупович',second='Высоцкого')
+        ids([23633],mark='фотограф Дьяговченко',street='Кузнецкий Мост 11')
+        ids([24992,24424],mark='И. Данилов',street='Кабанова')
+        ids([],mark='И. Д. Данилов',street='Кабанова')
         ids([24544],street='Невскій, 48')
         ids([],mark='Боруцкий', street='Невскій')
         for q in ({}, {'second':'Орлов'}, {'mark':'М.'}, {'street':'ул. 48'}, {'street':'...'},

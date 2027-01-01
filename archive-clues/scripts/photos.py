@@ -1,5 +1,6 @@
 """Two marks on one photographic mount. No image upload, OCR, network or external packages."""
 import argparse
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -9,8 +10,8 @@ import unicodedata
 DATA = Path(__file__).resolve().parents[1] / 'references' / 'photos.json'
 SITE = 'https://moya-rodoslovnaya.ru/'
 SOURCE = 'ghstudio'
-SCOPE = ('16 описаний из коллекции «История России в документах». Сверьте обе стороны своего снимка. '
-         'Город ателье не устанавливает место жительства семьи. Имя дарителя не определяет, кто на портрете.')
+SCOPE = ('50 описаний из 15 городов по коллекции «История России в документах». Сверьте обе стороны своего снимка. '
+         'Адрес ателье не доказывает место съёмки или проживания семьи. Имя дарителя не определяет, кто на портрете.')
 ROLES = {'фотограф': 'Ателье', 'фотография': 'Ателье', 'фотографа': 'Ателье',
          'ателье': 'Ателье', 'фотоателье': 'Ателье', 'литография': 'Литография',
          'лит': 'Литография', 'от': 'Дарственная', 'бывшая': 'Прежнее', 'быв': 'Прежнее'}
@@ -53,6 +54,11 @@ def address_keys(text):
             if t not in ('ул', 'улица', 'дом', 'д', 'пл', 'г')]
 
 
+@lru_cache(maxsize=1)
+def _load():
+    return json.loads(DATA.read_text('utf8'))
+
+
 def search(mark=None, second=None, street=None):
     if second is not None and mark is None:
         raise ValueError('Вторую надпись укажите вместе с первой.')
@@ -64,11 +70,18 @@ def search(mark=None, second=None, street=None):
     if len(clues) == 2 and clues[0] == clues[1]:
         raise ValueError('Повтор одной надписи не даёт второго признака.')
     results = []
-    for number, city, place, note, entries in json.loads(DATA.read_text('utf8')):
-        address = address_keys(place) if place else []
-        if not all(any((word == key if any(c.isdigit() for c in key) else word.startswith(key))
-                       for word in address) for key in keys):
-            continue
+    for number, city, place, note, entries in _load():
+        # Keep each branch address together, even on a shared mount.
+        locations = place.split(' / ') if place else []
+        matching = []
+        if keys:
+            for part in locations:
+                address = address_keys(part)
+                if all(any((word == key if any(c.isdigit() for c in key) else word.startswith(key))
+                           for word in address) for key in keys):
+                    matching.append(part)
+            if not matching:
+                continue
         indices = [[i for i, entry in enumerate(entries) if matches(clue, entry)] for clue in clues]
         if not all(indices):
             continue
@@ -78,7 +91,8 @@ def search(mark=None, second=None, street=None):
         marks = [{'name': row[0], 'role': row[3], 'matched': any(i in group for group in indices)}
                  for i, row in enumerate(entries)]
         results.append({'id': number, 'url': f'https://www.hisdoc.ru/photos/{number}/',
-                        'studio': entries[0][0], 'studio_city': city, 'address': place,
+                        'studio': ' и '.join(r[0] for r in entries if r[3] == 'Ателье'),
+                        'studio_city': city, 'address': place, 'matched_addresses': matching,
                         'marks': marks, 'note': note, 'address_filter': bool(keys)})
     return results
 
@@ -90,7 +104,9 @@ def report(rows):
     for row in rows:
         lines += [f"## {row['studio_city']} · {row['studio']}", '']
         if row['address']:
-            lines += [('Адрес по фильтру' if row['address_filter'] else 'Адрес') + ' · ' + row['address'], '']
+            lines += ['Адрес на бланке · ' + row['address'], '']
+            if row['address_filter']:
+                lines += ['Совпал адрес · ' + ' / '.join(row['matched_addresses']), '']
         for m in row['marks']:
             prefix = '**Совпало** · ' if m['matched'] else ''
             lines.append(f"- {prefix}{m['name']} · {m['role']}")

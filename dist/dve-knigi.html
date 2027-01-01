@@ -6,6 +6,11 @@
 <meta name="referrer" content="no-referrer">
 <title>Две книги · Поиск предков</title>
 <style>body{background:#f7f3e8;color:#184c3e;max-width:990px;margin:0 auto;padding:16px;font:16px/1.5 Arial,sans-serif}
+#books-table .bt-forms{margin-top:12px}
+#books-table #bt-forms{width:100%;display:block;padding:11px 12px;color:#14352c;background:white;border:1px solid #7d9289;border-radius:9px;font:16px/1.35 Arial,sans-serif;margin:6px 0}
+#books-table #bt-source{border-left:3px solid #a87b41;background:#f4efe4;padding:12px 16px;margin:12px 0}
+#books-table #bt-source p{margin:8px 0}
+#books-table #bt-results strong{overflow-wrap:anywhere}
 #books-table{background:#fffcf4;border:1px solid #d5cfbf;border-radius:16px;margin:17px 0;padding:clamp(14px,3vw,26px);color:#163d34;font:16px/1.48 Arial,sans-serif;scroll-margin-top:16px}
 #books-table *{box-sizing:border-box}
 #books-table summary{display:flex;justify-content:space-between;align-items:center;padding:0;gap:12px;cursor:pointer;font:normal clamp(22px,3vw,27px)/1.16 Georgia,serif;list-style:none}
@@ -42,14 +47,22 @@
 <label>Рождения · отец и мать<textarea id="bt-birth" rows="4" autocomplete="off" spellcheck="false" placeholder="М155 | Михаил | Димитриев | Еловских | Анастасия | Василиева"></textarea></label>
 <label>Венчания · жених и невеста<textarea id="bt-wed" rows="4" autocomplete="off" spellcheck="false" placeholder="№ 31 | Михаил | Димитриев | Еловских | Анастасия | Василиева | Сорокина"></textarea></label>
 </div>
-<div class="bt-row"><button type="button" id="bt-run">Сопоставить строки</button><button type="button" id="bt-demo">Пример из двух книг</button><button type="button" id="bt-reset" hidden>Очистить</button></div>
+<label class="bt-forms">Варианты одного имени · по желанию<input id="bt-forms" type="text" autocomplete="off" spellcheck="false" aria-describedby="bt-hint" maxlength="510" placeholder="Например, Алексей, Алексий"></label>
+<p id="bt-hint" class="bt-tip">Введите от двух до восьми форм через запятую. Они учитываются только в именах. Фамилии и отчества сверяем отдельно.</p>
+<div class="bt-row"><button type="button" id="bt-run">Сопоставить строки</button><button type="button" id="bt-demo">Пример из двух книг</button><button type="button" id="bt-names">Пример · Алексей и Алексий</button><button type="button" id="bt-reset" hidden>Очистить</button></div>
 <p id="bt-report" role="status"></p>
 <div id="bt-results"></div>
 <div id="bt-output" hidden>
+<div id="bt-source" hidden>
+<b>Где искать фамилию матери?</b>
+<p>В записи <a href="https://metriki.gaso-ural.ru/show/images/1344112/" rel="noreferrer" target="_blank">М123</a> Дария Митина — крёстная. Мать записана как Любовь Петрова. В <a href="https://metriki.gaso-ural.ru/show/images/1309309/" rel="noreferrer" target="_blank">венчании № 85</a> невеста — Любовь Петрова Митина. Брак у неё первый. Митина — вероятная девичья фамилия матери.</p>
+<p>А в <a href="https://metriki.gaso-ural.ru/show/images/1343974/" rel="noreferrer" target="_blank">М163</a> мать — Анна Димитриева, в № 87 невеста — Анна Владимирова. Одного совпадения имени и отчества отца мало.</p>
+<p class="bt-tip">Верхние Серги, ГАСО, ф. 6, оп. 11, д. 403 и 386. Алексей и Алексий — формы в наших выписках. Чтения предварительные.</p>
+</div>
 <p id="bt-disclaimer" class="bt-tip"></p>
 <div class="bt-row"><button type="button" id="bt-save">Все варианты · Markdown</button><a id="bt-proof" href="https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html#evgeniy155" hidden>Проверить пример по сканам ↗</a></div>
 </div>
-<p class="bt-tip">Сравниваем написание без учёта регистра, е/ё и знаков вопроса. Варианты Алексий и Алексей ищите по очереди. Людей автоматически не объединяем.</p>
+<p class="bt-tip">Сравниваем написание без учёта регистра, е/ё и знаков вопроса. Людей автоматически не объединяем.</p>
 <p class="bt-service">Трудно прочитать фамилию? <a id="bt-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghread&amp;via=twobooks#sverka">Узнать цену сверки одной записи о браке</a>. Срок и стоимость согласуем заранее. В почте прикрепите снимок нужной строки.</p>
 </details>
 </main><script>
@@ -60,6 +73,16 @@ function registerComparison(){
     '1916 М155 Евгений | Михаил | Димитриев | Еловских | Анастасия | Василиева\n1916 Ж88 Анна | Василий | Стефанов | | Александра | Феодорова',
     '1913 № 31 | Михаил | Димитриев | Еловских | Анастасия | Василиева | Сорокина\n1913 № 59 | Василий | Никандров | | Александра | Максимова'
   ];
+  const alternate=[
+    '1916 М123 | Алексей | Сергиев | Миронов | Любовь | Петрова\n1916 М163 | Алексей | Стефанов | Назаров | Анна | Димитриева',
+    '1913 № 85 | Алексий | Сергиев | Миронов | Любовь | Петрова | Митина\n1913 № 87 | Алексий | Стефанов | | Анна | Владимирова'
+  ];
+  const sampleForms='Алексей, Алексий';
+  const sources=[
+    'Верхние Серги. ГАСО, ф. 6, оп. 11, д. 403 и 386. Это варианты чтения в выписках. Пустое поле может означать неуверенное чтение.',
+    '[М123](https://metriki.gaso-ural.ru/show/images/1344112/) · [М163](https://metriki.gaso-ural.ru/show/images/1343974/) · [№ 85 и № 87](https://metriki.gaso-ural.ru/show/images/1309309/)',
+    'В М123 Митина записана в графе восприемников. Проверяйте фамилию невесты по № 85. В М163 и № 87 расходятся отчества женщин.'
+  ];
   const origins=[
     'Верхние Серги. ГАСО, ф. 6, оп. 11, д. 403 и 386. Чтения предварительные.',
     '[М155](https://metriki.gaso-ural.ru/show/images/1343931/) · [№ 31](https://metriki.gaso-ural.ru/show/images/1309373/)',
@@ -69,7 +92,15 @@ function registerComparison(){
   const norm=s=>s.normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/\?/g,'').trim().replace(/\s+/g,' ');
   const known=s=>/\p{L}/u.test(norm(s));
   const uncertain=s=>/[?…[\]]/.test(s)||!/^[\p{L}\p{M}]+(?:[ ’'‑-][\p{L}\p{M}]+)*$/u.test(s);
-  function parse(raw,kind){
+  function formsList(value){
+    if(!value.trim())return [];
+    const items=value.split(',').map(s=>s.trim());
+    if(items.length<2||items.length>8||items.some(s=>s.length>60||uncertain(s))||new Set(items.map(norm)).size!==items.length)
+      throw Error('Укажите от 2 до 8 разных форм одного имени через запятую. Регистр и е/ё уже учтены.');
+    return items;
+  }
+  function parse(raw,kind,forms){
+    const keyPart=s=>forms.has(norm(s))?null:norm(s);
     const rows=[];
     if(raw.length>1500000||raw.includes('\0'))throw Error(kind+' — нужна текстовая таблица UTF-8 до 1,5 млн знаков.');
     for(const [index,line] of raw.replace(/^\uFEFF/,'').split(/\r\n?|\n/).entries()){
@@ -82,28 +113,32 @@ function registerComparison(){
       if(/^имя(?:\s|$)/i.test(values[1])&&/^имя(?:\s|$)/i.test(values[4]))throw Error(at+' — удалите заголовки таблицы.');
       if(!values[0])throw Error(at+' — укажите источник.');
       if(rows.length>=3000)throw Error(kind+' — разделите таблицу на части по 3000 строк.');
-      rows.push({line:index+1,values,key:JSON.stringify([norm(values[1]),norm(values[4])])});
+      rows.push({line:index+1,values,key:JSON.stringify([keyPart(values[1]),keyPart(values[4])])});
     }
     if(!rows.length)throw Error(kind+' — добавьте хотя бы одну строку.');
     return rows;
   }
   function evaluate(b,w){
-    const diff=[],missing=[],doubt=[],same=[];
+    const diff=[],missing=[],doubt=[],same=[],variants=[];
     for(let i=1;i<=5;i++){
       const l=b.values[i],r=w.values[i];
       if(!known(l)||!known(r)){missing.push(fields[i]);continue}
       const unclear=uncertain(l)||uncertain(r);
       if(unclear)doubt.push(fields[i]);
-      if(norm(l)!==norm(r))diff.push(fields[i]);
+      if(norm(l)!==norm(r)){
+        if(i===1||i===4)variants.push(l+' / '+r);
+        else diff.push(fields[i]);
+      }
       else if(!unclear)same.push(fields[i]);
     }
     const a=diff.length?'Расходятся поля — '+diff.join(', '):
       same.length===5?'Совпали все пять полей':'Совпали по написанию '+same.length+' из 5 полей';
-    const note=[a,doubt.length?'Нечёткое чтение — '+doubt.join(', '):'',missing.length?'Нет данных — '+missing.join(', '):''].filter(Boolean).join('. ')+'.';
-    return {birth:b,marriage:w,diff,missing,doubt,same,note};
+    const note=[variants.length?'По вариантам имени — '+variants.join(', '):'',a,doubt.length?'Нечёткое чтение — '+doubt.join(', '):'',missing.length?'Нет данных — '+missing.join(', '):''].filter(Boolean).join('. ')+'.';
+    return {birth:b,marriage:w,diff,missing,doubt,same,variants,note};
   }
-  function compare(left,right){
-    const births=parse(left,'Рождения'), marriages=parse(right,'Венчания');
+  function compare(left,right,spellings=''){
+    const forms=formsList(spellings),choices=new Set(forms.map(norm));
+    const births=parse(left,'Рождения',choices), marriages=parse(right,'Венчания',choices);
     const lookup=new Map(),rows=[];
     const complete=r=>known(r.values[1])&&known(r.values[4]);
     const skipped=births.length+marriages.length-births.filter(complete).length-marriages.filter(complete).length;
@@ -119,8 +154,11 @@ function registerComparison(){
       }
     }
     rows.sort((a,b)=>a.diff.length-b.diff.length||b.same.length-a.same.length||a.doubt.length-b.doubt.length||a.birth.line-b.birth.line||a.marriage.line-b.marriage.line);
-    const example=[left,right].every((v,i)=>v.trim().replace(/\r\n?/g,'\n')===examples[i]);
-    return {births:births.length,marriages:marriages.length,rows,example,skipped,skipNote};
+    const added=rows.filter(row=>row.variants.length).length;
+    const tally=forms.length?' По разным формам имени — '+added+' из '+rows.length+'.':'';
+    const isAlternate=[left,right].every((v,i)=>v.trim().replace(/\r\n?/g,'\n')===alternate[i]);
+    const example=isAlternate||[left,right].every((v,i)=>v.trim().replace(/\r\n?/g,'\n')===examples[i]);
+    return {births:births.length,marriages:marriages.length,rows,example,isAlternate,forms,added,tally,skipped,skipNote};
   }
   function lines({birth,marriage,note}){
     return ['Рождение · строка '+birth.line+' — '+birth.values.map(x=>x||'—').join(' · '),
@@ -130,9 +168,10 @@ function registerComparison(){
   function markdown(result){
     if(!result.rows.length)return '';
     const out=['# Две книги · варианты для проверки','',warning,'',
-      'Рождений — '+result.births+'. Венчаний — '+result.marriages+'. Сочетаний по двум именам — '+result.rows.length+'.'+result.skipNote,'',
+      'Рождений — '+result.births+'. Венчаний — '+result.marriages+'. Сочетаний по двум именам — '+result.rows.length+'.'+result.tally+result.skipNote,'',
       'После источника идут имя, отчество и фамилия мужчины, затем имя и отчество женщины. В конце строки венчания может быть фамилия невесты.',''];
-    if(result.example)out.push(...origins,'');
+    if(result.forms.length)out.push('Варианты одного имени — '+result.forms.join(', ')+'. Проверялись только два столбца с личными именами.','');
+    if(result.example)out.push(...(result.isAlternate?sources:origins),'');
     for(const [i,row] of result.rows.entries()){
       out.push('## Вариант '+(i+1),'');
       for(const line of lines(row))out.push('- '+line.replace(/[^\p{L}\p{M}\p{N} ·№.,?—‑-]/gu,c=>'&#'+c.codePointAt(0)+';'));
@@ -140,7 +179,7 @@ function registerComparison(){
     }
     return out.join('\n');
   }
-  return {compare,examples,markdown,lines,warning};
+  return {compare,examples,alternate,sampleForms,markdown,lines,warning};
 }
 function mountBooks(log){
   const api=registerComparison();
@@ -150,20 +189,20 @@ function mountBooks(log){
   function reset(){
     result=null;
     el('results').replaceChildren();el('report').textContent='';
-    el('output').hidden=true;el('proof').hidden=true;
+    el('output').hidden=true;el('source').hidden=true;el('proof').hidden=true;
     const active=fields.some(f=>f.value.trim());
-    el('demo').disabled=active;el('reset').hidden=!active;
+    el('demo').disabled=el('names').disabled=active||!!el('forms').value.trim();el('reset').hidden=!el('demo').disabled;
   }
   function run(){
     reset();
-    try{result=api.compare(...fields.map(f=>f.value))}catch(e){el('report').textContent=e.message;return}
+    try{result=api.compare(...fields.map(f=>f.value),el('forms').value)}catch(e){el('report').textContent=e.message;return}
     const {rows,example}=result;
     if(!rows.length){
       el('report').textContent='Проверьте порядок столбцов и попробуйте другое написание имён.'+result.skipNote;
       return;
     }
     log(example?'demo':'own');
-    el('report').textContent='Сочетаний по двум именам — '+rows.length+'.'+result.skipNote+' '+(rows.length>12?'Показаны первые 12. Остальные доступны в Markdown.':'');
+    el('report').textContent='Сочетаний по двум именам — '+rows.length+'.'+result.tally+result.skipNote+' '+(rows.length>12?'Показаны первые 12. Остальные доступны в Markdown.':'');
     for(const row of rows.slice(0,12)){
       const card=document.createElement('article');
       if(row.diff.length)card.className='bt-diff';
@@ -174,13 +213,15 @@ function mountBooks(log){
       el('results').append(card);
     }
     el('disclaimer').textContent=api.warning;
-    el('proof').hidden=!example;
+    el('proof').hidden=!example||result.isAlternate;
+    el('source').hidden=!result.isAlternate;
     el('output').hidden=false;
   }
-  for(const field of fields)field.addEventListener('input',reset);
+  for(const field of [...fields,el('forms')])field.addEventListener('input',reset);
   el('demo').onclick=()=>{fields.forEach((f,i)=>f.value=api.examples[i]);run()};
+  el('names').onclick=()=>{fields.forEach((f,i)=>f.value=api.alternate[i]);el('forms').value=api.sampleForms;run()};
   el('run').onclick=run;
-  el('reset').onclick=()=>{fields.forEach(f=>f.value='');reset();fields[0].focus()};
+  el('reset').onclick=()=>{fields.forEach(f=>f.value='');el('forms').value='';reset();fields[0].focus()};
   el('price').addEventListener('click',()=>log('price'));
   el('save').onclick=()=>{
     if(!result?.rows.length)return;

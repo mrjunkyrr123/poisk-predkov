@@ -98,6 +98,10 @@
 !/archive-clues/MCP.md
 !/archive-clues/install-memory.py
 !/archive-clues/agents/openai.yaml
+!/build-rgada.py
+!/test-rgada.py
+!/archive-clues/scripts/revisions.py
+!/archive-clues/references/rgada.json
 !/archive-clues/scripts/photos.py
 !/archive-clues/references/photos.json
 !/archive-clues/scripts/books.py

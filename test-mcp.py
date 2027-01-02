@@ -192,7 +192,7 @@ class Search(unittest.TestCase):
         replies = [json.loads(line) for line in out.splitlines()]
         self.assertEqual([r['id'] for r in replies], list(range(len(requests))))
         results = [r['result'] for r in replies]
-        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory', 'archive_books', 'photo_marks'})
+        self.assertEqual({t['name'] for t in results[1]['tools']}, {'sergi_baptisms', 'archive_sources', 'archive_places', 'cheboksary_memory', 'archive_books', 'photo_marks', 'archive_revisions'})
         for result in results[2:]:
             self.assertEqual(json.loads(result['content'][0]['text']), result['structuredContent'])
         both, one, surname, region, sources, photos = [r['structuredContent']['items'] for r in results[2:]]

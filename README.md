@@ -21,7 +21,7 @@
 - **[Два Алексея родились в один день](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=alexdemo#dva-alekseya)**. Найдите сына Николая и Анны.
 - **[Где похоронен боец?](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#gde-pohoronen)** Сравните Дидерсдорф и Корнево. [Как сверить строки](#burial).
 - **[Как найти Агриппину без фамилии?](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh95)** [Повторить поиск с ИИ](MCP.md#babkin).
-- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. [Пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или своё название. В указателе 6 195 строк по 12 уездам.
+- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. [Пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или своё название. В указателе 6 195 строк по 12 уездам. [Искать в чате через archive_revisions](MCP.md#rgada).
 - **[Узнать девичью фамилию матери по двум книгам](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#books-table)**. Сравните пять полей в примере или подставьте свои таблицы.
 - **[Найти венчание по именам супругов](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#para1916)**. Два Василия женились на двух Наталиях. Какую запись проверить, если невесте было 20 лет?
 
@@ -168,7 +168,17 @@ python -I -S -B -X utf8 studio.py --online --name Куракин --partner Шм�
 <details>
 <summary><strong>Где искать · ревизские сказки, метрические книги, переписи и FamilySearch</strong></summary>
 
-## Ревизские сказки по названию деревни · РГАДА
+<a id="ревизские-сказки-по-названию-деревни--ргада"></a>
+
+## Как найти ревизские сказки по деревне без фамилии · РГАДА
+
+Из чата с [навыком archive-clues](MCP.md) попросите найти Покровское в Нижегородском уезде через `archive_revisions`. В терминале можно проверить результат без доступа к сети и без дополнительных библиотек.
+
+```text
+python -X utf8 archive-clues/scripts/revisions.py Покровское --district Нижегородский
+```
+
+[Открыть найденную строку](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-4008) · [Указатель, с. 164](https://rgada.info/opisi/350-ukaz_2.pdf#page=164) · [Опись, с. 4](https://rgada.info/opisi/350-opis_2-2.pdf#page=4). Дело № 1949 относится к 1719 году. Пока не прочитаны листы, о семье судить рано.
 
 В указателе фонда 350 есть 23 точных совпадения с названием «Покровское». Введите его в [поиск по селениям](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada) и выберите Нижегородский уезд. Останется строка 4008, дело 1949, листы 251 об.–255. Варианты названия в скобках показаны отдельно.
 

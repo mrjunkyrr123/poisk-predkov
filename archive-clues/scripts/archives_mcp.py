@@ -6,6 +6,7 @@ import re
 import runpy
 import sys
 
+revisions = runpy.run_path(str(Path(__file__).with_name("revisions.py")))
 photos = runpy.run_path(str(Path(__file__).with_name("photos.py")))
 books = runpy.run_path(str(Path(__file__).with_name("books.py")))
 memory = runpy.run_path(str(Path(__file__).with_name("memory.py")))
@@ -17,7 +18,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.11.0"}
+info = {"name": "archive-clues", "version": "1.12.0"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -29,7 +30,7 @@ def text(description, **extra):
 
 
 def tool(name, description, fields, required=()):
-    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 5903 if name == "cheboksary_memory" else 354,
+    fields["offset"] = {"type": "integer", "minimum": 0, "maximum": 5903 if name == "cheboksary_memory" else 6194 if name == "archive_revisions" else 354,
                         "description": "Для продолжения передай next_offset из прошлого ответа."}
     return {"name": name, "description": description,
             "inputSchema": {"type": "object", "properties": fields,
@@ -39,6 +40,15 @@ def tool(name, description, fields, required=()):
 
 
 tools = [
+    tool("archive_revisions", "Ревизские сказки по деревне. РГАДА, фонд 350, 12 уездов. "
+         "Нужны place, reference или row. Различай точные и неполные совпадения. "
+         "Покажи warnings, index_url, inventory_url и check. Сверь next_offset.",
+         {"place": text("Название без слов деревня или село, например Покровское."),
+          "district": text("Исторический уезд, например Нижегородский."),
+          "stan": text("Стан, например Закудемский."),
+          "revision": text("Номер ревизии или перепись 1710 года.", enum=list(revisions["REVISIONS"])),
+          "reference": text("Опись и дело фонда 350, например 2/1949."),
+          "row": text("Номер строки указателя, например 4008.")}),
     tool("photo_marks", "Проверить фамилию на паспарту. Локально по 54 описаниям снимков. "
          "Укажи фамилию, адрес или телефон с бланка. Проверь next_offset. Две надписи ищи на одном бланке, улицу и дом в одном адресе. Не устанавливай личность по подписи.",
          {"mark": text("Одна фамилия с возможными инициалами или ролью, например от М. Орлова."),
@@ -155,6 +165,10 @@ def lookup(name, args):
         if any(r.get("archive") for r in hits):
             note += " Этот указатель ГАВО относится к Вологодской области. Сверьте область в исходном документе."
         page = hits[start:start+size]
+    elif name == "archive_revisions":
+        hits = revisions["search"](**data)
+        page = [revisions["describe"](hit) for hit in hits[start:start+size]]
+        note = revisions["SCOPE"]
     elif name == "archive_places":
         hits = find["find_places"](places, **data)
         note = find["PLACE_SCOPE"]

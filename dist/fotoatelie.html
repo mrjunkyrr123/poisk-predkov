@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Как узнать город по старой фотографии · Поиск фотоателье по фамилии</title>
 <meta name="description" content="Как определить город по старой фотографии. Сравните одну или две фамилии на паспарту. Найдите город ателье по адресу и отличите фотографа от дарителя. Поиск по 891 разделу указателя фотографов и 54 снимкам.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PyAwgu3Pxcze/TJJKqn9DdtE4hdJH2CSheaqq+YT8t8='; style-src 'sha256-h3ftCyNvCGs53OtOUvpWQI4rQPvJmxlZg7joc2K3Vwk='; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nrmg1EaTlazv47SEVBlYp1z+31u5D99ELRI+/8POPFE='; style-src 'sha256-ODOe6vW5xXIA5j2BfRuZk14W5DUHqBslfgOiYoUNTig='; img-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html">
 <style>
@@ -69,6 +69,16 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 #copy-pair{background:none;color:#165342;min-height:44px;padding:8px 0;border:none;text-decoration:underline;text-underline-offset:4px;text-align:left}
 #pair-status{margin:0 0 10px;overflow-wrap:anywhere}
 #match-count{scroll-margin:18px}
+#pavlov{color:#154c3f;font-size:16px;scroll-margin:20px;text-decoration:underline;text-underline-offset:4px;background:none;border:0;text-align:left;padding:8px 0;min-height:44px}
+#shuya-dir{background:#edf4eb;border:1px solid #c1d3c3;padding:clamp(14px,3vw,24px);margin:14px 0 20px;border-radius:14px;overflow-wrap:anywhere}
+#shuya-dir h3{margin:8px 0 12px;font-size:23px}
+#shuya-dir ul,#shuya-dir p{margin:8px 0 12px}
+#shuya-dir li{font-weight:600}
+#shuya-dir a{display:inline-flex;align-items:center;min-height:44px}
+#shuya-dir .actions{align-items:center}
+#shuya-dir details{margin-top:8px}
+#shuya-dir summary{padding:10px 0}
+#shuya-dir details p{user-select:all}
 #city-choice[hidden]{display:none}
 #city-choice{max-width:28rem;margin:10px 0 16px}
 #photo-city{min-height:44px}
@@ -164,7 +174,7 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <section class="info" id="check-photo" aria-labelledby="finder-title">
 <span class="tag" id="fotografy">891 раздел · 54 снимка</span>
 <h2 id="finder-title">Чья фамилия на обороте?</h2>
-<small>Адреса сверим по снимкам из 15 городов, фамилии ещё и по указателю ателье.</small>
+<small>Адреса сверим по снимкам из 15 городов, фамилии ещё и по указателю ателье. Для Шуи добавлены девять записей из справочника.</small>
 <div id="marks-fields">
 <label>Фамилия или название ателье<input id="mark" placeholder="Например, Орловъ" maxlength="85" autocomplete="off" spellcheck="false"></label>
 <label>Вторая фамилия, если видна<input id="mark-two" placeholder="Например, Покорного" maxlength="85" autocomplete="off" spellcheck="false"></label>
@@ -173,9 +183,22 @@ summary{cursor:pointer;min-height:44px;text-decoration:underline;text-underline-
 <div class="actions"><button type="button" id="find-mark">Сравнить надписи</button><button type="button" id="reset-mark">Очистить</button></div>
 <a id="directory-fast" hidden href="#manual">Сверить адрес в другом справочнике ↓</a>
 <div class="trials"><small>Попробуйте</small><button type="button">Орловъ</button><button type="button">Покорного</button><button type="button">Капустину</button><button type="button">Дьяговченко</button><button type="button">Рембрандт</button></div>
+<div><button id="pavlov" type="button">«В. Е. Павлова» · чья фамилия на фото из Шуи?</button></div>
 <button id="studio-example" type="button">Найти ателье Куракина и Шмырова</button>
 <div id="dve-familii"><button id="pair-demo" type="button">Орлов и Покорный</button><span>Чьё ателье на Миллионной улице?</span></div>
 <p role="status" id="match-count"></p>
+<section id="shuya-dir" aria-labelledby="shuya-heading" hidden>
+<span class="tag">Большой Русский Альбом · Владимирская губерния</span>
+<h3 id="shuya-heading"></h3>
+<ul id="shuya-rows"></ul>
+<p id="shuya-check"></p>
+<a id="shuya-album" target="_blank" rel="noopener noreferrer" href="https://rusalbom.ru/foto-atelie.html#:~:text=Шуя">Проверить в справочнике · ищите «Шуя» ↗</a>
+<div id="shuya-conflict" hidden><a href="https://www.hisdoc.ru/photos/15647/" target="_blank" rel="noopener noreferrer">Сравнить с московским П. Павловым ↗</a></div>
+<details><summary>Задание для ИИ по своему снимку</summary><p id="shuya-prompt"></p><small>Скройте данные живых людей до передачи фрагмента.</small></details>
+<div class="actions"><button type="button" id="shuya-save">Скачать разбор · MD</button>
+<a id="shuya-quote" href="#offer">Узнать цену чтения своей надписи →</a></div>
+<small>Сначала согласуем цену и срок по почте. Приложите свой снимок к письму.</small>
+</section>
 <label id="city-choice" hidden>Город ателье<select id="photo-city" aria-controls="mounts"></select></label><section id="studio-result" aria-labelledby="studio-summary" hidden>
 <span class="tag">Указатель HisDoc</span>
 <h3 id="studio-summary" role="status"></h3>
@@ -304,7 +327,7 @@ const tokens=s=>clean(s).normalize('NFC').toLowerCase().replace(/ё/g,'е').repl
 // digits to a house number, a year or a different address on the same mount.
 const studioPhones=new Map([[19427,'3939'],[19513,'3939'],[22490,'660'],[26306,'22120'],[24544,'1700']]);
 function splitStudioClue(value){
- const s=value.trim().toLowerCase().replace(/[–—‑−‐]/gu,'-');
+ const s=value.trim().toLowerCase().replace(/[–—‑−‐]/gu,'-').replace(/(^|[\s,])в[ъ]?\s+шу[еѣ](?=$|[\s,.])/giu,'$1Шуя');
  const parts=s.match(/(?:^|[\s,;])(?:телефонъ?|тел\.?|telefon|tel\.?)\s*№?\s*(\d{1,5}(?:\s*-\s*\d{1,3})?)(?=$|[\s,;.])/u);
  if(parts)return {street:s.replace(parts[0],' '),phone:parts[1].replace(/\D/g,'')};
  if(/^\d{2,3}\s*-\s*\d{2}$/.test(s))return {street:'',phone:s.replace(/\D/g,'')};
@@ -482,19 +505,83 @@ async function sectionsFor(labels){
  }
  return results.sort((a,b)=>b.checked-a.checked||Number(b.exact)-Number(a.exact)||b.size-a.size||a.id-b.id);
 }
+// Separate directory records from the 54 photographed mounts. No guessed identities.
+// Checked under Шуя, Владимирская губерния, in the linked directory, 2027-01-02.
+const shuyaStudios=[
+ ['И. Боруцкий','И','Боруцкий',['Миллионная']],
+ ['Ю. Вейнерт','Ю','Вейнерт',['дом доктора Лабецкого, около пруда','Костромская, дом Кармильцыной']],
+ ['Г. А. Жильцов','ГА','Жильцов',['Миллионная, дом Аржанникова']],
+ ['Г. П. Куракин','ГП','Куракин',[]],
+ ['Г. Куракин и А. Шмыров','Г','Куракин',[]],
+ ['Г. Куракин и А. Шмыров','А','Шмыров',[]],
+ ['Ф. В. Никонов','ФВ','Никонов',[]],
+ ['В. Е. Павлов','ВЕ','Павлов',['Ковровская']],
+ ['К. Смирнов','К','Смирнов',[]],
+ ['Е. Соколов · «Славянская фотография»','Е','Соколов',['дом Ясникова']]
+];
+function cityDirectory(label,address){
+ const clue=label?markClue(label):null;
+ if(label&&(!clue||clue.kind&&clue.kind!=='Ателье'))return [];
+ const parsed=splitStudioClue(address);
+ if(parsed.phone)return [];
+ const words=addressWords(parsed.street).filter(t=>t!=='город');
+ const [city,parts]=cityAndStreet(words);
+ const keys=parts[0]==='на'&&parts.length>1?parts.slice(1):parts;
+ if(city&&city!=='Шуя'||!label&&!keys.length&&!city||keys.some(k=>k.length<3))return [];
+ if(address&&!keys.length&&!city)return [];
+ const forms=clue?formsStudio(clue.surname):[];
+ const results=[];
+ for(const [name,ini,surname,addresses] of shuyaStudios){
+  const key=tokens(surname)[0];
+  if(clue&&(!(forms.includes(key)||key==='боруцкий'&&clue.surname==='боруцкаго')||!ini.toLowerCase().startsWith(clue.initials)))continue;
+  const found=addresses.filter(a=>keys.every(k=>addressWords(a).some(w=>w===k||k.length>=4&&w.startsWith(k))));
+  if(keys.length&&!found.length)continue;
+  if(results.some(r=>r.name===name))continue;
+  results.push({name,street:found.join(' или '),variant:!!clue&&clue.surname!==key});
+ }
+ return results;
+}
+const indexPavlov=new Map([[37,'П.'],[242,'Е. П.'],[132,'И. П.']]);
+function showDirectoryCards(rows,demo,hasPhotos){
+ const panel=by('shuya-dir'),list=by('shuya-rows'),source=by('shuya-album'),offer=by('shuya-quote');
+ const warn='По адресу ателье нельзя установить, где жила семья или кто изображён на снимке.';
+ const isPavlov=rows.length===1&&rows[0].name==='В. Е. Павлов';
+ const step=isPavlov?'В надписи «Фотография В. Е. Павлова» фамилия может стоять в родительном падеже. Сравните инициалы и улицу. У московского ателье на Мясницкой инициал П.':'Проверьте инициалы и адрес на обеих сторонах карточки. На одной улице могли работать разные фотографы.';
+ const task='Выпиши с фото дословно текст типографии и отдельно рукописную подпись. Для каждого названия города укажи, рядом с какими словами оно стоит. Сверь инициалы и улицу с выпиской из справочника. Оставь неразборчивое в скобках. Не переноси на семью адрес ателье.';
+ const lines=rows.map(({name,street,variant})=>name+(street?' · '+street:' · улица не указана')+(variant?' · другое окончание':''));
+ by('shuya-heading').textContent='Шуя · '+(rows.length===1?'одна запись':'записей в справочнике — '+rows.length);
+ for(const line of lines){const li=document.createElement('li');li.textContent=line;list.append(li)}
+ by('shuya-check').textContent=step+' '+warn;
+ by('shuya-prompt').textContent=task;
+ by('shuya-conflict').hidden=!isPavlov;
+ offer.href=by('price').href;
+ offer.onclick=()=>count('ph_price');
+ source.onclick=()=>{if(!demo)count('ph_catalog')};
+ by('shuya-save').onclick=()=>{
+  const text=['# Фотографы Шуи · проверка надписи','','[Большой Русский Альбом]('+source.href+') · Владимирская губерния, Шуя · проверено 2 января 2027 года','',...lines.map(l=>'- '+l),'',step,warn,'',...(isPavlov?['[П. Павлов в Москве](https://www.hisdoc.ru/photos/15647/) · другой инициал и адрес.','']:[]),'## Задание для ИИ','',task,'','[Запросить цену чтения своей надписи]('+offer.href+')',''].join('\n');
+  const a=document.createElement('a');a.download='Ателье в Шуе.md';a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  if(!demo)count('ph_save');
+ };
+ panel.hidden=false;
+ if(!hasPhotos){
+  by('match-count').textContent='Есть совпадение в справочнике. Снимок для сравнения нужно проверить отдельно.';
+  if(panel.getBoundingClientRect().top+270>innerHeight||panel.getBoundingClientRect().top<0)by('match-count').scrollIntoView({block:'start'});
+ }
+}
 async function suggestStudio(mark,second,street,demo,hasPhotos,version){
  const labels=[mark,second].filter(Boolean);
  if(!mark||!window.crypto?.subtle)return;
  const rows=await sectionsFor(labels);
  if(!rows.length||taskVersion!==version)return;
  const box=by('studio-list'),panel=by('studio-result'),ini=labels.filter(v=>markClue(v)?.initials).length;
- if(!hasPhotos)by('match-count').textContent='';
+ if(!hasPhotos&&by('shuya-dir').hidden)by('match-count').textContent='';
  const heading=second?'Оба слова в названии раздела':'Совпадения в указателе';
  by('studio-summary').textContent=labels.join(' и ');
  if(hasPhotos){
   const tail=by('match-actions').nextElementSibling===by('mounts')?by('mounts'):by('match-actions');
   tail.after(panel);
-  }else (by('directory-fast').hidden?by('find-mark').parentElement:by('directory-fast')).after(panel);
+  }else if(!by('shuya-dir').hidden)by('shuya-dir').after(panel);
+ else (by('directory-fast').hidden?by('find-mark').parentElement:by('directory-fast')).after(panel);
  const caution=(street?'Адрес здесь не учитывается. Город нужно сверить отдельно. ':'')+'Откройте раздел и сравните адрес на бланке. По одному названию город съёмки установить нельзя.';
  by('studio-warning').textContent=caution;
  const md=['# '+heading,'','    '+labels.join(' · '),'',caution,'','[Указатель фотографов HisDoc](https://www.hisdoc.ru/photographs/) · 31 декабря 2026 года',''];
@@ -505,6 +592,12 @@ async function suggestStudio(mark,second,street,demo,hasPhotos,version){
   a.onclick=()=>{if(!demo)count('ph_index_open')};
   const reason=[row.exact?'Точное написание':'Вариант окончания'];
   if(ini)reason.push(ini===row.checked?'инициалы совпали':'сверьте инициалы');
+  if(indexPavlov.has(row.id)){
+   const initials=indexPavlov.get(row.id);
+   reason.push('Павлов '+initials);
+   const entered=markClue(mark);
+   if(entered?.initials&&formsStudio(entered.surname).includes('павлов')&&!tokens(initials).join('').startsWith(entered.initials))reason.push('инициалы отличаются');
+  }
   const n=row.size%100,m=n%10;
   reason.push(row.size+' '+(n>10&&n<15?'снимков':m===1?'снимок':m>1&&m<5?'снимка':'снимков'));
   caption.textContent=reason.join(' · ');
@@ -523,10 +616,12 @@ async function suggestStudio(mark,second,street,demo,hasPhotos,version){
  panel.hidden=false;
  if(!demo)count('ph_index_hit');
  const first=by('directory-fast').hidden?panel:by('directory-fast');
- if(!hasPhotos&&(first.getBoundingClientRect().top<0||panel.getBoundingClientRect().top+210>innerHeight))first.scrollIntoView({block:'start'});
+ if(!hasPhotos&&by('shuya-dir').hidden&&(first.getBoundingClientRect().top<0||panel.getBoundingClientRect().top+210>innerHeight))first.scrollIntoView({block:'start'});
 }
 let pairExample=false,studioDemo=false,pairOrder=false,taskVersion=0;
 function clearMatches(){
+ by('shuya-dir').hidden=true;by('shuya-rows').replaceChildren();by('shuya-dir').querySelector('details').open=false;
+ by('shuya-save').onclick=by('shuya-album').onclick=by('shuya-quote').onclick=null;
  by('city-choice').hidden=true;
  by('photo-city').replaceChildren();
  by('directory-fast').hidden=true;
@@ -562,10 +657,13 @@ function findMark(demo=false,stay=false,chosen=''){
  if(!demo){count('ph_check');count('ph_mount_try');if(second)count('ph_pair')}
  const current=taskVersion;
  const numberClue=splitStudioClue(street).phone;
+ const townRows=second?[]:cityDirectory(mark,street);
+ if(townRows.length)showDirectoryCards(townRows,demo,!!hits.length);
  if(!numberClue)suggestStudio(mark,second,street,demo,hits.length>0,current).catch(()=>{
-  if(!hits.length&&taskVersion===current)note.textContent='Откройте указатель HisDoc ниже, чтобы проверить фамилию вручную.';
+  if(!hits.length&&!townRows.length&&taskVersion===current)note.textContent='Откройте указатель HisDoc ниже, чтобы проверить фамилию вручную.';
  });
  if(!hits.length){
+  if(townRows.length)return;
   if(numberClue){note.textContent='Попробуйте указать только улицу или название ателье. Телефоны читаются лишь на части бланков.';return}
   const clue=markClue(mark);
   if(!demo&&!second&&(!mark&&street||clue&&mark.length<=75&&/^[\p{L}’' .-]+$/u.test(mark)&&(!clue.kind||clue.kind==='Ателье'))){
@@ -672,6 +770,10 @@ function showPair(street='',stay=false){
  findMark(true,stay);count('ph_pair_demo');
 }
 by('pair-demo').onclick=()=>showPair();
+by('pavlov').onclick=()=>{
+ by('mark').value='В. Е. Павлова';by('mark-two').value='';by('street').value='Шуя, Ковровская ул.';
+ findMark(true);studioDemo=true;by('match-count').scrollIntoView({block:'start'});
+};
 for(const b of by('pair-streets').querySelectorAll('button'))b.onclick=()=>showPair(b.dataset.street,true);
 by('copy-pair').onclick=async()=>{
  if(!pairExample)return;
@@ -967,7 +1069,14 @@ remButtons.forEach((button,i)=>{
 });
 by('imprint-price').href=by('price').href;
 by('imprint-price').onclick=by('price').onclick=()=>count('ph_price');
-areaLink();render(true);document.addEventListener('DOMContentLoaded',()=>count('ph_view'),{once:true});
+areaLink();render(true);
+if(location.hash==='#pavlov'&&!['mark','mark-two','street'].some(id=>by(id).value)){
+ by('pavlov').click();
+ document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+  if(!by('shuya-dir').hidden)by('match-count').scrollIntoView({block:'start'});
+ }),{once:true});
+}
+document.addEventListener('DOMContentLoaded',()=>count('ph_view'),{once:true});
 const shuya=by('shuya');
 function openShuya(){
  shuya.hidden=!campaign&&location.hash!=='#shuya';

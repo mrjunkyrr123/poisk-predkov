@@ -139,6 +139,8 @@ python -I -S -B -X utf8 archive-clues/scripts/photos.py --mark Орловъ --se
 
 [Проверить надпись на обороте фотографии](https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html?from=github) · [Файл для работы без сети](dist/fotoatelie.html)
 
+[«В. Е. Павлова» на фото из Шуи](https://moya-rodoslovnaya.ru/kak-uznat-gorod-po-staroy-fotografii.html?from=github#pavlov). Проверьте улицу и инициалы. Скачайте разбор с заданием для ИИ. В браузере доступны девять записей из [справочника по Шуе](studio.md), в том числе без сети.
+
 На [паспарту](https://www.hisdoc.ru/photos/23188/) встречаются Тверь и Москва. В Твери находилось фотоателье Д. И. Орлова, в Москве работала литография. По названию типографии нельзя установить место съёмки. В [указателе фотографов](https://rusalbom.ru/foto-atelie.html#foto-atelie-tver) на Почтовой площади встречается также Л. В. Орлов.
 
 1. Введите «Орловъ». На одном снимке Д. И. Орлов — фотограф, [на другом, из Шуи](https://www.hisdoc.ru/photos/21994/), М. Орлов подписал подарок другу. Введите «от М. Орлова», чтобы оставить второй пример.

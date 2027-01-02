@@ -4,6 +4,7 @@
 
 Бесплатно и без регистрации.
 
+- **Из книги в дерево** · [Скачать ZIP для браузера](https://github.com/mrjunkyrr123/poisk-predkov/releases/latest/download/poisk-predkov-browser.zip) · [Попробовать на примере Антонины](#из-книги-в-дерево)
 - **Фамилия и место** · [Запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)
 - **Фото записи** · [Сравнить два чтения](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=desk#sverit-skan)
 - **Старые карты** · [Сравнить две карты по ориентирам](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=maps#sravnit-karty) · [Файл для работы без сети](maps.html)
@@ -694,6 +695,14 @@ console.log(markdown(compare(...pair)));
 
 <details>
 <summary><strong>Перенос дерева · GEDCOM, люди.json, сравнение версий и фотографии</strong></summary>
+
+## Из книги в дерево
+
+1. Распакуйте ZIP и откройте `book-tree.html`. Поиск работает без интернета. В книге Верхних Серёг за 1916 год есть [две Анны](https://metriki.gaso-ural.ru/show/images/1343924/), родившиеся 9 июня по старому стилю. Отца в обеих записях зовут Иоанн. У Ж91 мать Евдокия, у Ж92 Параскева. Для выбора строки нужно проверить имя матери по другому документу.
+2. Выберите «Семья Антонины» и сохраните Ж36 в Markdown. В обоих комплектах уже есть [antonina.md](antonina.md). В [конструкторе](https://moya-rodoslovnaya.ru/?from=github#sketch-text) нажмите «Открыть файл .md». Сверьте строки с [листом 13](https://metriki.gaso-ural.ru/show/images/1344041/) и отметьте нужные имена. В [другой записи](https://metriki.gaso-ural.ru/show/images/1343944/) Округин указан крёстным. Стефан остаётся в заметках.
+3. Для своей семьи используйте [четыре запроса для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github#chetyre-zaprosa). Можно собрать файл вручную. В разделе `## Для схемы` перечислите имена и роли, в разделе `## Источники` — основания и сомнения. Файл читается на вашем устройстве. Имена в схеме нужно подтвердить вручную.
+
+Указатель предварительный. В 218 строках из 354 нет прочитанной фамилии отца. Поиск по имени родителя может пропустить запись, где имя не разобрано. Для одной строки [можно согласовать стоимость ручной сверки](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#sverka).
 
 ## Как собрать дерево из ответа чата без JSON
 

@@ -7,6 +7,7 @@
 - **Фамилия и место** · [Запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)
 - **Фото записи** · [Сравнить два чтения](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=desk#sverit-skan)
 - **Старые карты** · [Сравнить две карты по ориентирам](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=maps#sravnit-karty) · [Файл для работы без сети](maps.html)
+- **Список из чата** · [Проверить связи и собрать дерево на три поколения](https://moya-rodoslovnaya.ru/?from=github#sketch-text)
 - **Дерево** · [Перенести GEDCOM из Familio, Famiry или «Древа Жизни»](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github&slot=start)
 
 **Сверка одной записи** · [Пример отчёта (PDF)](https://moya-rodoslovnaya.ru/assets/record-148.pdf?from=github&slot=start)
@@ -679,6 +680,24 @@ console.log(markdown(compare(...pair)));
 
 <details>
 <summary><strong>Перенос дерева · GEDCOM, люди.json, сравнение версий и фотографии</strong></summary>
+
+## Как собрать дерево из ответа чата без JSON
+
+[Открыть форму](https://moya-rodoslovnaya.ru/?from=github#sketch-text) · [Пример с двумя бабушками](https://moya-rodoslovnaya.ru/kak-sostavit-rodoslovnuyu.html#iz-chata)
+
+Если вы уже знаете имена и степень родства, чат можно пропустить. Напишите по одному человеку в строке. Например, фраза «Я Лена, папа Павел, его мама Нина» даёт три строки.
+
+```text
+Я — Лена
+Отец — Павел
+Мать отца — Нина
+```
+
+1. Вставьте список и нажмите «Проверить список». Допустимые роли — Я, Отец, Мать, Отец отца, Мать отца, Отец матери, Мать матери. Пишите имена с заглавных букв, без дат.
+2. Отметьте только те связи, которые можете сверить с исходным рассказом. Если сказано просто «бабушка Вера», уточните, кому из родителей она приходится матерью. Две разные версии одного поля нужно разобрать вручную.
+3. Перенесите отмеченные имена и скачайте SVG или план в Markdown. Для GEDCOM заполните промежуточные поколения и подтвердите родство по рождению, где это требуется. Уже заполненные поля не заменяются.
+
+Текст разбирается в браузере. Внешнему чату передавайте только обезличенный рассказ. Список из чата не доказывает родство.
 
 ## Как перенести люди.json из чата с ИИ в GEDCOM
 

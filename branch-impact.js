@@ -24,13 +24,49 @@ const BranchImpact=(()=>{
    const parent=index(r.person_a_id),child=index(r.person_b_id),key=child+':'+parent;
    if(parent===child)throw Error('Человек указан собственным родителем в строке '+line+'.');
    if(!pairs.has(key))pairs.set(key,{child,parent,entries:[]});
-   pairs.get(key).entries.push({line,status:r.status});
+   const edge=pairs.get(key);
+   if(!edge.bioLine&&r.biological_legal_household?.toLowerCase()==='biological')edge.bioLine=line;
+   edge.entries.push({line,status:r.status});
   }
   if(!pairs.size)throw Error('Нужны строки parent-of, не помеченные contradicted.');
   const outgoing=names.map(()=>[]),inDegree=new Int32Array(names.length);
   for(const e of pairs.values()){outgoing[e.child].push(e);inDegree[e.parent]++}
   const starts=names.filter((_,i)=>!inDegree[i]&&outgoing[i].length);
   return {names,ids,outgoing,starts,excluded};
+ }
+ // For each child C, look for a grandparent G reached via two distinct
+ // biological parents. Ignore parallel rows and retain their first line.
+ function sharedParents(outgoing,order,names){
+  const bio=outgoing.map(group=>group.filter(e=>e.bioLine));
+  const hits=[];
+  let budget=500000;
+  for(const child of order){
+   const parents=bio[child];
+   if(parents.length<2)continue;
+   const first=new Map();
+   for(const a of parents){
+    for(const upper of bio[a.parent]){
+     if(--budget<0)return {hits,partial:true};
+     const key=upper.parent,prev=first.get(key);
+     if(!prev){first.set(key,[a,upper]);continue}
+     if(hits.length===50)return {hits,partial:true};
+     const [b,other]=prev;
+     hits.push({child:names[child],common:names[key],left:names[b.parent],right:names[a.parent],
+       lines:[b.bioLine,other.bioLine,a.bioLine,upper.bioLine]});
+    }
+   }
+  }
+  return {hits,partial:false};
+ }
+ const sharedAdvice='Сначала сверьте обоих родителей в записи о рождении ребёнка. Затем сравните записи о рождении каждого из них. Проверьте полные имена, супругов, место, даты и шифры. Возможно, объединили тёзок или перепутали роль. Само совпадение не доказывает ошибку или кровное родство.';
+ const sharedLimit='Показана только часть проверки. Разделите большую ветвь на меньшие и повторите.';
+ function sharedText(x){
+  const {hits,partial}=x.shared;
+  if(!hits.length&&!partial)return [];
+  return ['## Общий родитель у двух родителей ребёнка','',
+   'Учитываем только строки parent-of с пометкой biological, включая версии, кроме contradicted. По каждой паре показана первая подходящая строка. При трёх и более путях остальные сопоставляются с первым.','',
+   ...hits.map(({lines:[a,b,c,d]})=>'- От ребёнка через первого родителя к общему предку — строки '+a+' → '+b+'. Через второго — '+c+' → '+d+'.'),
+   '',...(partial?[sharedLimit,'']:[]),...(hits.length?[sharedAdvice,'']:[])];
  }
  function run(g,person,includeSingle=false,byPair=false){
   const {names,ids,outgoing}=g,n=names.length,start=ids.get(person);
@@ -98,19 +134,19 @@ const BranchImpact=(()=>{
    }
   }
   links.sort((a,b)=>b.count-a.count||a.lines[0]-b.lines[0]);
-  return {person,ancestors:all.length-1,links,excluded:g.excluded,includeSingle,byPair};
+  return {person,shared:sharedParents(outgoing,order,names),ancestors:all.length-1,links,excluded:g.excluded,includeSingle,byPair};
  }
  const label=e=>(e.lines.length===1?'Строка ':'Строки ')+e.lines.join(', ')+' · '+e.status;
  const reason=e=>e.parallel?'Если убрать только эту строку, связь сохранится. Других строк с этой парой — '+e.parallel+'. Если убрать все строки пары, число потерянных предков — '+e.pairCount+'. Повтор сам по себе не подтверждает родство.':e.count?'Число людей, связь с которыми прервётся — '+e.count+'.':e.supportedAlternative?'Никто не потеряет связь. Есть другой путь только через связи со статусом corroborated или strongly-corroborated.':'Никто не потеряет связь. Другой путь тоже нуждается в проверке.';
  const caution=byPair=>(byPair?'Убираем все строки одной пары сразу, включая уже подтверждённые.':'Убираем только одну строку за раз. Остальные строки той же пары сохраняются.')+' Числа нельзя складывать. Считаем только пути в этой таблице. Без реестра людей нельзя выявить отсутствующие карточки или опечатки в идентификаторах.';
  function markdown(x){
   return ['# Какую родительскую связь проверить первой','',
-   'Людей в восходящих ветках — '+x.ancestors+'. Связей в списке — '+x.links.length+'.',
-   'Рассмотрены hypothesis и unresolved'+(x.includeSingle?', а также single-source':'')+'. Строки contradicted исключены. Нумерация с заголовком, включая переносы в полях.',
+   'Людей в восходящих ветках — '+x.ancestors+'. Связей для расчёта потерь — '+x.links.length+'.',
+   ...sharedText(x),'Для подсчёта потерь рассмотрены hypothesis и unresolved'+(x.includeSingle?', а также single-source':'')+'. Строки contradicted исключены. Нумерация с заголовком, включая переносы в полях.',
    '',caution(x.byPair),'','Учитываем parent-of, включая юридические связи. Сохранение пути не доказывает родство.','',...x.links.flatMap(e=>['## '+label(e),'',reason(e),'']),
-   '## Задание для ИИ','','Открой выбранную строку в relationship-register.csv и проверь другие строки той же пары. Различай юридическое и биологическое родство. Выпиши дословно, кто назван родителем и ребёнком, со ссылкой на документ, лист и строку. Отдели копии от независимых источников. Проверь, сохраняется ли родство по другой ветке. Не повышай статус из-за числа зависимых людей. Дерево и таблицы не изменяй.',''].join('\n');
+   '## Задание для ИИ','',...(x.shared.hits.length?['Сопоставь четыре строки каждого совпадения. Проверь обе ветви отдельно. Если не хватает документа, укажи, какой именно. Не исправляй связи автоматически.','']:[]),'Открой выбранную строку в relationship-register.csv и проверь другие строки той же пары. Различай юридическое и биологическое родство. Выпиши дословно, кто назван родителем и ребёнком, со ссылкой на документ, лист и строку. Отдели копии от независимых источников. Проверь, сохраняется ли родство по другой ветке. Не повышай статус из-за числа зависимых людей. Дерево и таблицы не изменяй.',''].join('\n');
  }
- return {read,run,label,reason,caution,markdown};
+ return {read,run,label,reason,caution,markdown,sharedAdvice,sharedLimit};
 })();
 if(typeof module!=='undefined'&&module.exports){
  module.exports=BranchImpact;

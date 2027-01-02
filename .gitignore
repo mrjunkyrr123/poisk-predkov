@@ -66,6 +66,7 @@
 !/kin-check.js
 !/branch-impact.js
 !/branch-example.csv
+!/branch-shared.csv
 !/branch-parallel.csv
 !/test-branch-impact.cjs
 !/test-kin-check.cjs

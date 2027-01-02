@@ -1,0 +1,7 @@
+relationship_id,person_a_id,relationship_type,person_b_id,biological_legal_household,status
+R-01,P-02,parent-of,P-01,biological,corroborated
+R-02,P-03,parent-of,P-01,biological,corroborated
+R-03,P-04,parent-of,P-02,biological,corroborated
+R-04,P-05,parent-of,P-02,biological,corroborated
+R-05,P-06,parent-of,P-04,biological,corroborated
+R-06,P-06,parent-of,P-05,biological,corroborated

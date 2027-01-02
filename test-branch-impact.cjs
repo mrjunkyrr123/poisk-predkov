@@ -3,6 +3,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const k=require('./branch-impact.js');
 const demo=fs.readFileSync(path.join(__dirname,'branch-example.csv'),'utf8').replace(/\r\n/g,'\n');
 const run=(s=demo,p='P-01',single=false)=>k.run(k.read(s),p,single);
+// A single card appears as a direct biological parent of both co-parents.
+const shared=fs.readFileSync(path.join(__dirname,'branch-shared.csv'),'utf8').replace(/\r\n/g,'\n');
+const check=s=>run(s).shared.hits;
+assert.equal(check(demo).length,0); // common ancestor is farther away
+assert.equal(run(shared).links.length,0); // all statuses say corroborated
+assert.deepEqual(check(shared),[{child:'P-02',common:'P-06',left:'P-04',right:'P-05',lines:[4,6,5,7]}]);
+assert.deepEqual(run(shared,'P-04').shared.hits,[]);
+assert.match(k.markdown(run(shared)),/4 → 6.*5 → 7/);
+assert(!/P-0|R-0/.test(k.markdown(run(shared))));
+for(const role of ['legal','household','unknown','']){
+ assert.equal(check(shared.replace('P-02,biological,corroborated\nR-05','P-02,'+role+',corroborated\nR-05')).length,0);
+}
+assert.equal(check(shared.trimEnd().replace(/corroborated$/,'contradicted')).length,0);
+assert.equal(check(shared.replace('R-06,P-06','R-06,P-07')).length,0);
+assert.equal(check(shared.replaceAll('corroborated','hypothesis')).length,1);
+assert.equal(check(shared+'R-07,P-06,parent-of,P-05,biological,hypothesis\n').length,1);
+assert.equal(check(shared.replace('P-04,biological,corroborated\nR-06','P-04,legal,corroborated\nR-06')+'R-07,P-06,parent-of,P-04,biological,unresolved\n')[0].lines[1],8);
+const huge=shared+Array.from({length:60},(_,i)=>'n'+i+',p'+i+',parent-of,P-02,biological,hypothesis\nm'+i+',P-06,parent-of,p'+i+',biological,hypothesis\n').join('');
+assert(run(huge).shared.partial);assert.equal(check(huge).length,50);
+console.log('PASS shared biological paths, split IDs, legal rows, parallels, scope, limit, private Markdown');
 const x=run();
 assert.equal(x.ancestors,7);
 assert.deepEqual(x.links.map(e=>[e.lines,e.count,e.people().sort()]),[[[4],3,['P-04','P-07','P-08']],[[5],1,['P-05']],[[7],0,[]]]);

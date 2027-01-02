@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KjSTLjr8Bqux1doHLBh5F8LWRj4GRntIDh6oAnqdIs0='; style-src 'sha256-iexRwpYTEqjCfh0gAnOpfVHKQ1MrGuoAgUFGoY3OZqM='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zVHmRJgKZtowkr3WiKuH5Ffe1FfYAgNz6CSYArmc8j4='; style-src 'sha256-O7vZ3YHqr1bLjtpqSDnN7eudn5ifKNgjGRq4TGp29Ok='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <title>Перенос дерева из «Древа Жизни», Familio и Famiry · Моя родословная</title>
 <style>*{box-sizing:border-box}
@@ -75,7 +75,15 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #for-one summary{font-weight:650;line-height:1.4}
 #for-one p{margin:8px 0 12px}
 #one-person,#one-find{position:static;opacity:1;display:block;width:100%;height:auto;min-height:46px;color:#143f33;font:inherit;font-size:16px;border:1px solid #7d9084;border-radius:8px;padding:8px 10px;background:#fffcf4;margin:6px 0}
+#one-person{scroll-margin-top:10px}
 #one-out{padding:10px 0}
+#one-events{overflow-wrap:anywhere}
+@media(max-width:500px){
+ #for-one{padding:6px 12px}
+ #for-one p{font-size:16px;line-height:1.43}
+ #one-events h3{margin-top:8px;padding-top:8px;line-height:1.35}
+ #one-out .muted{font-size:14px}
+}
 #one-events h3{margin:14px 0 0;border-top:1px solid #c5d5c7;padding-top:12px;font-size:18px}
 #one-events a{display:block;margin:10px 0}
 #one-out button{max-width:100%;white-space:normal;margin-top:8px}
@@ -233,14 +241,14 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 <div id="counts"></div>
 <details id="for-one" hidden>
 <summary>Найти документы по одному человеку</summary>
-<p>Здесь только карточки, для которых удалось подобрать источники по месту и дате до 1918 года. Родство проверяйте по документу.</p>
+<p>Здесь есть источники по месту и дате до 1918 года. Родство проверьте по документу.</p>
 <input id="one-find" type="search" autocomplete="off" maxlength="120" placeholder="Имя, фамилия или №" aria-label="Имя, фамилия, фамилия в браке или номер карточки" aria-describedby="one-count">
 <div class="muted" id="one-count" role="status"></div>
 <select id="one-person" aria-label="Карточка для поиска"></select>
 <div id="one-out" hidden>
 <div id="one-events"></div>
-<button type="button" class="primary" id="one-save">Скачать план и задание для ИИ · MD</button>
-<p class="muted">В плане есть даты, места и подсказки для сверки. Проверьте его перед передачей. Весь файл дерева остаётся у вас.</p>
+<button type="button" class="primary" id="one-save">Скачать план для ИИ · MD</button>
+<p class="muted">Проверьте даты и места в плане перед передачей. Дерево остаётся у вас.</p>
 <a id="one-price" target="_blank" rel="noopener noreferrer">Есть скан? Узнать цену сверки родства ↗</a>
 <p class="muted">На сайт перейдёт только тема вопроса и источник перехода. Срок и цену согласуем по почте.</p>
 </div></details>
@@ -3020,7 +3028,8 @@ function personalPlan(plan,owners,people,marriages){
    if(!grouped.has(id))continue;
    const married=marriages.get(id);
    const name=['№ '+(i+1),p.name,married?'в браке '+married:'',p.dates,p.place].filter(Boolean).join(' · ');
-   items.push({n:i+1,name,key:normal(name+' '+p.surname),rows:grouped.get(id)});
+   const title=['№ '+(i+1),p.name,married?'в браке '+married:''].filter(Boolean).join(' · ');
+   items.push({n:i+1,name,title,key:normal(name+' '+p.surname),rows:grouped.get(id)});
  }
  const menu=el('one-person'),find=el('one-find');
  const price=via=>{
@@ -3032,7 +3041,7 @@ function personalPlan(plan,owners,people,marriages){
    clearChoice();
    const item=items.find(a=>a.n===Number(menu.value));
    if(!item)return;
-   append('one-events','strong',item.name);
+   append('one-events','strong',item.title);
    const link=(text,url)=>{
      const a=append('one-events','a',text+' ↗');
      a.href=tagged(url);a.target='_blank';a.rel='noopener noreferrer';
@@ -3076,7 +3085,13 @@ function personalPlan(plan,owners,people,marriages){
    menu.replaceChildren(fragment);menu.disabled=!rows.length;
    if(rows.length===1){menu.selectedIndex=1;choose()}
  }
- el('for-one').hidden=false;find.oninput=filter;menu.onchange=choose;filter();
+ el('for-one').hidden=false;find.oninput=filter;
+ menu.onchange=()=>{
+   choose();
+   if(menu.value&&el('one-out').getBoundingClientRect().bottom>innerHeight)
+     menu.scrollIntoView({block:'start',behavior:'instant'});
+ };
+ filter();
 }
 function showRows(plan,pair,trio){
  const rows=plan.plans.filter(r=>r.book);
@@ -3485,7 +3500,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
      el('media-title').focus();el('media').scrollIntoView();
    }else{
      el('status').focus();
-     if(reviews.length)el('status').scrollIntoView({block:'start'});
+     if(reviews.length||!el('for-one').hidden)el('status').scrollIntoView({block:'start'});
    }
  }catch(e){
    if(ticket!==current)return;

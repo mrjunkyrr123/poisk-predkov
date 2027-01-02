@@ -70,7 +70,15 @@ label,.primary{background:#124a39;color:white}label:hover,.primary:hover{backgro
 #for-one summary{font-weight:650;line-height:1.4}
 #for-one p{margin:8px 0 12px}
 #one-person,#one-find{position:static;opacity:1;display:block;width:100%;height:auto;min-height:46px;color:#143f33;font:inherit;font-size:16px;border:1px solid #7d9084;border-radius:8px;padding:8px 10px;background:#fffcf4;margin:6px 0}
+#one-person{scroll-margin-top:10px}
 #one-out{padding:10px 0}
+#one-events{overflow-wrap:anywhere}
+@media(max-width:500px){
+ #for-one{padding:6px 12px}
+ #for-one p{font-size:16px;line-height:1.43}
+ #one-events h3{margin-top:8px;padding-top:8px;line-height:1.35}
+ #one-out .muted{font-size:14px}
+}
 #one-events h3{margin:14px 0 0;border-top:1px solid #c5d5c7;padding-top:12px;font-size:18px}
 #one-events a{display:block;margin:10px 0}
 #one-out button{max-width:100%;white-space:normal;margin-top:8px}

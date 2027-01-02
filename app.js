@@ -136,7 +136,8 @@ function personalPlan(plan,owners,people,marriages){
    if(!grouped.has(id))continue;
    const married=marriages.get(id);
    const name=['№ '+(i+1),p.name,married?'в браке '+married:'',p.dates,p.place].filter(Boolean).join(' · ');
-   items.push({n:i+1,name,key:normal(name+' '+p.surname),rows:grouped.get(id)});
+   const title=['№ '+(i+1),p.name,married?'в браке '+married:''].filter(Boolean).join(' · ');
+   items.push({n:i+1,name,title,key:normal(name+' '+p.surname),rows:grouped.get(id)});
  }
  const menu=el('one-person'),find=el('one-find');
  const price=via=>{
@@ -148,7 +149,7 @@ function personalPlan(plan,owners,people,marriages){
    clearChoice();
    const item=items.find(a=>a.n===Number(menu.value));
    if(!item)return;
-   append('one-events','strong',item.name);
+   append('one-events','strong',item.title);
    const link=(text,url)=>{
      const a=append('one-events','a',text+' ↗');
      a.href=tagged(url);a.target='_blank';a.rel='noopener noreferrer';
@@ -192,7 +193,13 @@ function personalPlan(plan,owners,people,marriages){
    menu.replaceChildren(fragment);menu.disabled=!rows.length;
    if(rows.length===1){menu.selectedIndex=1;choose()}
  }
- el('for-one').hidden=false;find.oninput=filter;menu.onchange=choose;filter();
+ el('for-one').hidden=false;find.oninput=filter;
+ menu.onchange=()=>{
+   choose();
+   if(menu.value&&el('one-out').getBoundingClientRect().bottom>innerHeight)
+     menu.scrollIntoView({block:'start',behavior:'instant'});
+ };
+ filter();
 }
 function showRows(plan,pair,trio){
  const rows=plan.plans.filter(r=>r.book);
@@ -601,7 +608,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
      el('media-title').focus();el('media').scrollIntoView();
    }else{
      el('status').focus();
-     if(reviews.length)el('status').scrollIntoView({block:'start'});
+     if(reviews.length||!el('for-one').hidden)el('status').scrollIntoView({block:'start'});
    }
  }catch(e){
    if(ticket!==current)return;

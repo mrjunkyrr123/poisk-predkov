@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[1] / "references"
 FILE = "cheboksary-names-5903.json"
@@ -77,7 +78,47 @@ def search(surname="", first="", middle="", village="", council="", year=None):
             and all(not term or term == value for term, value in zip(query, (*fio, town, area)))]
 
 
-def report(rows):
+PRICE = "https://moya-rodoslovnaya.ru/poisk-predkov.html?from=mcbook#rvk-"
+WARNING = ("Совпали имя, отчество, год рождения, деревня и сельсовет. Фамилии различаются. "
+           "Сравните даты выбытия, адреса и родных в донесениях. Сохраните обе записи раздельно.")
+PORTAL = ("Военкомат используется только для ссылки. При открытии «Память народа» получит имя, "
+          "отчество, год и военкомат. Проверьте год в самом документе.")
+
+
+def comparisons(rows, page=None):
+    groups = {}
+    for row in rows:
+        key = (row["name"].split(" ", 1)[1], row["year"], row["village"], row["council"])
+        groups.setdefault(key, []).append(row)
+    visible = {r["card"] for r in page} if page is not None else None
+    pairs = []
+    for group in groups.values():
+        if len(group) != 2 or group[0]["name"] == group[1]["name"]:
+            continue
+        if visible is not None and not any(r["card"] in visible for r in group):
+            continue
+        refs = [r["card"].split("#rvk-")[1] for r in group]
+        pairs.append({"cards": [r["card"] for r in group], "names": [r["name"] for r in group],
+                      "village": group[0]["village"], "council": group[0]["council"],
+                      "year": group[0]["year"], "quote": PRICE + "~".join(refs)})
+    return pairs
+
+
+def portal_link(query, rvk):
+    if not rvk:
+        return ""
+    rvk = " ".join(rvk.split())
+    if not re.fullmatch(r"[А-Яа-яЁё][А-Яа-яЁё0-9 .‑-]{0,99}", rvk):
+        raise ValueError("Укажите краткое название военкомата, например Ишлейский.")
+    if not all(query.get(k) for k in ("first", "middle", "year")) or query.get("surname"):
+        raise ValueError("Для поиска по военкомату укажите имя, отчество и год рождения без фамилии.")
+    params = dict(adv_search="y", first_name=norm(query["first"]).title(),
+                  middle_name=norm(query["middle"]).title(), date_birth_from=query["year"],
+                  data_i_mesto_priziva=rvk, group="all", grouppersons=1)
+    return "https://pamyat-naroda.ru/heroes/?" + urlencode(params)
+
+
+def report(rows, portal=""):
     if not rows:
         return ""
     lines = ["# Книга Памяти Чебоксарского района · 1995", "", SCOPE, ""]
@@ -87,11 +128,21 @@ def report(rows):
                       f"[PDF, стр. {r['page']}, {r['column']} колонка, около {r['percent_from_top']}% сверху]({r['scan']})",
                       f"В указателе с тем же ФИО — {r['same_name']}, с тем же ФИО и годом — {r['same_name_year']}.",
                       f"[Карточка для родных и сравнение]({r['card']})", ""])
+    if portal:
+        lines.extend(["## Поиск по военкомату", "", PORTAL, "",
+                      f"[Искать без фамилии в «Памяти народа»]({portal})", ""])
+    pairs = comparisons(rows)
+    if pairs:
+        lines.extend(["## Разные фамилии в одном разделе", "", WARNING, ""])
+        for pair in pairs:
+            names = " и ".join(pair["names"])
+            lines.append(f"- {names}, {pair['year']}, {pair['village']} ({pair['council']} сельсовет). "
+                         f"[Узнать цену и срок сверки двух строк]({pair['quote']})")
+        lines.append("")
     if len(rows) <= 3:
-        lines.extend(["## Ручная сверка по запросу", "", "Выберите одну строку. На сайте откроется черновик письма с указанием страницы и колонки. Стоимость и срок согласуются до работы.", ""])
+        lines.extend(["## Ручная сверка по запросу", "", "Для сверки одной строки выберите её ниже. На сайте можно подготовить письмо со страницей и колонкой. Стоимость и срок согласуются до работы.", ""])
         for row in rows:
-            ref = row["card"].split("#")[-1]
-            link = "https://moya-rodoslovnaya.ru/poisk-predkov.html?from=mcbook#" + ref
+            link = PRICE + row["card"].split("#rvk-")[1]
             lines.append(f"- [{row['village']}, {row['year']}, стр. {row['page']}, {row['column']} колонка, {row['percent_from_top']}% · узнать цену]({link})")
         lines.append("")
     lines.extend(["## Проверка с ИИ", "", "По каждому изображению выпиши заголовок раздела, ФИО, год рождения, "
@@ -105,13 +156,16 @@ def main():
     for field in ("surname", "first", "middle", "village", "council"):
         parser.add_argument("--" + field, default="")
     parser.add_argument("--year", type=int, help="Год рождения")
+    parser.add_argument("--rvk", default="", help="Для ссылки без фамилии по имени, отчеству и году. " + PORTAL)
     parser.add_argument("--save", type=Path, help="Новый файл .md")
     args = vars(parser.parse_args())
     dest = args.pop("save")
     try:
         if dest and dest.suffix.lower() != ".md":
             parser.error("Нужен новый файл с расширением .md.")
-        result = report(search(**args))
+        rvk = args.pop("rvk")
+        rows = search(**args)
+        result = report(rows, portal_link(args, rvk))
         if not result:
             return
         if dest:

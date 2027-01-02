@@ -419,6 +419,8 @@ node test-burial.cjs
 
 **[Сравнить две записи без установки](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-228r84)** · [Команды для MCP и Python](MCP.md#memory) · [Скачать навык с указателем](https://moya-rodoslovnaya.ru/assets/archive-clues.zip)
 
+**[Как найти бойца без фамилии](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#bez-familii)** · Пётр Ильич, 1924 год. В книге три строки, в Пронькасах две разные фамилии. [Команда для отчёта и поиска по военкомату](MCP.md#memory).
+
 [Проверить фамилию и село в браузере](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya). Попробуйте фамилию Иванов, имя Андрей, отчество Иванович и место Кугеси. Останется одна строка со ссылкой на страницу 33. Родство по ней ещё нужно доказать.
 
 Локальный поиск `cheboksary_memory` возвращает страницы, колонки, заголовки разделов и ссылки для родных. Из терминала можно сохранить результат в Markdown. В ZIP с сайта уже есть 5 903 записи. Если навык установлен через npx, [добавьте указатель прямо в папку Codex или Claude Code](archive-clues/MCP.md). Если вы скачали исходники, один раз установите указатель в корне проекта. Запросы по семье остаются на компьютере при работе через терминал.

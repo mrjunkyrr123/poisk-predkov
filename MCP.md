@@ -144,6 +144,16 @@ python -I -S -B archive-clues/scripts/memory.py --first Иван --middle Пав
 
 [Большое Янгильдино](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-228r84) и [Мерешпоси](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-293l59) дают две строки. В [первой](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page=228) указан рядовой, во [второй](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page=293) младший лейтенант. Указатель помогает найти эти страницы. Звания проверены на изображениях, поисковая программа их не считывает.
 
+**[Как найти бойца без фамилии](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#bez-familii)**
+
+~~~sh
+python -I -S -B archive-clues/scripts/memory.py --first Пётр --middle Ильич --year 1924 --rvk Ишлейский --save petr.md
+~~~
+
+В отчёте три строки. Добавьте `--village Пронькасы` и смените имя файла на `petr-2.md`. Останутся Иванов и Ильин на [странице 300](https://kugesilib.ru/images/dokyment/kniga_pamati.pdf#page=300). У них разные даты гибели. Сохраните обе записи раздельно. Для такой пары в отчёте есть общий запрос стоимости сверки.
+
+Параметр `--rvk` добавляет ссылку на поиск в «Памяти народа». Он не ограничивает выборку по книге. Только при открытии ссылки портал получит имя, отчество, год и военкомат. В чате можно попросить `cheboksary_memory` подготовить ссылку с полем `rvk`. Сверяйте год в самом донесении.
+
 Для проверки женской фамилии попробуйте поиск по двум полным тёзкам.
 
 ~~~sh

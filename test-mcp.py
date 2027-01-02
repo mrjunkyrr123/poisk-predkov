@@ -959,6 +959,39 @@ class Search(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'полный комплект'):
                 lookup(name, query)
             return
+        from urllib.parse import parse_qs, urlsplit
+        peter = dict(first="Пётр", middle="Ильич", year=1924)
+        three = lookup(name, peter)
+        self.assertEqual(three["total"], 3)
+        self.assertNotIn("portal_search", three)
+        two = lookup(name, dict(peter, village="Пронькасы", rvk="Ишлейский"))
+        self.assertEqual(two["total"], 2)
+        self.assertEqual(two["comparisons"], three["comparisons"])
+        pair, = two["comparisons"]
+        self.assertEqual(pair["cards"], [r["card"] for r in two["items"]])
+        self.assertTrue(pair["quote"].endswith("?from=mcbook#rvk-300r55~300r61"))
+        self.assertEqual(parse_qs(urlsplit(two["portal_search"]).query),
+                         dict(adv_search=["y"], first_name=["Петр"], middle_name=["Ильич"],
+                              date_birth_from=["1924"], data_i_mesto_priziva=["Ишлейский"],
+                              group=["all"], grouppersons=["1"]))
+        md = execute("memory.py", "--first", "Пётр", "--middle", "Ильич", "--year", "1924", "--rvk", "Ишлейский")
+        self.assertEqual(md, memory["report"](three["items"], two["portal_search"]))
+        self.assertEqual(md.count("~300r61"), 1)
+        self.assertIn(two["portal_search"], md)
+        self.assertNotIn("~304l71", md)
+        self.assertNotIn("portal_search", lookup(name, dict(peter, village="Пропуск", rvk="Ишлейский")))
+        for invalid in [dict(peter, rvk="Тест&x=1"), dict(query, rvk="Ишлейский"), dict(first="Пётр", rvk="РВК")]:
+            with self.assertRaises(ValueError):
+                lookup(name, invalid)
+        other = lookup(name, dict(first="Степан", middle="Алексеевич", year=1907, village="Вурманкасы"))
+        self.assertEqual(other["total"], 2)
+        self.assertNotIn("comparisons", other)
+        all_rows = [r for *_, r in memory["load"]()]
+        pairs = memory["comparisons"](all_rows)
+        self.assertEqual(len(pairs), 29)
+        self.assertEqual(len({c for p in pairs for c in p["cards"]}), 58)
+        self.assertEqual(memory["comparisons"](all_rows, [two["items"][1]]), [pair])
+        self.assertIn("158r68~159l56", " ".join(p["quote"] for p in pairs))
         result = lookup(name, query)
         self.assertEqual(result['total'], 2)
         self.assertEqual([x['page'] for x in result['items']], [228, 293])

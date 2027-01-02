@@ -50,6 +50,8 @@ tools = [
          {"surname": text("Фамилия, например Иванов."), "first": text("Имя, например Андрей."),
           "middle": text("Отчество."), "village": text("Название села или деревни, например Кугеси."),
           "council": text("Сельсовет, например Кугесьский."),
+          "rvk": text("Только по просьбе о ссылке на «Память народа» без фамилии. Нужны first, middle и year. "
+                      "Военкомат, например Ишлейский, не ограничивает местный поиск."),
           "year": {"type": "integer", "minimum": 1800, "maximum": 1945, "description": "Год рождения."}}),
     tool("archive_books", "Искитимский район по селению или Вытегорский уезд по церкви или шифру ГАВО. "
          "Описание книг по году без имён. Учитывай предупреждения о датировке и копиях.",
@@ -142,7 +144,9 @@ def lookup(name, args):
         note = photos["SCOPE"]
         page = hits[start:start+size]
     elif name == "cheboksary_memory":
+        rvk = data.pop("rvk", "")
         hits = memory["search"](**data)
+        portal = memory["portal_link"](data, rvk)
         note = memory["SCOPE"]
         page = hits[start:start+size]
     elif name == "archive_books":
@@ -187,6 +191,14 @@ def lookup(name, args):
         choices = find["surname_suggestions"](book, hits, **data)
     if page or gaps or choices:
         result["scope"] = note
+        if name == "cheboksary_memory":
+            pairs = memory["comparisons"](hits, page)
+            if pairs:
+                result["comparisons"] = pairs
+                result["scope"] += " " + memory["WARNING"] + " В quote можно запросить цену сверки двух строк."
+            if portal:
+                result["portal_search"] = portal
+                result["scope"] += " " + memory["PORTAL"]
         if name == "sergi_baptisms":
             result["scope"] += " " + find["SURNAME_SCOPE"]
             if len({r["number"][1:] for r, _ in hits}) < len(hits):

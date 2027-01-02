@@ -10,6 +10,27 @@ const tugBooks=[
  [1907,1909,324,1586,55],[1910,1911,329,1560,55],[1912,1913,330,1584,55],
  [1914,1915,335,1572,56],[1916,1917,337,1578,56],[1918,1919,340,1611,56],[1920,1921,341,1590,56]
 ];
+// ГАСО, ф. 6, оп. 15. Примеры из графы родителей за 1909 г., не перечень членов прихода.
+// Номер места: дело, лист (оборот), графа, номер, сканы родителей и восприемников.
+const tugExamples={
+ 4111:[326,7,"мужская",12,989971,989832],
+ 4113:[324,266,"мужская",82,983925,984043],
+ 4114:[326,5,"женская",17,989912,989812],
+ 4115:[324,239,"женская",24,984032,983978],
+ 4116:[324,238,"женская",18,984288,983696],
+ 4117:[324,244,"женская",33,983894,983720],
+ 4118:[324,235,"мужская",5,983980,983878],
+ 4119:[324,235,"женская",13,983980,983878],
+ 4120:[324,257,"мужская",53,983943,984331],
+ 4121:[324,236,"мужская",7,983631,983935],
+ 4124:[324,266,"женская",76,983925,984043],
+ 4125:[324,239,"женская",22,984032,983978],
+ 4127:[324,251,"женская",46,984304,983929],
+ 4128:[326,11,"мужская",17,989889,990131],
+ 4129:[324,269,"мужская",92,983634,983940],
+ 4130:[324,238,"женская",19,984288,983696]
+};
+const tugZavod=[1909,1912,326,1599,55];
 function tugulymGuide(input,year,through,kind){
  const last=through??year;
  if(!Number.isInteger(year)||!Number.isInteger(last)||year>last||year<1867||last>1921||!['birth','marriage','death'].includes(kind))return;
@@ -26,7 +47,8 @@ function tugulymGuide(input,year,through,kind){
   if(!atDate)return;
   if(!district){
    if(!/(?:^| )тугулымск(?:ая (?:волость|вол)|ий (?:район|р н))(?: |$)/.test(key))return;
-   const idx=tugPlaces.findIndex(name=>norm(name)===loc.replace(/^(?:д|деревня|пос|поселок) /,''));
+   const term=loc.replace(/^(?:д|деревня|пос|поселок) /,'').replace(/^вновь скородумская$/,'вновь скородум');
+   const idx=tugPlaces.findIndex(name=>norm(name)===term);
    if(idx<0||idx===15||idx===16)return;
    row=4110+idx;
   }
@@ -47,25 +69,44 @@ function tugulymGuide(input,year,through,kind){
    request:'Сначала уточните населённый пункт и его тип по семейному документу.',books:[]};
  }
  const entry='№ '+row+' · '+(village?'село ':row===4110?'посёлок ':station||[4122,4123].includes(row)?'':'деревня ')+tugPlaces[row-4110];
- const verified=row===4125||row===4115&&atDate;
+ const example=atDate?tugExamples[row]:undefined;
+ const zavod=example?.[0]===326;
+ const cross=row===4111;
  const books=station?[]:tugBooks.filter(([a,b])=>year<=b&&last>=a);
+ if(zavod){
+  if(!cross)books.length=0;
+  books.unshift(tugZavod);
+ }
  const period=year===last?String(year):year+'–'+last;
  let advice=entry+'. '+census+when;
  let note,request;
  if(station){
   advice+=' Станция Пермской железной дороги указана в пяти верстах от приходской церкви.';
-  note='Название прихода в этой строке не указано. Найдите в документе название церкви или сведения о службе на железной дороге. Сельскую книгу по одному названию выбирать рано.';
-  request='Прошу уточнить, какой приход обслуживал станцию Тугулым в '+period+' г. и где хранится его книга. В справочнике это станция № 4126, рядом отдельно указано село № 4125.';
+  note='В справочнике 1913 года те же пять вёрст указаны от села до станции. Расстояние не доказывает принадлежность к приходу. Проверьте название церкви, должность и место службы в семейном документе.';
+  request='Прошу уточнить по клировым ведомостям или списку приходских селений, какой приход обслуживал станцию Тугулым в '+period+' г. и где хранится его книга. В справочнике это станция № 4126, рядом отдельно указано село № 4125.';
+  add('Село и станция · выдержка из справочника 1913 года','https://sobory.ru/article/?object=65146');
+  add('Тюменский уезд · дороги и волости, карта 1907 года','https://etomesto.com/map-tumen_1907-uezd/');
  }else{
-  note=(village?'Проверьте книги села Тугулымского.':verified?'На листе за февраль 1909 года в графе родителей встречается эта деревня. Проверьте имена и даты.':'Приход деревни по списку не установлен. Книги села Тугулымского — направление для проверки.')+' Для села Тугулымского в списке указаны две церкви. Сверьте название прихода и наличие нужной части книги.';
+  note=village?'Начните с Христорождественской церкви села Тугулымского. Сверьте название прихода и наличие нужной части книги.':'Приход деревни по списку не установлен. Книги села Тугулымского — направление для проверки.';
   if(row===4122||row===4123)note='Уточните, к какой станции и приходу относилась казарма. Начните со сведений о службе и проверьте книги соседнего села.';
-  const proof=atDate&&kind==='birth'&&verified;
-  if(proof){
-   add('Февраль 1909 · родители, л. 239 об.',met+'images/984032/');
-   add('Тот же разворот · восприемники, л. 240',met+'images/983978/');
-   note+=' На развороте две Антонины. Сравните село в женской записи № 22 с деревней Журавлевой в № 24. Родители слева, восприемники справа.';
+  if(example){
+   const [id,leaf,gender,number,left,right]=example;
+   const church=zavod?'Заводо-Успенского':'Тугулымского';
+   const ref='Дело '+id+', л. '+leaf+' об., '+gender+' запись № '+number;
+   const section=kind==='marriage'?'о бракосочетавшихся':'об умерших';
+   if(!village)note='Начните с книги села '+church+'. '+ref+' — пример из графы родителей за 1909 год. Упоминание места не доказывает родство или принадлежность всей деревни к приходу.';
+   if(cross)note='Начните с дела 326 по селу Заводо-Успенскому. В деле 324 по селу Тугулымскому у семьи из Бочкарёвой прямо указан Заводо-Успенский приход. '+(kind==='birth'?'Сравните разные семьи в двух книгах.':'Проверьте также вторую книгу.');
+   if(kind==='birth'){
+    add('Д. '+id+' · родители, л. '+leaf+' об. · '+gender+' № '+number,met+'images/'+left+'/');
+    add('Д. '+id+' · восприемники, л. '+(leaf+1),met+'images/'+right+'/');
+    if(cross){
+     add('Д. 324 · приход родителей, л. 288 об. · женская № 113',met+'images/983688/');
+     add('Д. 324 · приход восприемников, л. 289',met+'images/984123/');
+    }
+    if(village||row===4115)note+=' В феврале на развороте две Антонины. Сравните село в женской записи № 22 с деревней Журавлевой в № 24. Родители слева, восприемники справа.';
+   }else note+=' Пример из раздела о рождениях. Для вашего события откройте часть «'+section+'».';
   }
-  for(const [a,b,id,viewer] of books)add('ГАСО, ф. 6, оп. 15, д. '+id+' · '+a+'–'+b,met+'cases/'+viewer+'/');
+  for(const [a,b,id,viewer] of books)add('ГАСО, ф. 6, оп. 15, д. '+id+' · '+(id===326?'Заводо-Успенское':'Тугулымское')+' · '+a+'–'+b,met+'cases/'+viewer+'/');
   for(const scan of new Set(books.map(x=>x[4])))add('Опись ГАСО · кадр '+scan,op+pages[scan-51]+'/');
   if(year<=1896&&last>=1895&&kind==='birth'){
    add('Дело 308 · начало 1896 года и декабрь 1895, л. 1 об.',met+'images/988816/');
@@ -75,7 +116,7 @@ function tugulymGuide(input,year,through,kind){
   request='Прошу проверить, к какому приходу относилось место «'+tugPlaces[row-4110]+'» в '+period+' г. Ориентир для проверки — ГАСО, ф. 6, оп. 15, '+books.map(x=>'д. '+x[2]).join(', ')+'. Сохранилась ли нужная часть книги?';
  }
  add(find,book);
- return {unsure:false,places,advice,note,sources,books,request,row};
+ return {unsure:false,places,advice,note,sources,books,request,row,example};
 }
 module.exports={tugulymGuide};
 if(require.main===module){
@@ -96,6 +137,30 @@ if(require.main===module){
   assert(!get('Тугулымская волость',1908));assert(!get('с. Тугулымское',1909,'birth',1908));
   assert(get('Тугулымское').sources.some(s=>s.url.endsWith('/984032/')));
   assert(!get('Тугулымское',1909,'death').sources.some(s=>s.url.endsWith('/984032/')));
+  const table=get('Тугулымская волость').places.map(place=>get(place));
+  assert.equal(table.filter(g=>g.example).length,16);
+  for(const g of table){
+   if(!g.example){assert(!g.sources.some(s=>s.url.startsWith('https://metriki.gaso-ural.ru/show/images/')));continue}
+   const [id,leaf,gender,number,left,right]=g.example;
+   assert.equal(g.books[0][2],id);
+   assert.equal(g.sources[0].url,'https://metriki.gaso-ural.ru/show/images/'+left+'/');
+   assert.equal(g.sources[1].url,'https://metriki.gaso-ural.ru/show/images/'+right+'/');
+   assert(g.sources[0].title.includes(gender+' № '+number)&&g.sources[1].title.includes('л. '+(leaf+1)));
+  }
+  for(const k of ['birth','marriage','death']){
+   const pick=s=>get(s+', Тугулымская волость',1909,k);
+   const b=pick('д. Бочкарёва');
+   assert.deepEqual(b.books.map(x=>x[2]),[326,324]);
+   assert.equal(b.sources.filter(x=>x.url.includes('/show/images/')&&x.url.includes('metriki.')).length,k==='birth'?4:0);
+   assert.deepEqual(pick('Цѣпошникова').books.map(x=>x[2]),[326]);
+   assert.deepEqual(pick('Вновь-Скородумская').books.map(x=>x[2]),[326]);
+   assert.deepEqual(pick('Вновь Скородум').books.map(x=>x[2]),[326]);
+   assert(!pick('Брюханова').example);
+   assert(!get('Бочкарева, Тугулымская волость',1910,k));
+   assert(!get('Бочкарёва',1909,k));
+   assert(!get('станция Тугулым',1909,k).books.length);
+  }
+  console.log('PASS 16 places with evidence, 2 books and 5 unresolved locations');
   console.log('PASS 21 places, 55 years, mixed periods and exclusions');
  }else{
   const result=place&&tugulymGuide(place,Number(year),end?Number(end):null,kind);

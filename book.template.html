@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@HASH@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Из книги в дерево · Верхние Серги, 1916</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#153e35;background:#f8f5eb;font:16px/1.53 system-ui,sans-serif}
+header{background:#123f36;color:#fff9ed}
+main,header div{width:min(1010px,91%);margin:auto}
+header div,nav,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header div{padding:16px 0}
+header span:first-child{font:23px Georgia,serif}
+header span+span{color:#ffdc9d}
+main{padding:32px 0 55px}
+h1,h2{font:normal clamp(34px,6vw,58px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:8px 0}
+h2{font-size:30px}
+p{margin:8px 0 15px}
+small,.sub{color:#4b655d;font-size:14px}
+.tag{color:#805120;font-size:13px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+nav,.actions{justify-content:flex-start;gap:9px}
+button,input,select{font:inherit;color:inherit;background:#fffef9;padding:10px 12px;border:1px solid #9faea2;border-radius:9px;min-width:0;max-width:100%}
+button{cursor:pointer;line-height:1.4}
+button:hover{background:#f8eaca}
+a{color:#145d50;text-underline-offset:4px}
+:focus-visible{outline:3px solid #b46518;outline-offset:3px}
+.filters{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:14px;margin:20px 0}
+label{font-weight:600;min-width:0}
+input,select{display:block;width:100%;margin-top:5px;font-weight:400}
+#hint{padding:13px 15px;border-left:3px solid #b98136;background:#f4ead6;overflow-wrap:anywhere}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:14px}
+article{background:#fffef8;border:1px solid #d5c9b0;border-radius:16px;padding:20px;overflow-wrap:anywhere;display:flex;flex-direction:column}
+article .actions{margin-top:auto;border-top:1px solid #d5c9b0;padding-top:14px}
+article button{background:#154f40;color:white}
+article button:hover{background:#216955}
+article p{white-space:pre-line}
+#more{margin-top:14px}
+#next{border-top:1px solid #c9c4af;margin-top:24px;padding-top:20px}
+#next p{max-width:77ch}
+#message{font-weight:600}
+@media(max-width:720px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#results{grid-template-columns:minmax(0,1fr)}article{padding:16px}}
+@media(max-width:400px){.filters{grid-template-columns:minmax(0,1fr)}main{padding:20px 0}nav button{padding:9px}}
+</style></head>
+<body><header><div><span>Моя родословная</span><span>Верхние Серги · 1916</span></div></header>
+<main><div class="tag">Введенская церковь · Крещения</div>
+<h1>Из книги в дерево</h1>
+<p>Выберите запись и сверьте родителей по скану. Ввод остаётся в браузере. Для поиска и сохранения файла интернет не нужен.</p>
+<nav aria-label="Примеры">
+<button id="pair">Две Анны</button><button id="demo">Семья Антонины</button><button id="reset">Все 354 записи</button>
+</nav>
+<div class="filters">
+<label>Ребёнок или №<input id="child" placeholder="Анна или Ж91" autocomplete="off" maxlength="70"></label>
+<label>Отец<input id="father" placeholder="Иван" autocomplete="off" maxlength="70"></label>
+<label>Мать<input id="mother" placeholder="Евдокия" autocomplete="off" maxlength="70"></label>
+<label>Рождение, ст. ст.<select id="date"><option value="">Любой день</option></select></label>
+</div>
+<p class="sub">Введите имя целиком. В книге Иван может быть Иоанном. Номер без буквы ищется в обоих рядах. Пустая графа означает, что прочитать имя не удалось. Фамилии отцов указаны предварительно в 136 строках.</p>
+<div aria-live="polite"><strong id="count"></strong><p id="hint" hidden></p></div>
+<div id="results"></div><button id="more" hidden>Ещё 10 записей</button>
+<p id="message" role="status"></p>
+<section id="next"><h2>Как перенести семью</h2>
+<p>Сохраните одну запись в Markdown. В <a id="open" href="https://moya-rodoslovnaya.ru/?from=github#sketch-text" rel="noopener noreferrer" target="_blank">конструкторе на сайте</a> нажмите «Открыть файл .md» и отметьте только сверенные имена. Ребёнок окажется в центре схемы. Ссылки и оговорки останутся в файле.</p>
+<p>Это предварительный указатель одной книги. Указатель и его скан дают одно свидетельство. Для связи со своей семьёй найдите ещё один документ. Сайт и просмотр сканов требуют интернета.</p>
+<p>Сложно разобрать свою строку? <a id="price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#sverka">Узнать цену ручной сверки</a>. Стоимость и срок согласуем заранее.</p>
+</section>
+<noscript>Для поиска откройте файл в браузере с включённым JavaScript. Пример для переноса лежит рядом в файле antonina.md.</noscript>
+</main>
+<script>
+'use strict';
+const data=@ROWS@,example=@EXAMPLE@;
+const by=id=>document.getElementById(id);
+const keys=['child','father','mother','date'];
+const norm=s=>s.trim().toLowerCase().replace(/ё/g,'е').replace(/ъ$/,'');
+const formatted=d=>d.split('-').reverse().join('.');
+for(const d of [...new Set(data.flatMap(r=>r.dates))].sort())by('date').add(new Option(formatted(d),d));
+function matches(r,q){
+ const no=q.child.replace(/^№\s*/,'').replace(/^m/,'м');
+ return (!q.child||r.names[0].includes(q.child)||[r.id.toLowerCase(),r.id.slice(1)].includes(no))&&
+  (!q.father||r.names[1].includes(q.father))&&(!q.mother||r.names[2].includes(q.mother))&&(!q.date||r.dates.includes(q.date));
+}
+function note(r){
+ if(r.id==='Ж36')return example;
+ const names=['Я — '+r.child];
+ if(r.father)names.push('Отец — '+r.father);
+ if(r.mother)names.push('Мать — '+r.mother);
+ return ['# Верхние Серги · '+r.id,'','## Для схемы','',...names,'','## Источники','',r.ref,r.url,...r.lines,'',
+ 'Сведения по предварительному указателю. Сверьте графу родителей по скану. Спорные имена родителей не включены в схему.',
+ 'Для подтверждения родства с вашей семьёй нужен независимый документ.',''].join('\n');
+}
+function save(r){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([note(r)],{type:'text/markdown;charset=utf-8'}));
+ a.download='Верхние Серги — '+r.id+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ by('message').textContent='Подготовлен файл '+r.id+'. В конструкторе выберите «Открыть файл .md».';
+}
+function add(parent,tag,text,cls){
+ const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;
+}
+function card(r){
+ const box=add(by('results'),'article','');
+ add(box,'div',r.id+' · Лист '+r.leaf,'tag');add(box,'h2',r.child);
+ add(box,'p','Отец — '+(r.father||'уточнить')+'\nМать — '+(r.mother||'уточнить'));
+ add(box,'p',r.lines.join('\n'),'sub');
+ const row=add(box,'div','','actions');
+ add(row,'button','Скачать '+r.id+' · MD').onclick=()=>save(r);
+ const link=add(row,'a','Скан ГАСО ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';
+}
+let hits=[],shown=0;
+function more(){
+ hits.slice(shown,shown+10).forEach(card);shown+=10;
+ by('more').hidden=shown>=hits.length;
+}
+function render(){
+ by('message').textContent='';
+ const q=Object.fromEntries(keys.map(k=>[k,norm(by(k).value)]));
+ hits=data.filter(r=>matches(r,q));shown=0;by('results').replaceChildren();
+ by('count').textContent='Подходит записей — '+hits.length;
+ const same=hits.length>1&&hits.every(r=>r.child===hits[0].child&&r.dates.length===1&&r.dates[0]===hits[0].dates[0]);
+ const field=same&&['mother','father'].find(k=>hits.every(r=>r[k])&&new Set(hits.map(r=>r[k])).size===hits.length);
+ by('hint').hidden=!same;
+ by('hint').textContent=field?'Сверьте по другому документу имя '+(field==='mother'?'матери':'отца')+'. '+hits.map(r=>r.id+' — '+r[field]).join('. ')+'.':same?'Имя и день рождения совпадают. Сравните родителей и другие записи семьи.':'';
+ more();
+}
+function load(values){
+ keys.forEach((k,i)=>by(k).value=values[i]||'');render();
+}
+keys.forEach(k=>by(k).oninput=render);
+by('pair').onclick=()=>load(['Анна','Иван','','1916-06-09']);
+by('demo').onclick=()=>load(['Ж36']);by('reset').onclick=()=>load([]);
+by('more').onclick=more;
+function openRow(){
+ const key=location.hash.slice(1).match(/^row-([mf])([1-9]\d{0,2})$/);
+ const id=key&&(key[1]==='m'?'М':'Ж')+key[2];
+ if(!id){by('pair').click();return}
+ if(!data.some(row=>row.id===id)){load([id]);return}
+ load([id]);
+ by('results').scrollIntoView({block:'nearest'});
+}
+openRow();
+window.addEventListener('hashchange',openRow);
+</script>
+</body></html>

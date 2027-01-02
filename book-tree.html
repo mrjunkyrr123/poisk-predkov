@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zp3sjHlu3DC/xRF7cHRo13Ri/zGLnUQ+oISialB3EFE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-agETbDYQHyPvwDrpN64e9kv4g0O5LJblIo5VvNZflaY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Из книги в дерево · Верхние Серги, 1916</title>
 <style>
 *{box-sizing:border-box}
@@ -128,6 +128,16 @@ function load(values){
 keys.forEach(k=>by(k).oninput=render);
 by('pair').onclick=()=>load(['Анна','Иван','','1916-06-09']);
 by('demo').onclick=()=>load(['Ж36']);by('reset').onclick=()=>load([]);
-by('more').onclick=more;by('pair').click();
+by('more').onclick=more;
+function openRow(){
+ const key=location.hash.slice(1).match(/^row-([mf])([1-9]\d{0,2})$/);
+ const id=key&&(key[1]==='m'?'М':'Ж')+key[2];
+ if(!id){by('pair').click();return}
+ if(!data.some(row=>row.id===id)){load([id]);return}
+ load([id]);
+ by('results').scrollIntoView({block:'nearest'});
+}
+openRow();
+window.addEventListener('hashchange',openRow);
 </script>
 </body></html>

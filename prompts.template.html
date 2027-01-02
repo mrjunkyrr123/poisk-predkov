@@ -44,6 +44,21 @@ textarea{width:100%;margin:12px 0 0;padding:12px;resize:vertical;font:16px/1.45 
 #detail p:last-child{border-bottom:0}
 #detail a{display:inline-block}#detail{padding:10px 16px}
 h1{font-size:clamp(35px,4.2vw,52px)}
+#pv-box{margin-top:20px;overflow-wrap:anywhere}
+#pv-box label{display:block;font-weight:bold;margin:16px 0 5px}
+#pv-box>label:first-child{margin-top:0}
+#pv-mode{display:block;max-width:100%;width:100%;font:16px Arial;color:var(--ink);background:white;padding:13px;border:1px solid var(--line);border-radius:8px}
+#pv-box details{margin:16px 0}
+#pv-box textarea{display:block;min-height:110px;margin-bottom:8px}
+#pv-status{font-weight:bold;margin:14px 0 0}
+#pv-status:empty{margin:0}
+#pv-lines{padding-left:24px}#pv-lines.long{max-height:26rem;overflow:auto}
+#pv-lines li{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line;font-size:16px}
+#pv-lines .inspect{color:#7b4219}
+#pv-box [hidden],#pv-box[hidden]{display:none}
+#pv-demo{margin:0 0 12px}
+#pv-status{scroll-margin:20px}
+
 </style></head>
 <body><header><div><a class="brand" href="#top">Моя родословная</a><a href="#svoy-zapros">Свой промпт ↓</a></div></header>
 <main id="top">
@@ -51,6 +66,7 @@ h1{font-size:clamp(35px,4.2vw,52px)}
 <div class="label">Верхние Серги · 1916 год · без интернета</div>
 <h1>Как проверить поиск предков с ИИ</h1>
 <p>Выберите одно из 86 заданий или <a href="#svoy-zapros">составьте запрос для своей семьи</a>. Для проверки достаточно этого файла. Чат с ИИ, сканы и услуги сайта открываются отдельно.</p>
+<p><a href="#dva-pavla">Сверить список из ИИ со своими выписками или книгой 1916 года ↓</a></p>
 <noscript>Для сверки ответов включите JavaScript. Четыре готовых задания ниже доступны без него.</noscript>
 <div class="grid"><div>
 <label for="case"><b>Шаг 1 · Выберите фамилию отца</b></label>
@@ -86,6 +102,39 @@ h1{font-size:clamp(35px,4.2vw,52px)}
 <button type="button" id="save-score" hidden>Скачать сверку · MD</button>
 </details>
 </section>
+<section id="dva-pavla" aria-labelledby="pv-title">
+<div class="label">Верхние Серги · август 1916 года</div>
+<h2 id="pv-title">Два Павла на одном скане. Кого нашёл ИИ?</h2>
+<p>В учебном ответе написано «Павел, № 102, отец Иоанн». <a id="pv-source" href="https://metriki.gaso-ural.ru/show/images/1343971/" target="_blank" rel="noopener noreferrer">Откройте разворот 50 об. — 51</a> и посмотрите на первую и последнюю мужские записи.</p>
+<button type="button" hidden id="pv-demo">Проверить пример из 3 строк</button>
+<details id="pv-key"><summary>Почему правильной ссылки мало</summary>
+<div class="records"><article><div class="label">М102 · 12 августа</div><span class="child">Павел</span>Отец <strong>Андрей</strong><br>Мать Параскева</article>
+<article><div class="label">М105 · 15 августа</div><span class="child">Павел</span>Отец <strong>Иоанн</strong><br>Мать Мария</article></div>
+<p>В учебном ответе у Павла из первой строки родители из последней. В колонке имён рядом с № 105 написано «Павел и Анфиса». У Анфисы отдельный женский номер 127. Буквы М и Ж добавлены в указателе, чтобы различать две колонки.</p>
+<small>ГАСО, ф. 6, оп. 11, д. 403. Введенская церковь. Даты рождения по старому стилю. Имена в современной записи.</small></details>
+<p>В указателе из 354 записей у 142 детей на том же развороте есть тёзка. Проверьте сразу весь список. Совпадение с выпиской само по себе не доказывает родство.</p>
+<div id="pv-box" class="box" hidden>
+<label for="pv-mode">С чем сравнить ответ</label>
+<select id="pv-mode"><option value="book">Верхние Серги · 1916</option><option value="own">Мои выписки из одной книги</option></select>
+<div id="pv-own" hidden>
+<label for="pv-base">Ваши проверенные строки</label>
+<small>Одна книга, один уникальный номер на запись. Последний столбец — ссылка или шифр с листом. Порядок столбцов в обеих таблицах одинаковый.</small>
+<textarea id="pv-base" rows="4" maxlength="160000" placeholder="М102 | Павел | Андрей | Параскева | лист 50 об." autocomplete="off" spellcheck="false"></textarea>
+</div>
+<details><summary>Как попросить ИИ подготовить список</summary>
+<p>Используй только приложенные выписки из одной книги. Верни по одной строке на запись без заголовков и пояснений. Разделяй пять полей знаком | в таком порядке — номер с буквой М или Ж, имя ребёнка, имя отца, имя матери, ссылка на скан или шифр с листом. Сохрани написание из источника, не добавляй фамилии и отчества. На месте пропуска поставь ?. Не объединяй людей.</p></details>
+<label for="pv-list">Ответ ИИ или строки из таблицы</label>
+<small>Номер | Ребёнок | Отец | Мать | Скан<br>Вставьте до 500 строк без заголовка. Подойдёт и табуляция. Для Верхних Серёг в конце укажите номер скана или ссылку ГАСО.</small>
+<textarea id="pv-list" rows="4" maxlength="160000" autocomplete="off" spellcheck="false" placeholder="М102 | Павел | Иоанн | Мария | 1343971"></textarea>
+<small>Сравнение работает без интернета. Сканы и запрос цены открываются на сайте. Строки остаются у вас. Не вставляйте закрытые ссылки и сведения о живых людях.</small>
+<div class="bar"><button type="button" id="pv-run">Сверить список</button><button type="button" class="alt" id="pv-reset" hidden>Очистить</button></div>
+<p role="status" id="pv-status"></p>
+<div hidden id="pv-out">
+<ol id="pv-lines"></ol>
+<button type="button" id="pv-save">Скачать сверку · MD</button>
+<p><b>Трудно прочитать строку?</b> Пришлите один снимок. Вручную сверим номер и имена родителей, укажем спорные буквы. Сначала согласуем цену и срок.</p>
+<a id="pv-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&amp;via=bookrow#sverka">Узнать цену сверки одной записи →</a>
+</div></div></section>
 <section id="svoy-zapros" aria-labelledby="plan-title">
 <div class="label">Для своей семьи · бесплатно</div>
 <h2 id="plan-title">Как искать с ИИ, если документов пока нет</h2>
@@ -277,6 +326,111 @@ el('checker').hidden=false;picker.selectedIndex=0;prepare();
 
  window.addEventListener('pagehide',clearAll);
  el('plan').hidden=false;
+})();
+(()=>{
+ const q=s=>el('pv-'+s),book=new Map();
+ // Embedded projection of archive-clues/references/sergi.tsv.
+ for(const row of /*BOOKROWS*/)book.set(row[0],row);
+ const fields=['номер','ребёнок','отец','мать','скан или лист'];
+ const demo='М102 | Павел | Иоанн | Мария | 1343971\nМ105 | Павел | Иоанн | Мария | 1343971\nЖ127 | Анфиса | Иоанн | Мария | 1343971';
+ const known='https://metriki.gaso-ural.ru/show/images/';
+ let report='';
+ const clean=t=>t.trim().replace(/ +/g,' ');
+ const norm=(x,i,own)=>{
+   if(!x||x==='?')return '';
+   if(i===4)return own?x:x.replace(/^https:\/\/metriki\.gaso-ural\.ru\/show\/images\/([0-9]+)\/?$/,'$1');
+   if(i===0)return own?x:x.replace(/^([МЖмжM])\s*([0-9]+)$/,(_,s,n)=>s.toUpperCase().replace('M','М')+n);
+   return x.toLowerCase();
+ };
+ const parse=(src,own)=>{
+   const rows=src.split(/\r\n?|\n|\u2028|\u2029/).filter(s=>s.trim());
+   if(rows.length>500)throw Error('Разделите таблицу на части до 500 строк.');
+   return rows.map(line=>{
+     const cells=(line.includes('\t')?line.split('\t'):line.trim().replace(/^\||\|$/g,'').split('|')).map((v,i)=>i===4?v.trim():clean(v));
+     if(cells.length!==5||cells.some(s=>s.length>500)||!norm(cells[0],0,own))return null;
+     cells[0]=norm(cells[0],0,own);return cells;
+   });
+ };
+ function reset(){
+   q('out').hidden=true;q('status').textContent=report='';q('lines').replaceChildren();
+   q('reset').hidden=!q('base').value&&!q('list').value;
+   q('demo').hidden=q('mode').value==='own'||!!q('list').value.trim();
+ }
+ function check(){
+   reset();
+   try{
+    const own=q('mode').value==='own',refs=own?new Map():book;
+    if(own){
+      for(const row of parse(q('base').value,true)){
+        if(!row||!norm(row[4],4,true))throw Error('Проверьте выписки. Нужны пять столбцов, включая номер и источник в каждой строке.');
+        if(refs.has(row[0]))throw Error('В выписках повторяется номер. Уточните номера в обеих таблицах.');
+        refs.set(row[0],row);
+      }
+      if(!refs.size)throw Error('Вставьте свои проверенные выписки в верхнее поле.');
+    }
+    const rows=parse(q('list').value,own);
+    if(!rows.length)throw Error(own?'Вставьте ответ в нижнее поле.':'Добавьте ответ или откройте пример с двумя Павлами.');
+    const counts=new Map();
+    for(const row of rows)if(row)counts.set(row[0],(counts.get(row[0])||0)+1);
+    let ok=0;
+    const items=rows.map((row,i)=>{
+      const ref=row&&refs.get(row[0]),notes=[];
+      if(!row)notes.push('Проверьте формат. Нужны номер и ещё четыре поля.');
+      else{
+        if(counts.get(row[0])>1)notes.push('Номер повторяется в ответе. Сравните все его строки.');
+        if(!ref)notes.push('Номера нет в выбранных выписках.');
+        else for(let j=1;j<=4;j++){
+          const a=norm(row[j],j,own),b=norm(ref[j],j,own);
+          if(!b)notes.push(fields[j]+' — в выписке пропуск, нужно проверить оригинал.');
+          else if(!a||a!==b)notes.push(fields[j]+' — в ответе «'+(row[j]||'?')+'», в выписке «'+ref[j]+'».');
+        }
+      }
+      if(!notes.length)ok++;
+      const desc=(row?row[0]+' · '+(row[1]||'?'):'Строка '+(i+1))+' — '+(notes.length?'проверить':'совпали все поля');
+      const detail=[desc,...notes,row&&notes.length?'Ответ — '+row.join(' | '):'',ref?'Выписка — '+ref.join(' | '):''].filter(Boolean).join('\n');
+      return {detail,issue:notes.length>0,href:ref&&!own?known+ref[4]+'/':'',id:ref&&!own&&!notes.length?ref[0]:''};
+    });
+    const summary='Строк — '+rows.length+'. Совпали без повторов — '+ok+'. Проверить — '+(rows.length-ok)+'.';
+    const md=['# Сверка списка',own?'По собственным выпискам.':'Верхние Серги, 1916. ГАСО, ф. 6, оп. 11, д. 403.',summary,'Номер | Ребёнок | Отец | Мать | Источник','Это проверка выписок. Родство и чтение оригинала требуют отдельной сверки.'];
+    q('lines').classList.toggle('long',items.length>5);
+    for(const item of items){
+      const li=document.createElement('li');
+      if(item.issue)li.className='inspect';
+      li.textContent=item.detail.split('\n').filter(l=>!l.startsWith('Ответ — ')).join('\n');
+      md.push(item.detail.split('\n').map(l=>'    '+l).join('\n'));
+      if(item.href){
+        const a=document.createElement('a');a.textContent='Открыть скан ↗';a.href=item.href;
+        a.target='_blank';a.rel='noopener noreferrer';
+        li.append('\n',a);md.push('[Скан ГАСО]('+item.href+')');
+      }
+      if(item.id){
+        const next=document.createElement('a');
+        next.textContent='Открыть '+item.id+' для схемы →';
+        next.href='../book-tree.html#row-'+(item.id[0]==='М'?'m':'f')+item.id.slice(1);
+        next.target='_blank';next.rel='noopener noreferrer';
+        li.append('\n',next);
+      }
+      q('lines').append(li);
+    }
+    report=md.join('\n\n')+'\n';
+    q('out').hidden=false;q('status').textContent=summary;
+    q('status').scrollIntoView({block:'start',behavior:'instant'});
+
+   }catch(e){q('status').textContent=e.message}
+ }
+ q('mode').onchange=()=>{q('own').hidden=q('mode').value!=='own';reset()};
+ q('base').oninput=q('list').oninput=reset;
+ q('reset').onclick=()=>{q('base').value=q('list').value='';reset();q('list').focus()};
+ q('demo').onclick=()=>{q('list').value=demo;check()};
+ q('run').onclick=check;
+ q('save').onclick=()=>{
+   if(!report)return;
+   const a=document.createElement('a');a.download='Сверка списка.md';
+   const url=URL.createObjectURL(new Blob([report],{type:'text/markdown;charset=utf-8'}));
+   a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
+ };
+ q('box').hidden=false;q('mode').onchange();
+ window.addEventListener('pageshow',()=>{if(!report)reset()});
 })();
 </script>
 </body></html>

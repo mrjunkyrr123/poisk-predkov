@@ -25,6 +25,8 @@
 !/test-archive-diff.py
 !/00-START.html
 !/book-tree.html
+!/book.template.html
+!/make-book.py
 !/antonina.md
 !/Для ИИ.md
 !/app.js

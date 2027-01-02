@@ -71,17 +71,19 @@ function loadIndex(){
   if(header!=='number\tbirth\tbaptism\tchild\tfather\tmother\tleaf\turl\tfather_surname')throw Error('Проверьте столбцы указателя');
   const seen=new Set();
   return lines.map(line=>{
-    const [id,,,,father,mother,leaf,url,name='']=line.split('\t');
+    const [id,,,child,father,mother,leaf,url,name='']=line.split('\t');
     if(!/^[МЖ][1-9]\d{0,2}$/.test(id)||seen.has(id)||!/^\d+$/.test(leaf)||
        !/^https:\/\/metriki\.gaso-ural\.ru\/show\/images\/\d+\/$/.test(url))throw Error('Проверьте номер, лист и адрес скана');
     seen.add(id);
-    return [id,father,mother,name,Number(leaf),url];
+    return [id,father,mother,name,Number(leaf),url,child];
   });
 }
 function build(rows){
   const source=fs.readFileSync(path.join(__dirname,'prompts.template.html'),'utf8');
   const code=[exercises.toString(),score.toString(),'const tasks=exercises('+JSON.stringify(rows).replace(/</g,'\\u003c')+');'].join('\n');
-  return source.replace('/*EXERCISES*/',()=>code);
+  const book=rows.map(([id,father,mother,,,url,child])=>[id,child,father,mother,url.split('/').at(-2)]);
+  return source.replace('/*EXERCISES*/',()=>code)
+    .replace('/*BOOKROWS*/',()=>JSON.stringify(book).replace(/</g,'\\u003c'));
 }
 module.exports={loadIndex,exercises,score,build};
 if(require.main===module){

@@ -6,7 +6,7 @@
 
 - **Фамилия и место** · [Запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)
 - **Фото записи** · [Сравнить два чтения](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=desk#sverit-skan)
-- **Старые карты** · [Сравнить две карты по ориентирам](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start#sravnit-karty) · [Файл для работы без сети](maps.html)
+- **Старые карты** · [Сравнить две карты по ориентирам](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=maps#sravnit-karty) · [Файл для работы без сети](maps.html)
 - **Дерево** · [Перенести GEDCOM из Familio, Famiry или «Древа Жизни»](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github&slot=start)
 
 **Сверка одной записи** · [Пример отчёта (PDF)](https://moya-rodoslovnaya.ru/assets/record-148.pdf?from=github&slot=start)
@@ -15,7 +15,9 @@
 
 [Прочитать имя на снимке](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghread&slot=start&via=letters#sverka) · [Проверить, кто кому родственник](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=kinproof#sverka)
 
-Для чтения имени приложите к письму фрагмент снимка. Для проверки родства укажите ссылку или шифр дела и лист. Закройте данные живых людей. Цену и срок согласуем до начала работы.
+Есть свой разбор или сравнение выписок в Markdown? Откройте «Проверить, кто кому родственник», нажмите «Выбрать шифр из файла .md» и добавьте одну запись. В письмо попадёт только выбранный шифр. Файл останется на вашем устройстве.
+
+Вместо файла можно указать ссылку или шифр дела и лист. Для чтения имени приложите к письму фрагмент снимка. Закройте данные живых людей. Цену и срок согласуем до начала работы.
 
 ### Попробовать на архивных примерах
 
@@ -434,7 +436,7 @@ python -X utf8 archive_diff.py first.md second.md -o changes.md
 
 1. Сохраните [30 учебных выписок в Markdown](ivan-ioann.md) кнопкой **Download raw file** на GitHub. Это предварительное чтение по [указателю](archive-clues/references/sergi.tsv).
 2. В [разборе выписок](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=reportmd#razbor-vydachi) нажмите «Открыть разбор .md» и выберите файл.
-3. В поле «Кого оставить в списке» введите `Иван Горин`, нажмите «Разобрать записи» и добавьте «Иоанн». Проверьте, что видны два номера и один разворот. Свой файл остаётся в браузере.
+3. В поле «Фильтр по имени» введите `Иван Горин`, нажмите «Разобрать записи» и добавьте «Иоанн». Проверьте, что видны два номера и один разворот. Свой файл остаётся в браузере.
 
 [Проверить ответ ИИ на 12 выписках](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github) · [Скачать весь репозиторий с исходниками](https://github.com/mrjunkyrr123/poisk-predkov/archive/refs/heads/main.zip)
 

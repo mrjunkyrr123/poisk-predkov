@@ -31,6 +31,7 @@ for(const [id,via] of [['without-file','gedname'],['before-price','gedprice'],['
 }
 let ticket=0;
 function reset(){
+ clearPersonalPlan();
  el('unpacked').hidden=true;el('save-ged').onclick=null;
  el('note-again').hidden=true;el('note-again').onclick=null;
  el('note-fix').hidden=true;el('note-lines').textContent='';
@@ -98,6 +99,100 @@ function showSergey(rows){
      el('sergey-next').hidden=false;
    };
  }
+}
+// Join by GEDCOM event line. Names and dates can repeat, including within a family.
+function indexEvents({people,ids,byId,offset}){
+ const owners=new Map();
+ for(const p of people){
+   for(const e of p.kids)if(['BIRT','CHR','BAPM','DEAT'].includes(e.tag))owners.set(e.line+offset,[byId.get(p.id)]);
+ }
+ for(const f of ids.values())if(f.tag==='FAM'){
+   const spouses=f.kids.filter(a=>a.tag==='HUSB'||a.tag==='WIFE').map(a=>byId.get(a.value)).filter(Boolean);
+   for(const e of f.kids)if(e.tag==='MARR')owners.set(e.line+offset,spouses);
+ }
+ return owners;
+}
+function clearPersonalPlan(){
+ el('for-one').hidden=true;el('for-one').open=false;
+ el('one-find').value='';el('one-find').oninput=null;
+ el('one-person').onchange=null;el('one-person').replaceChildren();
+ el('one-count').textContent='';
+ clearChoice();
+}
+function clearChoice(){
+ el('one-out').hidden=true;el('one-events').replaceChildren();
+ el('one-save').onclick=null;el('one-price').removeAttribute('href');
+}
+function personalPlan(plan,owners,people,marriages){
+ const grouped=new Map();
+ for(const row of plan.plans)for(const id of owners.get(row.line)||[]){
+   if(!grouped.has(id))grouped.set(id,[]);
+   grouped.get(id).push(row);
+ }
+ if(!grouped.size)return;
+ const normal=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+ const items=[];
+ for(const [i,{id,profile:p}] of people.entries()){
+   if(!grouped.has(id))continue;
+   const married=marriages.get(id);
+   const name=['№ '+(i+1),p.name,married?'в браке '+married:'',p.dates,p.place].filter(Boolean).join(' · ');
+   items.push({n:i+1,name,key:normal(name+' '+p.surname),rows:grouped.get(id)});
+ }
+ const menu=el('one-person'),find=el('one-find');
+ const price=via=>{
+   const url=new URL(el('before-price').href);
+   url.searchParams.set('via',via);
+   return url.href;
+ };
+ function choose(){
+   clearChoice();
+   const item=items.find(a=>a.n===Number(menu.value));
+   if(!item)return;
+   append('one-events','strong',item.name);
+   const link=(text,url)=>{
+     const a=append('one-events','a',text+' ↗');
+     a.href=tagged(url);a.target='_blank';a.rel='noopener noreferrer';
+   };
+   const show=row=>{
+     append('one-events','h3',ArchiveLookup.title(row));
+     append('one-events','small','Строка '+row.line+' в GEDCOM');
+     if(row.book){
+       append('one-events','p',ArchiveLookup.bookNote);
+       for(const hit of row.book){
+         append('one-events','p',ArchiveLookup.bookText(hit).join(' '));
+         link('Скан ГАСО',hit.scan);link('Сверить запись '+hit.id,hit.card);
+       }
+     }
+     append('one-events','p',row.note);
+     for(const source of row.sources)link(source.title,source.url);
+   };
+   item.rows.slice(0,3).forEach(show);
+   if(item.rows.length>3){
+     const more=append('one-events','button','Показать остальные события · '+(item.rows.length-3));
+     more.type='button';
+     more.onclick=()=>{more.remove();item.rows.slice(3).forEach(show)};
+   }
+   el('one-price').href=price('gedperson');
+   el('one-save').onclick=()=>{
+     const md=ArchiveLookup.markdown({plans:item.rows,priority:[],unclear:new Map()},false)
+       .replace('# План поиска по дереву','# План поиска · карточка № '+item.n)
+       .replace(/https:\/\/moya-rodoslovnaya\.ru\/poisk-predkov\.html\?(?:kit=10&)?from=\w+#sverka/,price('gedpersonfile'));
+     download('План поиска '+item.n+'.md',tagged(md.replaceAll('?from=gedcom','?from=move')),'text/markdown;charset=utf-8');
+   };
+   el('one-out').hidden=false;
+ }
+ function filter(){
+   clearChoice();
+   const term=normal(find.value),number=/^№?\s*(\d+)$/.exec(term);
+   const rows=items.filter(a=>number?a.n===Number(number[1]):term.split(/\s+/).every(t=>a.key.includes(t)));
+   el('one-count').textContent='Карточек с источниками · '+rows.length+' из '+items.length;
+   const fragment=document.createDocumentFragment();
+   fragment.append(new Option('Выберите человека',''));
+   for(const item of rows)fragment.append(new Option(item.name,String(item.n)));
+   menu.replaceChildren(fragment);menu.disabled=!rows.length;
+   if(rows.length===1){menu.selectedIndex=1;choose()}
+ }
+ el('for-one').hidden=false;find.oninput=filter;menu.onchange=choose;filter();
 }
 function showRows(plan,pair,trio){
  const rows=plan.plans.filter(r=>r.book);
@@ -446,7 +541,11 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
    const text=file?Transfer.decode(buffer):trio?sergeyExample:demo?drevoExample:pair?comparison:branch==='roles'?roleExample:branch==='sheet'?FamilySheet.example():branch==='quay'?qualityExample:branch?branchExample:
      mediaDemo;
    if(ticket!==current)return;
-   const {changes,warnings,counts,lineage,attachments,marriages,reviews}=await Transfer.convert(text,Lineage.index);
+   let owners;
+   const {changes,warnings,counts,lineage,attachments,marriages,reviews}=await Transfer.convert(text,index=>{
+     if(file)owners=indexEvents(index);
+     return Lineage.index(index);
+   });
    if(ticket!==current)return;
    const {people,links}=changes;
    const sample=repair==='sample',own=!!file&&!sample;
@@ -481,6 +580,7 @@ async function run(file,pair=false,branch=false,demo=false,trio=false,repair='')
    try{
      const plan=ArchiveLookup.outline(text);
      showRows(plan,pair,trio);
+     if(own)personalPlan(plan,owners,people,marriages);
      if(plan.plans.length)append('lookup','p','Событий с подсказками — '+plan.plans.length+'. Подбор по месту и дате не подтверждает родство.');
      for(const r of plan.plans.slice(0,3)){
        const link=append('lookup','a',ArchiveLookup.title(r)+' ↗');

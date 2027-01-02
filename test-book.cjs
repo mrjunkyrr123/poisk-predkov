@@ -73,3 +73,19 @@ for(const child of ['Клавдия','Пелагия']){
  assert.match(lookup.markdown(lookup.outline(sample),false),/Клавдия.+Пелагия/);
 }
 console.log('PASS',tests,'lookups from public index, including',ambiguous,'ambiguous input cases, adoption, private fields, controls');
+
+// Assert equality, not just inclusion. A stale date can point to an unrelated family.
+let dayChecks=0;
+for(const [tag,style,col] of [['BIRT','JULIAN',5],['CHR','JULIAN',6],['BIRT','GREGORIAN',7],['BAPM','GREGORIAN',8]]){
+ for(let d=Date.UTC(1915,11,1);d<Date.UTC(1917,0,14);d+=86400000){
+   const iso=new Date(d).toISOString().slice(0,10);
+   const [y,m,day]=iso.split('-');
+   const label='@#D'+style+'@ '+Number(day)+' '+'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[Number(m)-1]+' '+y;
+   const file=pair.replace('1 NAME Алексей\n','').replace('1 BIRT','1 '+tag).replace('19 FEB 1916',label);
+   const expected=[...new Set(rows.filter(r=>r[col]===iso).map(r=>r[10]))].sort();
+   const links=lookup.outline(file).plans.flatMap(r=>r.sources.map(s=>s.url)).filter(s=>s.includes('/show/images/')).sort();
+   assert.deepEqual(links,expected,tag+' '+label);
+   dayChecks++;
+ }
+}
+console.log('PASS',dayChecks,'date-only controls, exact sets of matching scans');

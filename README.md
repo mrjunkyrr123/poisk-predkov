@@ -1,14 +1,28 @@
 # Поиск предков с ИИ · GEDCOM, Familio, Famiry и MCP
 
-Проверьте семейную историю по архивным документам. Бесплатные примеры открываются на телефоне без регистрации.
-
 ## За минуту
 
-- **[Где похоронен боец? Проверить два документа](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#gde-pohoronen)**. Дидерсдорф и Корнево встречаются в записях одного имени. В Книге Памяти рядом стоят два полных тёзки. [Как сверить строки без установки](#burial).
-- **[Сравнить две записи 1916 года](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=alexdemo#dva-alekseya)**. Два Алексея родились в один день. Какую запись проверить первой, если родителей звали Николай и Анна?
-- **[Фамилия пропущена. Как найти Агриппину?](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh95)** [Повторить поиск с ИИ](MCP.md#babkin).
-- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. В указателе 6 195 строк по 12 уездам. [Посмотрите пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или введите своё название. Сохраните сравнение в Markdown, чтобы вернуться к выбранному делу по ссылке.
-- **[Узнать девичью фамилию матери по двум книгам](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#books-table)**. Нажмите «Пример из двух книг». В какой паре совпали все пять полей, а где два разных отчества? Подставьте свои таблицы и сохраните варианты в Markdown.
+Бесплатно и без регистрации.
+
+- **Фамилия и место** · [Запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)
+- **Фото записи** · [Сравнить два чтения](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=desk#sverit-skan)
+- **Дерево** · [Перенести GEDCOM из Familio, Famiry или «Древа Жизни»](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github&slot=start)
+
+**Сверка одной записи** · [Пример отчёта (PDF)](https://moya-rodoslovnaya.ru/assets/record-148.pdf?from=github&slot=start)
+
+Узнать цену и срок по почте
+
+[Прочитать имя на снимке](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=ghread&slot=start&via=letters#sverka) · [Проверить, кто кому родственник](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=kinproof#sverka)
+
+Для чтения имени приложите к письму фрагмент снимка. Для проверки родства укажите ссылку или шифр дела и лист. Закройте данные живых людей. Цену и срок согласуем до начала работы.
+
+### Попробовать на архивных примерах
+
+- **[Два Алексея родились в один день](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=alexdemo#dva-alekseya)**. Найдите сына Николая и Анны.
+- **[Где похоронен боец?](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#gde-pohoronen)** Сравните Дидерсдорф и Корнево. [Как сверить строки](#burial).
+- **[Как найти Агриппину без фамилии?](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#zapis-zh95)** [Повторить поиск с ИИ](MCP.md#babkin).
+- **[Найти дело в РГАДА по деревне](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada&slot=start)**. [Пример села Покровского](https://moya-rodoslovnaya.ru/revizskie-skazki-rgada.html?from=ghrgada#primer-5331) или своё название. В указателе 6 195 строк по 12 уездам.
+- **[Узнать девичью фамилию матери по двум книгам](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#books-table)**. Сравните пять полей в примере или подставьте свои таблицы.
 - **[Найти венчание по именам супругов](https://moya-rodoslovnaya.ru/rasshifrovka-metricheskih-knig.html?from=ghread#para1916)**. Два Василия женились на двух Наталиях. Какую запись проверить, если невесте было 20 лет?
 
   <details>
@@ -20,15 +34,13 @@
 
   </details>
 
-- **[Составить запрос для ИИ](https://moya-rodoslovnaya.ru/poisk-predkov-s-ii.html?from=github&slot=start#svoy-zapros)** по фамилии и месту. Попросите ссылки на документы и сверьте ответ с оригиналами.
-- **[Перенести дерево из Familio, Famiry или «Древа Жизни»](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github)** через GEDCOM. Есть и [перенос из люди.json](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#people-json).
-- **[Скачать одиннадцать инструментов](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github&slot=start)** для работы без интернета · ZIP, 300 КБ. Распакуйте архив целиком и откройте `00-START.html`. Для пробы есть вымышленное дерево `example.ged` и две выписки для сравнения, `first.md` и `second.md`. Нейросеть в комплект не входит.
+### Для работы на компьютере
+
+[Скачать 11 инструментов для работы без интернета](https://moya-rodoslovnaya.ru/assets/poisk-offline.zip?from=github&slot=start) · ZIP, 300 КБ. Распакуйте архив целиком и откройте `00-START.html`. Внутри вымышленное дерево `example.ged` и две выписки для сравнения, `first.md` и `second.md`. Для доступа к сканам нужен интернет. Нейросеть в комплект не входит.
 
 **Codex и Claude Code** · [Установить навык](MCP.md#install) · [Подключить MCP](MCP.md) · [Пример задания](<Для ИИ.md>)
 
-**Нужна помощь с документом?** [Узнать цену и срок ручной сверки одной записи](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github&slot=start&via=kinproof#sverka). Подойдёт фрагмент с нужной строкой. Условия согласуем до начала работы.
-
-Храните семейные файлы у себя. Для поиска по сканам нужен интернет. Перед отправкой запроса в чат уберите данные живых людей.
+Сравнение двух чтений выполняется на вашем устройстве. Перед отправкой запроса в чат уберите данные живых людей.
 
 <details>
 <summary>Как сравнить две таблицы без интернета</summary>

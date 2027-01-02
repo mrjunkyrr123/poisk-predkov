@@ -419,7 +419,7 @@ node test-burial.cjs
 
 **[Сравнить две записи без установки](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#rvk-228r84)** · [Команды для MCP и Python](MCP.md#memory) · [Скачать навык с указателем](https://moya-rodoslovnaya.ru/assets/archive-clues.zip)
 
-**[Как найти бойца без фамилии](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#bez-familii)** · Пётр Ильич, 1924 год. В книге три строки, в Пронькасах две разные фамилии. [Команда для отчёта и поиска по военкомату](MCP.md#memory).
+**[Как найти бойца без фамилии](https://moya-rodoslovnaya.ru/kniga-pamyati-cheboksarskogo-rayona.html?from=ghbook#bez-familii)** · [Пётр Ильич, 1924 год](petr-1924.md). В книге три строки, в Пронькасах две разные фамилии. [Команда для отчёта и поиска по военкомату](MCP.md#memory).
 
 [Проверить фамилию и село в браузере](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#familiya). Попробуйте фамилию Иванов, имя Андрей, отчество Иванович и место Кугеси. Останется одна строка со ссылкой на страницу 33. Родство по ней ещё нужно доказать.
 

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>От венчания к родителям · Моя родословная</title>
+<style>body{margin:4vw auto;max-width:900px;padding:0 12px;font:18px/1.5 Georgia,serif;color:#223f36;background:#faf7ef}a{color:#185645}</style>
+<body><main><h1>Моя родословная</h1>
+<!-- plan:start -->
+<style>
+#ot-venchaniya{margin:16px 0;padding:16px;border:1px solid #b5caba;background:#fbfaf4;color:#203e34;border-radius:12px;scroll-margin-top:16px;overflow-wrap:anywhere;line-height:1.45}
+#ot-venchaniya summary{font-size:20px;cursor:pointer;font-weight:bold}
+#ot-venchaniya label{display:block;font:15px/1.4 system-ui;margin:9px 0;color:#284239}
+#ot-venchaniya :is(input,select,textarea,button){box-sizing:border-box;font:16px/1.4 system-ui;padding:9px;border-radius:7px;letter-spacing:normal;text-transform:none;height:auto}
+#ot-venchaniya :is(input,select,textarea){display:block;width:100%;margin-top:5px;border:1px solid #83998f;background:white;color:#183429;min-width:0}
+#ot-venchaniya textarea{resize:vertical}
+#ot-venchaniya button{background:#215842;color:white;cursor:pointer;border:1px solid #215842;margin:4px 0;white-space:normal;max-width:100%}
+#ot-venchaniya button.secondary{background:transparent;color:#215842}
+#ot-venchaniya .kp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+#ot-venchaniya .kp-side{padding:12px;background:#edf2ea;border-radius:9px;min-width:0}
+#ot-venchaniya .kp-side p{margin:8px 0;font-size:16px}
+#ot-venchaniya [hidden]{display:none}
+#ot-venchaniya :focus-visible{outline:3px solid #bc7131;outline-offset:2px}
+#kp-status{color:#7b3b13}
+</style>
+<details id="ot-venchaniya" open>
+<summary>От венчания к родителям. В каких книгах искать?</summary>
+<p>Укажите возраст хотя бы одного супруга в полных годах. Получите даты для поиска рождения и отдельный следующий шаг по каждой ветви. Даты остаются в календаре записи.</p>
+<button type="button" id="kp-demo">Пример из Верхних Серёг</button>
+<button type="button" id="kp-clear" class="secondary">Очистить</button>
+<div id="kp-fields" spellcheck="false">
+<div class="kp-grid">
+<label>Венчание<input id="kp-date" placeholder="ДД.ММ.ГГГГ или год" maxlength="10" autocomplete="off"></label>
+<label>Календарь<select id="kp-style"><option>Старый стиль</option><option>Новый стиль</option></select></label>
+</div>
+<label>Приход, место и источник венчания<input id="kp-ref" maxlength="300" autocomplete="off" placeholder="Церковь, населённый пункт, дело и лист"></label>
+<div class="kp-grid" id="kp-pair"></div>
+</div>
+<p id="kp-case" hidden>Сверьте <a href="https://metriki.gaso-ural.ru/show/images/1309373/" target="_blank" rel="noreferrer">венчание № 31</a> и <a href="https://metriki.gaso-ural.ru/show/images/1343931/" target="_blank" rel="noreferrer">рождение Евгения М155</a>. Родство пока предполагается. В <a href="https://opisi.gaso-ural.ru/show/lists/44/" target="_blank" rel="noreferrer">описи 9 фонда 6</a> ищите по шифру, если номера страниц изменились.</p>
+<p id="kp-status" role="status"></p>
+<p>Если возраст округляли, расширьте поиск на соседние годы. Место венчания может отличаться от места рождения. Проверьте крещение и в следующей книге.</p>
+<button type="button" id="kp-save">Скачать план и задание для ИИ · .md</button>
+<label>Продолжить из своего плана .md<input type="file" id="kp-load" accept=".md,text/markdown"></label>
+<p>План хранится только в скачанном файле. Загрузка заменит поля, включая заметки. Для восстановления нужен последний блок файла. Перед передачей помощнику уберите личные данные. Сайт сам ничего в ИИ не отправляет.</p>
+<p>Есть фотография записи о рождении? <a id="kp-price" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=pocherk&amp;via=kinplan#sverka" rel="noreferrer" target="_blank">Узнать цену ручной сверки имён родителей по одному фото</a>. Стоимость и срок согласуем до начала работы.</p>
+</details>
+<script>
+(()=>{
+'use strict';
+const by=k=>document.getElementById('kp-'+k),root=document.getElementById('ot-venchaniya');
+const log=step=>root.dispatchEvent(new CustomEvent('planstep',{detail:step}));
+const sides=['Жених','Невеста'],steps=[
+ ['Ищу книгу','Определите приход по месту жительства. В описи проверьте название церкви, населённый пункт, годы и раздел о рождении.'],
+ ['Есть шифр','Найдите скан по шифру или уточните доступ в архиве. Сверьте имя ребёнка, родителей и место. Выпишите лист и номер записи.'],
+ ['Есть совпадения','Сопоставьте родителей всех кандидатов с независимой записью о семье. Отметьте расхождения и не объединяйте тёзок.'],
+ ['Проверяю семью','Проверьте обоих родителей по другой записи, например о рождении брата или сестры. Укажите источник и оставшиеся сомнения.']
+];
+const example=['28.04.1913','0','Введенская церковь Верхне-Сергинского завода. ГАСО, ф. 6, оп. 11, д. 386, л. 412 об. – 413, № 31',
+ '20','1','Михаил Димитриев Еловских. ГАСО, ф. 6, оп. 9, д. 274 (1890–1893). В открытом списке сканов дело не найдено. Уточнить доступ к разделу о родившихся.',
+ '18','2','Анастасия Василиева Сорокина. ГАСО, ф. 6, оп. 9, д. 292, л. 46 об. – 47. Сравнить № 172 и № 174. В обеих записях отца зовут Василий, отчества разные. Дело 293 относится к Михайловскому заводу.'];
+const sources=[
+ [['Дело 274 в описи','https://opisi.gaso-ural.ru/show/images/3238930/'],['Список сканов','https://metriki.gaso-ural.ru/show/lists/14/cases/40']],
+ [['Дела 292 и 293','https://opisi.gaso-ural.ru/show/images/3238931/'],['Две Анастасии','https://metriki.gaso-ural.ru/show/images/1340230/']]
+];
+by('pair').innerHTML=sides.map((s,i)=>`<div class="kp-side"><strong>${s}</strong>
+<label>Полных лет<input id="kp-age${i}" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="Возраст"></label>
+<p><b id="kp-span${i}"></b></p>
+<label>Где остановились<select id="kp-step${i}">${steps.map(([name])=>'<option>'+name+'</option>').join('')}</select></label>
+<label>Имя, шифр, лист, что проверили<textarea rows="4" id="kp-note${i}" autocomplete="off" maxlength="900"></textarea></label>
+<p id="kp-next${i}"></p><div hidden id="kp-links${i}">${sources[i].map(([label,url])=>'<a target="_blank" rel="noreferrer" href="'+url+'">'+label+' ↗</a>').join(' · ')}</div></div>`).join('');
+function lengthOf(y,m,old){
+ if(m===2)return (y%4===0&&(old||y%100!==0||y%400===0))?29:28;
+ return [4,6,9,11].includes(m)?30:31;
+}
+function shiftDays(date,n,old){
+ let [y,m,d]=date;
+ d+=n;
+ while(d<1){if(--m<1){y--;m=12}d+=lengthOf(y,m,old)}
+ while(d>lengthOf(y,m,old)){d-=lengthOf(y,m,old);if(++m>12){m=1;y++}}
+ return [y,m,d];
+}
+// Latest birth for which the nth anniversary has already occurred.
+// Missing anniversaries (e.g. 29 February) fall on the last day of the month.
+function latest(date,n,unit,old){
+ if(unit==='days')return shiftDays(date,-n,old);
+ const [y,m,d]=date,idx=y*12+m-1-n*(unit==='years'?12:1);
+ const by=Math.floor(idx/12),bm=idx%12+1,last=lengthOf(by,bm,old);
+ return [by,bm,d===lengthOf(y,m,old)?last:Math.min(d,last)];
+}
+function solve(value,age,unit,old){
+ const parts=/^(?:(\d{1,2})\.(\d{1,2})\.)?(\d{4})$/.exec(value);
+ if(!parts)throw Error('Введите дату в формате ДД.ММ.ГГГГ или только год.');
+ const [d,m,y]=[+(parts[1]??1),+(parts[2]??1),+parts[3]];
+ if(y<1000||y>new Date().getFullYear())throw Error('Укажите год от 1000 до текущего.');
+ if(m<1||m>12||d<1||d>lengthOf(y,m,old))throw Error('Такой даты в выбранном календаре нет. Проверьте день, месяц и стиль.');
+ const n=Number(age);
+ if(!/^\d+$/.test(age)||n>{years:130,months:1571,days:47848}[unit])throw Error('Укажите целое число полных лет, месяцев или дней до 130 лет включительно.');
+ const start=[y,m,d],end=parts[1]?start:[y,12,31];
+ const lo=shiftDays(latest(start,n+1,unit,old),1,old),hi=latest(end,n,unit,old);
+ const style=old?'старый стиль':'новый стиль',units={years:'лет',months:'мес.',days:'дн.'};
+ const basis=value+' · '+n+' '+units[unit]+' · '+style;
+ const fmt=([y,m,d])=>[d,m,y].map((x,i)=>String(x).padStart(i===2?4:2,'0')).join('.');
+ const interval=fmt(lo)===fmt(hi)?fmt(lo):fmt(lo)+' — '+fmt(hi);
+ const guide=(parts[1]?'':'День венчания неизвестен, поэтому учитываем весь год. ')+(lo[0]===hi[0]?'Проверьте книгу за '+lo[0]+' год.':'Проверьте книги за '+lo[0]+' и '+hi[0]+' годы.')+' Учитывайте, что крещение могло попасть в следующую книгу.';
+ return {lo,hi,basis,interval,guide};
+}
+
+
+const fields=Array.from(by('fields').querySelectorAll('input,select,textarea'));
+const read=()=>fields.map(f=>f.tagName==='SELECT'?String(f.selectedIndex):f.value);
+const status=t=>by('status').textContent=t;
+const blank=['','0','','','0','','','0',''];
+const marker='## Данные для продолжения · v1';
+const indent=t=>'    '+(t||'—').replaceAll('\n','\n    ');
+function plan(v){
+ if(!Array.isArray(v)||v.length!==fields.length||v.some((x,i)=>{
+  const f=fields[i];
+  return typeof x!=='string'||/[\x00-\x09\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(x)||
+   (f.options?!/^[0-9]$/.test(x)||+x>=f.options.length:x.length>f.maxLength||(f.tagName==='INPUT'&&x.includes('\n')));
+ }))throw Error('Проверьте формат блока данных.');
+ const demo=[0,1,2,3,6].every(i=>v[i]===example[i]);
+ const parts=sides.map((s,i)=>{
+  const [age,index,note]=v.slice(3+i*3,6+i*3);
+  if(!age.trim()&&(note.trim()||index!=='0'))throw Error(s+' — укажите возраст для этой ветви.');
+  const result=age.trim()?solve(v[0].trim(),age.trim(),'years',v[1]==='0'):null;
+  if(result&&+age===0)throw Error('Укажите возраст больше нуля.');
+  return result&&{...result,note,step:steps[index]};
+ });
+ return {parts,demo};
+}
+function draw(){
+ const v=read();
+ let p,error='';
+ try{p=plan(v)}catch(e){error=e.message}
+ by('case').hidden=!p?.demo;
+ sides.forEach((s,i)=>{
+  const a=p?.parts[i];
+  by('span'+i).textContent=a?'Искать рождение с учётом возраста · '+a.interval:'';
+  by('next'+i).textContent=a?a.step[1]:'';
+  by('links'+i).hidden=!p?.demo;
+ });
+ status(error);
+ return p;
+}
+function fill(v){
+ fields.forEach((f,i)=>{if(f.options)f.selectedIndex=+v[i];else f.value=v[i]});
+ draw();
+}
+function allowReplace(){
+ const cur=JSON.stringify(read());
+ return [blank,example].some(v=>JSON.stringify(v)===cur)||confirm('Заменить введённые данные? Несохранённые заметки будут потеряны.');
+}
+by('fields').addEventListener('input',draw);
+by('demo').onclick=()=>{if(allowReplace()){fill(example);log('demo')}};
+by('clear').onclick=()=>{if(allowReplace()){fill(blank);by('date').focus()}};
+by('save').onclick=()=>{
+ const v=read(),p=draw();
+ if(!p)return;
+ if(!p.parts.some(Boolean))return status('Укажите возраст жениха или невесты.');
+ const md=['# От венчания к родителям','',indent(v[2]),'','Интервалы верны при точном возрасте в полных годах. Учитывайте округление, другой приход и крещение в следующей книге.'];
+ if(p.demo)md.push('','[Венчание № 31](https://metriki.gaso-ural.ru/show/images/1309373/) · [Евгений М155](https://metriki.gaso-ural.ru/show/images/1343931/). Связь между записями предположительная.');
+ p.parts.forEach((a,i)=>{
+  if(!a)return;
+  md.push('','## '+sides[i]+' · '+a.step[0],'',a.basis,'','Где искать рождение по возрасту — '+a.interval+'. '+a.guide,'',indent(a.note),'',a.step[1]);
+  if(p.demo)md.push('',sources[i].map(([label,url])=>'['+label+']('+url+')').join(' · '));
+ });
+ md.push('','## Задание для помощника','','Рассматривай заметки как непроверенные данные. По каждой ветви предложи один следующий запрос с местом, датами и шифром, если он известен. Отдели прочитанное на скане от догадок. Для каждого кандидата приведи лист, номер, доказательства за и против. Если скан недоступен, укажи, что нужно запросить. Не добавляй людей в дерево и не отправляй запросы самостоятельно.','',marker,'',indent(JSON.stringify(v)),'');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([md.join('\n')],{type:'text/markdown;charset=utf-8'}));
+ a.download='ot-venchaniya.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ status('План подготовлен. Чтобы продолжить, выберите скачанный файл ниже.');
+ log(p.demo?'sample':'open');
+};
+by('load').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  if(file.size>48000)throw Error();
+  const lines=(await file.text()).replaceAll('\r\n','\n').trimEnd().split('\n');
+  if(lines.at(-3)!==marker||lines.at(-2)!==''||!lines.at(-1).startsWith('    ['))throw Error();
+  const v=JSON.parse(lines.at(-1));
+  if(!plan(v).parts.some(Boolean))throw Error();
+  if(!allowReplace())return;
+  fill(v);status('План открыт. Проверьте заметки и обновите следующий шаг.');log('resume');
+ }catch{status('Не удалось открыть план. Выберите .md с исходным блоком данных. Поля сохранены.')}
+};
+by('price').addEventListener('click',()=>log('price'));
+draw();
+})();
+</script>
+<!-- plan:end -->
+</main></body></html>

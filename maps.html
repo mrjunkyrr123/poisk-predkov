@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Сверка двух карт · Моя родословная</title>
+<style>
+*{box-sizing:border-box}body{max-width:940px;padding:0 16px;margin:auto;background:#faf9f2;color:#233e34;font:17px/1.5 system-ui}a{color:#165b49}summary{cursor:pointer;font-weight:600}small{display:block;color:#546259}button{padding:10px 15px;border:1px solid #476a55;background:white;color:#204332;border-radius:8px;font:inherit;cursor:pointer;margin:8px 8px 8px 0}button:disabled{opacity:.55}button.primary{color:white;background:#225643}details details{background:white;padding:16px;border:1px solid #ddd;border-radius:10px;margin-top:16px}
+</style>
+<main><details open id="sravnit-karty"><summary>Моя родословная · без подключения к сети</summary><div id="cm-root"></div></details></main>
+<script>// Two-point similarity alignment. Only the optional third pair is independent.
+(()=>{
+'use strict';
+const by=id=>document.getElementById('cm-'+id),root=by('root');
+const home='https://moya-rodoslovnaya.ru/poisk-predkov.html';
+const offline=location.protocol==='file:'||!document.getElementById('route');
+const track=e=>{if(!offline&&typeof countEvent==='function')countEvent('map_'+e)};
+const jump=hash=>(offline?home+'?from=github':'')+'#'+hash;
+root.innerHTML=`
+<h2>Сравнить две карты</h2>
+<p>Выберите старую и современную карты одной местности. На каждой отметьте одни и те же два ориентира в одном порядке. Подойдут сохранившиеся здания или перекрёстки в разных концах участка.</p>
+<small>PNG или JPEG до 15 МБ и 30 млн пикселей. Файлы остаются в браузере. Удобнее взять фрагменты с подписями. Масштаб и поворот могут отличаться.</small>
+<div id="cm-inputs"></div>
+<div class="yr-buttons"><button type="button" class="secondary" id="cm-undo" disabled>Отменить точку</button><button type="button" class="secondary" id="cm-clear">Очистить карты</button></div>
+<p role="status" id="cm-message"></p>
+<div id="cm-result" hidden>
+<label for="cm-alpha">Видимость старой карты · <output id="cm-opacity">50%</output></label>
+<input id="cm-alpha" type="range" min="0" max="100" step="1" value="50">
+<canvas id="cm-overlay" aria-label="Совмещение карт. Отметьте интересующее место на современной карте."></canvas>
+<p id="cm-test"></p><p id="cm-target" aria-live="polite"></p>
+<button type="button" class="primary" id="cm-save">Скачать сверку · Markdown</button>
+<small>В файле будут положения точек и задание для ИИ. Сами снимки и их названия в файл не входят.</small>
+</div>
+<details id="cm-example"><summary>Пример · два Тугулыма и остановка «2083 км»</summary>
+<p>На <a href="https://varvar.ru/top/o-41/o-41-XXIX.html" target="_blank" rel="noopener noreferrer">листе O-41-XXIX</a> найдите железную дорогу чуть выше середины листа, правее центра. Местность показана на 1981 год, карта издана в 1986 году.</p>
+<figure id="cm-fig"><svg viewBox="0 0 360 162" role="img" aria-label="Схема с запада на восток. Станция Тугулым западнее остановки 2083 км. Посёлок Тугулым юго-восточнее остановки." xmlns="http://www.w3.org/2000/svg">
+<rect width="360" height="162" rx="14" fill="#eef2e9"/>
+<path d="M12 66 L242 81 L348 53" fill="none" stroke="#355b52" stroke-width="5"/><path d="M12 66 L242 81 L348 53" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6 4"/>
+<g fill="#173f37" font-size="13" font-family="Arial, sans-serif"><text x="16" y="24">Станция</text><text x="16" y="42" font-size="16" font-weight="bold">Тугулым</text><text x="196" y="24">Остановка</text><text x="196" y="42" font-size="16" font-weight="bold">2083 км</text>
+<text x="16" y="142">Запад → восток</text><text x="237" y="142" font-weight="bold">п. Тугулым</text></g>
+<g stroke="#fff" stroke-width="3"><rect x="42" y="60" width="17" height="17" fill="#215746"/><circle cx="242" cy="81" r="9" fill="#215746"/><circle cx="287" cy="112" r="10" fill="#a65626"/></g></svg>
+<figcaption>Схема без масштаба. На ней показан порядок ориентиров.</figcaption></figure>
+<p>На современной карте сравните <a href="https://railwayz.info/photolines/station/12716" target="_blank" rel="noopener noreferrer">станцию, код 792308</a>, <a href="https://railwayz.info/photolines/station/16676" target="_blank" rel="noopener noreferrer">остановку, код 792231</a> и <a href="https://mapcarta.com/ru/15323792" target="_blank" rel="noopener noreferrer">посёлок</a>. Если смотреть только на ближайшую к центру остановку, легко ошибиться.</p>
+<p>В <a href="https://rusneb.ru/catalog/000200_000018_v19_rc_1935467/" target="_blank" rel="noopener noreferrer">списке на 15 июля 1909 года</a> село проходит под № 4125, станция под № 4126. Положение станции на поздней карте не устанавливает приход семьи в 1909 году. Ищите подпись «станция» или «село» и название церкви в документе.</p>
+<a class="help-link" href="${jump('tugulym-1909')}">Сравнить направления поиска в 1909 году →</a>
+</details>
+<p><a class="help-link" href="${jump('route')}">Подобрать архив по месту и году</a></p>
+<p>Уже есть снимок архивной записи? <a class="help-link" id="cm-price" href="${jump('sverka')}">Узнать цену сверки записи</a></p>`;
+if(location.hash==='#karta-tugulyma')by('example').open=true;
+window.addEventListener('hashchange',()=>{if(location.hash==='#karta-tugulyma'){by('example').open=true;by('example').scrollIntoView({block:'start'})}});
+root.style.cssText='max-width:900px;margin:auto;overflow-wrap:anywhere;padding:12px 0';
+by('inputs').style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin:18px 0';
+by('alpha').style.cssText='width:100%;padding:0;accent-color:#245e4b;cursor:pointer;height:38px';
+by('fig').style.cssText='max-width:540px;margin:12px auto;transform:none;padding:8px';
+by('fig').querySelector('svg').style.cssText='display:block;width:100%;height:auto;max-width:none;max-height:none;stroke:none';
+for(const t of by('fig').querySelectorAll('text'))t.style.stroke='none';
+by('price').onclick=()=>track('price');
+by('example').ontoggle=()=>{if(by('example').open)track('demo')};
+const maps=[],out=by('overlay'),draw=out.getContext('2d'),msg=by('message');
+let undo=[],target=null,fit,checked=null;
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const diagonal=m=>Math.hypot(m.c.width,m.c.height);
+function transform([p,q],[u,v]){
+ const x=q.x-p.x,y=q.y-p.y,X=v.x-u.x,Y=v.y-u.y,d=x*x+y*y;
+ const a=(x*X+y*Y)/d,b=(x*Y-y*X)/d;
+ const c=u.x-a*p.x+b*p.y,f=u.y-b*p.x-a*p.y;
+ return {matrix:[a,b,-b,a,c,f],apply:r=>({x:a*r.x-b*r.y+c,y:b*r.x+a*r.y+f})};
+}
+function pin(ctx,p,label,color){
+ const size=Math.max(6,ctx.canvas.width/38);
+ ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,size,0,Math.PI*2);
+ ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=size*.14;ctx.stroke();
+ ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size*1.25+'px Arial';ctx.fillText(label,p.x,p.y);ctx.restore();
+}
+const fmt=(p,m)=>[p.x/m.c.width,p.y/m.c.height].map(n=>(n*100).toFixed(2)+'%').join(' / ');
+function paint(){
+ const [old,now]=maps;
+ const alpha=Number(by('alpha').value);by('opacity').textContent=alpha+'%';
+ draw.clearRect(0,0,out.width,out.height);draw.drawImage(now.image,0,0,out.width,out.height);
+ draw.save();draw.globalAlpha=alpha/100;draw.setTransform(...fit.matrix);draw.drawImage(old.image,0,0,old.c.width,old.c.height);draw.restore();
+ if(checked!==null){
+   pin(draw,fit.apply(old.pts[2]),'3','#994409');pin(draw,now.pts[2],'3','#175144');
+ }
+ let text='Нажмите на совмещённую карту, чтобы найти ту же точку на старой. Двигайте ползунок для сравнения.';
+ if(target){
+   const p=transform(now.pts,old.pts).apply(target);
+   const inside=p.x>=0&&p.x<=old.c.width&&p.y>=0&&p.y<=old.c.height;
+   text='На современной карте — '+fmt(target,now)+'. '+(inside?'На старой — '+fmt(p,old)+'. Сначала от левого края, затем от верхнего.':'Точка за пределами старой карты.');
+   pin(draw,target,'×','#844024');
+ }
+ by('target').textContent=text;
+}
+function update(){
+ by('undo').disabled=!undo.length;
+ by('undo').parentElement.hidden=!maps.some(m=>m.image||m.busy||m.error);
+ for(const m of maps){
+   const n=m.pts.length;m.c.hidden=!m.image;
+   m.status.textContent=m.busy?'Чтение файла…':m.error||(!m.image?'':n<2?'Отметьте ориентир '+(n+1):n===2?'Точка 3 · проверка по желанию':'Три точки отмечены');
+   if(!m.image)continue;
+   const ctx=m.c.getContext('2d');ctx.clearRect(0,0,m.c.width,m.c.height);
+   ctx.drawImage(m.image,0,0,m.c.width,m.c.height);
+   m.pts.forEach((p,i)=>pin(ctx,p,i+1,i<2?'#175144':'#994409'));
+ }
+ const ready=maps.every(m=>m.pts.length>=2);
+ by('result').hidden=!ready;target=null;checked=null;fit=null;msg.textContent='';
+ if(!ready){out.width=out.height=1;by('test').textContent=by('target').textContent='';return}
+ const [old,now]=maps;
+ fit=transform(old.pts,now.pts);
+ out.width=now.c.width;out.height=now.c.height;
+ track('fit');
+ if(maps.every(m=>m.pts.length===3)){
+   checked=distance(fit.apply(old.pts[2]),now.pts[2])/diagonal(now)*100;
+   track('check');
+ }
+ by('test').textContent=checked===null?'Точность не проверена. Отметьте третий общий ориентир на обеих исходных картах вдали от первых двух.':
+ 'Расхождение на третьей точке — '+checked.toFixed(2)+'% диагонали современной карты. Зелёная метка показывает ваш выбор, рыжая — расчёт. '+(checked>2?'Проверьте порядок точек, искажения и масштаб. ':'')+'Это местная проверка. В других частях карты ошибка может отличаться.';
+ paint();
+}
+function canvas(c,act){
+ c.style.cssText='width:100%;height:auto;cursor:crosshair;touch-action:manipulation;border-radius:8px;margin:8px 0';
+ c.onclick=e=>{const r=c.getBoundingClientRect();act({x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height})};
+}
+canvas(out,p=>{if(fit){target=p;paint()}});
+function forget(m){
+ ++m.id;m.image?.close();m.image=null;m.error='';m.busy=false;
+ m.c.width=m.c.height=1;m.pts=[];undo=undo.filter(v=>v!==m);
+}
+for(const [i,t] of ['Старая карта','Современная карта'].entries()){
+ const block=document.createElement('div');block.style.minWidth='0';
+ block.innerHTML='<label for="cm-file'+i+'">'+t+'</label><input id="cm-file'+i+'" type="file" accept="image/png,image/jpeg"><small role="status"></small><canvas hidden></canvas>';
+ by('inputs').append(block);
+ const input=by('file'+i),c=block.querySelector('canvas'),status=block.querySelector('small');
+ input.style.cssText='display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:14px;padding:9px 6px';
+ const m={id:0,c,input,status,image:null,pts:[]};maps.push(m);
+ c.setAttribute('aria-label',t+' · отметьте соответствующие ориентиры');
+ canvas(c,p=>{
+   if(!m.image)return;
+   if(m.pts.length>=3){msg.textContent='Чтобы заменить точку, отмените последнее действие.';return}
+   if(m.pts.some(q=>distance(p,q)<diagonal(m)*.05)){msg.textContent='Точки слишком близко. Выберите более далёкий ориентир.';return}
+   m.pts.push(p);undo.push(m);update();
+ });
+ input.onchange=async()=>{
+   const file=input.files[0];forget(m);const id=m.id;m.busy=true;update();
+   try{
+     if(!file)return;
+     if(!['image/png','image/jpeg'].includes(file.type)||file.size>15000000)throw Error();
+     const sig=new Uint8Array(await file.slice(0,8).arrayBuffer());
+     if(!((sig[0]===255&&sig[1]===216&&sig[2]===255)||sig.join()==='137,80,78,71,13,10,26,10'))throw Error();
+     if(m.id!==id)return;
+     const img=await createImageBitmap(file);
+     if(m.id!==id){img.close();return}
+     if(img.width*img.height>30000000||Math.min(img.width,img.height)<32||Math.max(img.width,img.height)>20*Math.min(img.width,img.height)){img.close();throw Error()}
+     const k=Math.min(1,1800/Math.max(img.width,img.height));
+     c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);m.image=img;
+     if(maps.every(x=>x.image))track('pair');
+   }catch{if(m.id===id){input.value='';m.error='Не удалось открыть. Попробуйте меньший фрагмент карты в PNG или JPEG.'}}
+   finally{if(m.id===id){m.busy=false;update()}}
+ };
+}
+by('alpha').oninput=()=>{if(fit)paint()};
+by('undo').onclick=()=>{undo.pop()?.pts.pop();update()};
+by('clear').onclick=()=>{for(const m of maps){forget(m);m.input.value=''}by('alpha').value=50;update();msg.textContent='Карты и точки очищены.'};
+by('save').onclick=()=>{
+ if(!fit)return;
+ const lines=['# Сверка карт','Место и годы съёмки — [впишите]. Укажите источники обеих карт.',
+ 'Положение в процентах ширины от левого края и высоты от верхнего края. Для совмещения использованы точки 1 и 2, поворот, сдвиг и единый масштаб.'];
+ maps.forEach((m,i)=>lines.push('## '+(i?'Современная карта':'Старая карта'),...m.pts.map((p,j)=>'Ориентир '+(j+1)+' — '+fmt(p,m))));
+ lines.push('## Проверка',by('test').textContent);
+ if(target)lines.push(by('target').textContent);
+ lines.push('## Задание для ИИ','Проверь годы съёмки, подписи и расположение ориентиров по приложенным картам. Если карт нет, запроси их. Укажи, какие места могли измениться. Не определяй по одной точке дом, приход или родство. Назови документ, по которому можно проверить гипотезу.',
+ '[Подобрать архив по месту и году]('+home+'?via=reportmd#route)');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n\n')+'\n'],{type:'text/markdown;charset=utf-8'}));
+ a.download='Сверка карт.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);track('save');
+};
+update();
+document.getElementById('sravnit-karty').dataset.ready='1';
+})();</script></html>

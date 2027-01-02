@@ -60,12 +60,19 @@ function tugulymGuide(input,year,through,kind){
  const places=unsure?['Село Тугулымское','Станция Тугулым']:[];
  const census='По сведениям на 15 июля 1909 года — Тугулымская волость, Тюменский уезд, Тобольская губерния.';
  const when=atDate?'':' Для вашего периода проверьте границы и название отдельно.';
+ const map=unsure||station||village;
+ const caution=' На карте местности 1981 года станция Тугулым западнее остановки «2083 км» у посёлка. Поздняя карта не устанавливает приход и границы 1909 года.';
+ function addMap(){
+  add('Схема · станция и остановка «2083 км»','https://moya-rodoslovnaya.ru/poisk-predkov.html#karta-tugulyma');
+  add('Лист O-41-XXIX · местность на 1981 год, издание 1986 года','https://varvar.ru/top/o-41/o-41-XXIX.html');
+ }
  const find='Список 1912 года · PDF, кадры 474 и 499–502, с. 496–499';
  if(unsure||district){
   add(find,book);
+  if(unsure)addMap();
   if(district)places.push(...tugPlaces.map((n,i)=>i===15?'Село Тугулымское':i===16?'Станция Тугулым':n+', Тугулымская волость'));
-  return {unsure:true,places,sources,advice:district?'В волости 21 пункт. Выберите строку из списка 1909 года.':'В документе село или станция? В списке 1909 года это две разные строки. Уточните по подписи к месту.',
-   note:census+' Село Тугулымское — № 4125. Станция Тугулым Пермской железной дороги — № 4126.'+when,
+  return {unsure:true,map,places,sources,advice:district?'В волости 21 пункт. Выберите строку из списка 1909 года.':'В документе село или станция? В списке 1909 года это две разные строки. Уточните по подписи к месту.',
+   note:census+' Село Тугулымское — № 4125. Станция Тугулым Пермской железной дороги — № 4126.'+when+(map?caution:''),
    request:'Сначала уточните населённый пункт и его тип по семейному документу.',books:[]};
  }
  const entry='№ '+row+' · '+(village?'село ':row===4110?'посёлок ':station||[4122,4123].includes(row)?'':'деревня ')+tugPlaces[row-4110];
@@ -116,7 +123,8 @@ function tugulymGuide(input,year,through,kind){
   request='Прошу проверить, к какому приходу относилось место «'+tugPlaces[row-4110]+'» в '+period+' г. Ориентир для проверки — ГАСО, ф. 6, оп. 15, '+books.map(x=>'д. '+x[2]).join(', ')+'. Сохранилась ли нужная часть книги?';
  }
  add(find,book);
- return {unsure:false,places,advice,note,sources,books,request,row,example};
+ if(map){addMap();note+=caution}
+ return {unsure:false,map,places,advice,note,sources,books,request,row,example};
 }
 module.exports={tugulymGuide};
 if(require.main===module){
@@ -125,6 +133,12 @@ if(require.main===module){
   const assert=require('node:assert/strict');
   const get=(p,y=1909,k='birth',last)=>tugulymGuide(p,y,last,k);
   assert.deepEqual(get('Тугулымъ').places,['Село Тугулымское','Станция Тугулым']);
+  for(const key of ['Тугулым','ст. Тугулым','с. Тугулымское']){
+   assert.match(get(key).note,/1981.*2083 км/);
+   assert(get(key).sources.some(s=>s.url.endsWith('#karta-tugulyma')));
+  }
+  assert(!get('Тугулымская волость').map);
+  assert(!get('Бочкарева, Тугулымская волость').map);
   assert.equal(get('Тугулымская волость').places.length,21);
   get('Тугулымская волость').places.forEach((s,i)=>assert.equal(get(s)?.row,4110+i,s));
   for(let y=1867;y<=1921;y++)assert.equal(get('с. Тугулымское',y).books.length,1);

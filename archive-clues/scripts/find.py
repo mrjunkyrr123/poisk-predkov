@@ -440,12 +440,53 @@ GAP_NOTE = ("Фамилия отца не заполнена в указател
             "Откройте скан и проверьте графу родителей. Эти строки не входят в число совпадений по фамилии.")
 
 
+def next_clue(hits):
+    """Suggest a check across all same-name hits. Never use a missing value as evidence."""
+    records = [row for row, _ in hits]
+    if len(records) < 2 or len({key(row["child"]) for row in records}) != 1:
+        return ""
+    same_day = len({row["birth"] for row in records}) == 1
+    same_day = same_day and all(len(readings(row, "birth")) == 1 for row in records)
+    prefix = ("Имя и день рождения совпадают у нескольких детей. " if same_day
+              else "В указателе несколько детей с одним именем. ")
+    options = []
+    for field, label in (("mother", "имя матери"), ("father", "имя отца"), ("birth", "дату рождения")):
+        if not all(row[field] for row in records):
+            continue
+        if field == "father" and any(row["number"] == "М31" for row in records):
+            continue
+        if field == "birth" and any(len(readings(row, field)) > 1 for row in records):
+            continue
+        groups = {}
+        for row in records:
+            value = row[field]
+            if field == "birth":
+                value = date.fromisoformat(value).strftime("%d.%m.%Y ст. ст.")
+            groups.setdefault(value, []).append(row["number"])
+        if len(groups) > 1:
+            options.append((max(map(len, groups.values())), label, groups))
+    if not options:
+        return prefix + "Сверьте фамилии, отчества родителей и место по оригиналам. Не объединяйте строки."
+    largest, label, groups = min(options, key=lambda x: x[0])
+    hint = prefix + "Уточните по другому документу " + label + "."
+    if len(records) <= 6:
+        hint += " " + ". ".join(", ".join(numbers) + " — " + value for value, numbers in groups.items()) + "."
+    if largest > 1:
+        hint += " Даже после такой проверки могут остаться несколько строк."
+    return hint + " Не выбирайте первую запись автоматически."
+
+
 def render(hits, gaps=()):
     yield "# Верхние Серги · Введенская церковь · книга 1916 года"
     yield ""
     if hits:
         yield f"Совпадений в предварительном указателе крещений — {len(hits)}. Даты в книге по старому стилю."
     yield SURNAME_SCOPE
+    check = next_clue(hits)
+    if check:
+        yield ""
+        yield "## Как различить записи"
+        yield check
     if len({r["number"][1:] for r, _ in hits}) < len(hits):
         yield "Номера повторяются в мужском и женском рядах. Сверьте букву, имя ребёнка и родителей."
     for row, reasons in hits:

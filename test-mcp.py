@@ -22,6 +22,39 @@ def execute(script, *args, lines=''):
     return p.stdout
 
 
+class Clues(unittest.TestCase):
+    def test_same_day_disambiguation(self):
+        mod = runpy.run_path(str(SCRIPTS / 'find.py'))
+        lookup = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))['lookup']
+        rows = list(mod['rows']('sergi.tsv'))
+        groups = {}
+        for row in rows:
+            groups.setdefault((row['child'], row['birth']), []).append(row)
+        collisions = [g for g in groups.values() if len(g) > 1]
+        self.assertEqual((len(rows), len(collisions), sum(map(len, collisions))), (354, 34, 70))
+        for group in collisions:
+            hint = mod['next_clue']([(row, []) for row in group])
+            self.assertTrue(hint)
+            for row in group:
+                self.assertIn(row['number'], hint)
+        args = dict(child='Анна', father='Иван', day='1916-06-09', event='birth', style='old')
+        report = lookup('sergi_baptisms', args.copy())
+        self.assertEqual(report['total'], 2)
+        for part in ('имя матери', 'Ж91 — Евдокия', 'Ж92 — Параскева'):
+            self.assertIn(part, report['next_check'])
+        for mother in ['Евдокия', 'Параскева']:
+            result = lookup('sergi_baptisms', dict(args, mother=mother))
+            self.assertEqual(result['total'], 1)
+            self.assertNotIn('next_check', result)
+        sample = [dict(row) for row in rows if row['number'] in ('Ж91', 'Ж92')]
+        sample[0]['mother'] = ''
+        self.assertNotIn('имя матери', mod['next_clue']([(row, []) for row in sample]))
+        sample[0]['father'] = 'Григорий'
+        self.assertIn('имя отца', mod['next_clue']([(row, []) for row in sample]))
+        sample[0]['number'] = 'М31'
+        self.assertNotIn('имя отца', mod['next_clue']([(row, []) for row in sample]))
+
+
 class Search(unittest.TestCase):
     def test_surname_suggestions(self):
         mod = runpy.run_path(str(SCRIPTS / 'archives_mcp.py'))

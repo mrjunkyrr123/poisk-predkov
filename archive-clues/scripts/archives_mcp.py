@@ -218,6 +218,9 @@ def lookup(name, args):
                 result["portal_search"] = portal
                 result["scope"] += " " + memory["PORTAL"]
         if name == "sergi_baptisms":
+            check = find["next_clue"](hits)
+            if check:
+                result["next_check"] = check
             result["scope"] += " " + find["SURNAME_SCOPE"]
             if len({r["number"][1:] for r, _ in hits}) < len(hits):
                 result["scope"] += " Номера повторяются в мужском и женском рядах. Сверьте букву, имя ребёнка и родителей."

@@ -753,9 +753,14 @@ python -I -S -B check-dates.py --child Василий --father Андрей --mo
 
 Если вы работали с [ex-USSR Kinship Research](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/tree/f146bc76363cf47bcfc1661cddf82090864eb250), откройте вместе `relationship-register.csv` и `artifact-register.csv` из папки одного исследования. Обе таблицы обрабатываются в браузере. В Markdown попадут номера строк и вопросы для проверки. Имена, идентификаторы и текст документов не копируются. Сохраняйте таблицы вне репозитория.
 
+Если работали с [genealogy-search-russia](https://github.com/nicolaspolov/genealogy-search-russia/blob/70d8d2be1f2c68830724ac6c970d83e06c68a87d/delo-i-otchet.md), выберите на [странице проверки](https://moya-rodoslovnaya.ru/proverka-rodstva.html?from=github#check) файлы `svyazi.csv` и `dokumenty.csv` из одного дела. Можно начать с кнопки «Пример · отец Евгения». Сравните скан и указатель, затем замените указатель записью о венчании.
+
+Поддерживаются строки «отец», «мать», «сын» и «дочь». Для статуса «доказано» проверяем, есть ли прямой документ и дополнительный оригинал или скан из другой указанной группы. При пустых группах, совпадении шифра или кадра нужна ручная сверка. Указатель, копия или пересказ сами по себе не подтверждают независимость. Совпадение шифра может означать разные записи на одном листе. Файлы людей и журнал поиска эта проверка не читает.
+
 Для работы без сети с Node.js укажите пути к двум исходным файлам UTF-8.
 
 ```sh
+node kin-check.js ../case/svyazi.csv ../case/dokumenty.csv
 node kin-check.js ../case/relationship-register.csv ../case/artifact-register.csv
 node test-kin-check.cjs
 ```

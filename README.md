@@ -115,6 +115,10 @@ python check-old-spelling.py mogilev.pdf vladimir.pdf
 
 ### Где была деревня на современной карте?
 
+[Пять Лобковок у одной реки](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#lobkovka) · без сети откройте `maps.html` и раскройте пример с Лобковками.
+
+В [списке Самарской губернии за 1859 год](https://rusneb.ru/catalog/000200_000018_v19_rc_1343403/) на с. 100 выберите 167 вёрст от города. Останутся № 1989 и 1990. Добавьте 113 вёрст от становой квартиры. Подходит только № 1990. Скачайте разбор в Markdown и проверьте по кадру 141. Так можно выбрать строку в справочнике. Для связи с семьёй потребуется отдельный документ.
+
 [Открыть сравнение](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#sravnit-karty) · [Проверить пример со станцией](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#karta-tugulyma)
 
 Для работы без сети откройте [maps.html](maps.html) на GitHub, скачайте файл кнопкой **Download raw file** и откройте его в браузере. Установка и ключи не нужны. Внешние ссылки на справочники и подбор архива требуют интернета.

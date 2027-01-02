@@ -29,6 +29,19 @@ root.innerHTML=`
 <button type="button" class="primary" id="cm-save">Скачать сверку · Markdown</button>
 <small>В файле будут положения точек и задание для ИИ. Сами снимки и их названия в файл не входят.</small>
 </div>
+<details id="cm-lob"><summary>Пять Лобковок у одной реки. Как отличить нужную?</summary>
+<p>В 1859 году у реки Кушум записали пять хуторов с похожими названиями. Попробуйте выбрать <b>167 вёрст</b> от города. Затем добавьте <b>113 вёрст</b> от становой квартиры, где служил пристав.</p>
+<div id="cm-lob-controls" style="display:flex;flex-wrap:wrap;gap:12px">
+<label>От уездного города<select id="cm-town" style="display:block;width:100%;font:inherit;padding:8px"></select></label>
+<label>От становой квартиры<select id="cm-stan" style="display:block;width:100%;font:inherit;padding:8px"></select></label></div>
+<p role="status" id="cm-lob-status"></p><ol id="cm-hamlets" style="list-style:none;padding:0"></ol>
+<button type="button" class="secondary" id="cm-reset-lob">Сбросить расстояния</button>
+<p><a id="cm-1859" target="_blank" rel="noreferrer" href="https://rusneb.ru/catalog/000200_000018_v19_rc_1343403/">Список Самарской губернии за 1859 год</a> · с. 100, № 1989–1993, кадр 141. Расстояния даны в вёрстах по этому изданию.</p>
+<details><summary>А если в документе написано «Чарыковка»?</summary>
+<p id="cm-more">В <a target="_blank" rel="noreferrer" href="https://forum.vgd.ru/post/513/42240/p2160968.htm">указателе на ВГД</a> к ревизии 1850 года Чарыковка названа также Лобковкой. Это подсказка для поиска оригинала. <a target="_blank" rel="noreferrer" href="https://retromap.ru/1418678_51.56,48.27">Карта 1867 года</a> поможет проверить соседей.</p>
+<p id="cm-later">В <a target="_blank" rel="noreferrer" href="https://rusneb.ru/catalog/000200_000018_v19_rc_1881638/">списке за 1910 год</a> на с. 310, № 4964, указана Лобковка 2-я (Чарыковка) при реке Полуденке. То же название есть в <a target="_blank" rel="noreferrer" href="https://familio.org/settlements/2d615a84-834a-4786-b3ca-27f8cc90fc76">карточке Familio</a>. Какая из пяти строк 1859 года ей соответствует, по этим сведениям установить нельзя.</p></details>
+<p><button type="button" class="secondary" id="cm-lob-save">Скачать разбор и задание для ИИ · Markdown</button></p>
+<p>Есть свой снимок или ссылка на запись? Стоимость и срок согласуем по почте.<br><a class="help-link" id="cm-lob-price" href="#sverka">Узнать цену чтения названия места →</a></p></details>
 <details id="cm-example"><summary>Пример · два Тугулыма и остановка «2083 км»</summary>
 <p>На <a href="https://varvar.ru/top/o-41/o-41-XXIX.html" target="_blank" rel="noopener noreferrer">листе O-41-XXIX</a> найдите железную дорогу чуть выше середины листа, правее центра. Местность показана на 1981 год, карта издана в 1986 году.</p>
 <figure id="cm-fig"><svg viewBox="0 0 360 162" role="img" aria-label="Схема с запада на восток. Станция Тугулым западнее остановки 2083 км. Посёлок Тугулым юго-восточнее остановки." xmlns="http://www.w3.org/2000/svg">
@@ -52,7 +65,53 @@ by('alpha').style.cssText='width:100%;padding:0;accent-color:#245e4b;cursor:poin
 by('fig').style.cssText='max-width:540px;margin:12px auto;transform:none;padding:8px';
 by('fig').querySelector('svg').style.cssText='display:block;width:100%;height:auto;max-width:none;max-height:none;stroke:none';
 for(const t of by('fig').querySelectorAll('text'))t.style.stroke='none';
-by('price').onclick=()=>track('price');
+const hamlets=[
+ [1989,'Лобковка',167,111,2,5,4],
+ [1990,'Лобковка Киселева',167,113,1,1,2],
+ [1991,'Лобковка Лазарева',168,113,5,15,17],
+ [1992,'Лобковка Львовича',169,115,7,25,21],
+ [1993,'Лобковка Лобка',175,120,3,7,9]
+];
+const town=by('town'),stan=by('stan'),lob=by('lob');
+const found=()=>hamlets.filter(h=>(!town.value||h[2]===+town.value)&&(!stan.value||h[3]===+stan.value));
+const distances=h=>h[2]+' вёрст от города, '+h[3]+' от становой квартиры';
+const counts=h=>'Дворов '+h[4]+', мужчин '+h[5]+', женщин '+h[6]+'.';
+function showPlaces(){
+ const rows=found();
+ by('lob-status').textContent=!rows.length?'В этих пяти строках такой пары расстояний нет. Сверьте обе графы или снимите одно условие.':
+ rows.length===1?'Подходит одна строка из пяти. Связь с вашей семьёй нужно проверить по документу.':
+ rows.length===5?'Все пять хуторов у реки Кушум.':'Остаются два хутора. Сравните второе расстояние.';
+ by('hamlets').replaceChildren(...rows.map(h=>{
+  const li=document.createElement('li');li.style.listStyle='none';li.style.padding='8px 0';li.style.borderBottom='1px solid #dedacc';
+  const name=document.createElement('strong');name.textContent='№ '+h[0]+' · '+h[1];
+  const info=document.createElement('small');info.textContent=distances(h)+'. '+counts(h);
+  li.append(name,document.createElement('br'),info);return li
+ }));
+}
+[town,stan].forEach((el,i)=>{
+ el.add(new Option('Не знаю',''));
+ for(const v of new Set(hamlets.map(h=>h[i+2])))el.add(new Option(v+' вёрст',String(v)));
+ el.onchange=()=>{showPlaces();const n=found().length;if(n&&n<5)track('narrow');if(n===1)track('single')};
+});
+by('reset-lob').onclick=()=>{town.value=stan.value='';showPlaces();town.focus()};
+showPlaces();
+lob.ontoggle=()=>{if(lob.open)track('lob')};
+if(offline&&location.hash==='#lobkovka'){lob.open=true;lob.scrollIntoView()}
+by('lob-save').onclick=()=>{
+ const rows=found(),md=['# Пять Лобковок у реки Кушум · 1859 год','',
+ 'Вёрст от уездного города — '+(town.value||'не указано')+'. От становой квартиры — '+(stan.value||'не указано')+'.',
+ by('lob-status').textContent,'',...rows.map(h=>'- № '+h[0]+' '+h[1]+'. '+distances(h)+'. '+counts(h)),'',
+ '## Как проверить','',by('more').textContent,'',by('later').textContent,'',
+ 'Список 1859 года, с. 100, кадр 141, № 1989–1993. Список 1910 года, с. 310, кадр 343. На ВГД ищите ЦГАСО, ф. 150, оп. 1, д. 70. Оригинал ревизии здесь не проверен.','',
+ ...Array.from(lob.querySelectorAll('a[target]'),a=>'- ['+a.textContent+']('+a.href+')'),'',
+ '## Задание для ИИ','', 'Проверь, какие строки № 1989–1993 соответствуют выбранным расстояниям. Укажи номер и обе графы. Если скан недоступен, попроси страницу 100. Отдели вывод о строке от предположений о семье. Сопоставь 1850, 1859, 1867 и 1910 годы отдельно. Что нужно найти для доказательства связи между двумя записями?'].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));
+ a.download='Пять Лобковок.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);track('lobmd');
+};
+for(const a of [by('price'),by('lob-price')]){
+ if(offline)a.href=home+'?from=github&via=maps#sverka';
+ else a.onclick=e=>typeof mapQuote==='function'?mapQuote(e):track('price');
+}
 by('example').ontoggle=()=>{if(by('example').open)track('demo')};
 const maps=[],out=by('overlay'),draw=out.getContext('2d'),msg=by('message');
 let undo=[],target=null,fit,checked=null;

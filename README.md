@@ -307,6 +307,10 @@ python -X utf8 archive_diff.py first.md second.md -o changes.md
 
 ## Год рождения по возрасту
 
+В разделе [«Анкета или брак»](https://moya-rodoslovnaya.ru/god-rozhdeniya-po-vozrastu.html?from=ghage#anketa) можно сравнить две версии рождения и сохранить вывод с заданием для ИИ в Markdown. В учебной анкете за 1938 год человеку 27 полных лет. Если день заполнения неизвестен, подходят даты со 2 января 1910-го по 31 декабря 1911-го по новому стилю. В старом календаре начало периода приходится на 20 декабря 1909-го. Для реального примера выберите венчание 1913 года и сверьте возраст невесты с [записью № 31 ГАСО](https://metriki.gaso-ural.ru/show/images/1309373/).
+
+Для расчёта по анкете через Node.js укажите дату или год в «document» и полные годы в «age». По желанию добавьте семейную версию «story» в календаре документа и проверяемую дату рождения «record». Для неё можно отдельно задать «recordCalendar», по умолчанию используется календарь документа. Сравнивайте именно рождение. Год крещения или книги может отличаться. Совпадение по возрасту не устанавливает личность.
+
 **[Рассчитать годы рождения родителей](https://moya-rodoslovnaya.ru/god-rozhdeniya-po-vozrastu.html?from=ghage#roditeli)** · [Проверить дерево из Familio](https://moya-rodoslovnaya.ru/assets/pereezd.html?from=github#alexey) · [Подобрать архив по месту и году](https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#route) · [Установить навык для ИИ](MCP.md#install)
 
 **Отцу 25 лет. Зачем смотреть книгу за 1893 год, если на дворе 1920-й?**
@@ -332,7 +336,8 @@ python -X utf8 archive_diff.py first.md second.md -o changes.md
 ```json
 [
   {"calendar":"new","born":"28.12.1919","registered":"02.01.1920","father":25,"mother":30},
-  {"calendar":"old","death":"03.01.1917","age":55,"unit":"years"}
+  {"calendar":"old","death":"03.01.1917","age":55,"unit":"years"},
+  {"calendar":"new","document":1938,"age":27,"story":1908,"record":1911,"recordCalendar":"old"}
 ]
 ```
 

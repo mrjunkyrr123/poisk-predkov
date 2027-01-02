@@ -4,9 +4,26 @@ const fs=require('node:fs'),path=require('node:path');
 const {calculate}=require('./birth-years.cjs');
 const {spawnSync}=require('node:child_process');
 const html=fs.readFileSync(path.join(__dirname,'dist/birth-years.html'),'utf8');
+for(const tag of ['script','style']){
+ const code=html.split('<'+tag+'>')[1].split('</'+tag+'>')[0].replace(/\r\n?/g,'\n');
+ const hash=require('node:crypto').createHash('sha256').update(code).digest('base64');
+ assert(html.includes(tag+"-src 'sha256-"+hash+"'"),'Check offline '+tag+' integrity');
+}
 const lib=fs.readFileSync(path.join(__dirname,'birth-years.cjs'),'utf8');
 for(const [start,end] of [['function lengthOf(','// Compare complete ages'],['// Compare complete ages','function calculate(']]){
  assert(html.includes(lib.slice(lib.indexOf(start),lib.indexOf(end)).trim()),'Offline and CLI arithmetic must match');
+}
+const doc={calendar:'new',document:1938,age:27,story:1908,record:1911,recordCalendar:'old'};
+const answer=calculate(doc);
+assert.equal(answer.primary,'02.01.1910 — 31.12.1911 · новый стиль');
+assert.equal(answer.secondary,'20.12.1909 — 18.12.1911 · старый стиль');
+assert.deepEqual(answer.checks.map(c=>c.fits),[false,true]);
+for(const [record,fits] of [['19.12.1909',false],['20.12.1909',true],['18.12.1911',true],['19.12.1911',false]]){
+ assert.equal(calculate({...doc,record}).checks[1].fits,fits);
+}
+assert.equal(calculate({calendar:'old',document:'28.04.1913',age:18}).primary,'29.04.1894 — 28.04.1895 · старый стиль');
+for(const bad of [{age:''},{age:131},{death:1938},{born:1911},{story:'PRIVATE'},{record:'30.02.1900'},{recordCalendar:'x'}]){
+ assert.throws(()=>calculate({...doc,...bad}));
 }
 const example={born:'28.12.1919',registered:'02.01.1920',father:25,mother:30,calendar:'new'};
 const [dad,mom]=calculate(example);

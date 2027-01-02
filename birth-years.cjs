@@ -81,10 +81,33 @@ function parentRanges(birth,reg,dad,mom,old){
  });
 }
 
+function documentRange(value,age,old,story,record,recordOld){
+ const result=solve(value,age,'years',old);
+ const {lo,hi}=result;
+ const style=o=>o?'старый стиль':'новый стиль';
+ const left=otherCalendar(lo,old),right=otherCalendar(hi,old);
+ const checks=[];
+ for(const [label,raw,o] of [['Семейная версия',story,old],['Проверяемая дата',record,recordOld]]){
+  if(!raw)continue;
+  let candidate;
+  try{candidate=solve(raw,'0','days',o)}catch(e){throw Error(label+'. '+e.message)}
+  const fits=ordinal(candidate.lo,o)<=ordinal(hi,old)&&ordinal(candidate.hi,o)>=ordinal(lo,old);
+  checks.push({label,date:raw,calendar:style(o),fits,
+   text:label+' · '+raw+' ('+style(o)+') '+(fits?'— подходит по возрасту.':'— за пределами расчёта.')});
+ }
+ const a=old?lo:left,b=old?hi:right,years=[];
+ for(let y=a[0];y<=b[0];y++)years.push(y);
+ return {basis:value+' · полных лет '+Number(age)+' · '+style(old),primary:result.interval+' · '+style(old),
+  secondary:showDate(left)+' — '+showDate(right)+' · '+style(!old),checks,
+  books:'Годы рождения по старому стилю · '+years.join(', '),
+  note:(value.length===4?'Учтён весь год документа. ':'')+'Расчёт верен при точном возрасте в полных годах. Если год в семье помнят примерно, проверьте соседние годы. Совпадения по возрасту мало для подтверждения родства.'};
+}
+
 function calculate(row){
  if(!row||typeof row!=='object'||Array.isArray(row))throw Error('Нужен объект с датами одного документа.');
  const death=Object.hasOwn(row,'death');
- const allowed=death?['calendar','death','age','unit']:['calendar','born','registered','father','mother'];
+ const doc=Object.hasOwn(row,'document');
+ const allowed=doc?['calendar','document','age','story','record','recordCalendar']:death?['calendar','death','age','unit']:['calendar','born','registered','father','mother'];
  if(Object.keys(row).some(key=>!allowed.includes(key)))throw Error('Неизвестное поле или смешаны два вида документа.');
  if(!['old','new'].includes(row.calendar))throw Error('Укажите календарь old или new.');
  const old=row.calendar==='old';
@@ -95,6 +118,11 @@ function calculate(row){
   if(Number.isSafeInteger(n))return String(n);
   throw Error('Ожидается дата или целое число в поле '+k+'.');
  };
+ if(doc){
+  const record=read('record');
+  if(Object.hasOwn(row,'recordCalendar')&&(!record||!['old','new'].includes(row.recordCalendar)))throw Error('Для даты рождения укажите record и календарь old или new.');
+  return documentRange(read('document'),read('age'),old,read('story'),record,(row.recordCalendar??row.calendar)==='old');
+ }
  if(!death)return parentRanges(read('born'),read('registered'),read('father'),read('mother'),old);
  const unit=row.unit===undefined?'years':row.unit;
  if(!['years','months','days'].includes(unit))throw Error('Укажите единицу возраста years, months или days.');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AitSGtzYI4LCThHLdbTwqQMH5W6EwvOFrPnJ44rXa5Y='; style-src 'sha256-joQ6mqKbKQSrrf5+jtwnj3c6slroAJ4ICyhABXutflQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DiK0X0tQTrjkTIOFlh5B06xEF2llQJy83b1yo3Ed9W0='; style-src 'sha256-KK0OAUyu3etpcfUH7r4BNBqGm8dvM+3R4pzxLF5OPsU='; base-uri 'none'; form-action 'none'">
 <title>Как узнать год рождения по возрасту в записи о смерти или рождении | Моя родословная</title>
 <style>
 :root{--ink:#123f35;--pine:#245343;--bronze:#805d32;--paper:#fbf8ef;--line:#d5cebb}
@@ -108,6 +108,13 @@ th,td{padding:10px 5px}table{font-size:14px}
 @media(max-width:770px){.dates{grid-template-columns:1fr 1fr}.dates label:last-child{grid-column:1/-1}#ranges{grid-template-columns:1fr}}
 @media(max-width:530px){.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.modes a{font-size:15px;padding:8px 6px}.dates{display:block}.years{gap:9px}.years label{font-size:14px}#ranges article{padding:12px}#ranges b{font-size:16px}}
 @media(max-width:355px){.years{grid-template-columns:1fr;gap:0}}
+#anketa{scroll-margin:12px}
+#document-form h2{margin-top:0}
+#doc-error:not(:empty){margin-top:12px;color:#882c1b}
+#doc-answer{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;scroll-margin:12px}
+#doc-primary{font-size:clamp(19px,3vw,26px);margin:12px 0;color:var(--ink)}
+#doc-checks p{border-left:3px solid var(--pine);padding-left:12px;font-weight:bold}
+@media(max-width:530px){#doc-mode{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -120,7 +127,7 @@ th,td{padding:10px 5px}table{font-size:14px}
 <div class="meta">Без интернета · Метрические книги и ЗАГС</div>
 <h1>Как узнать <span>год рождения</span><br>по возрасту в документе</h1>
 <p>Расчёт и выгрузка работают без сети. Ссылки на сканы, памятку и услуги открываются в интернете. Даты останутся в вашем файле Markdown.</p>
-<div id="smert"></div><nav id="roditeli" class="modes" aria-label="Вид записи"><a id="death-mode" href="#smert" aria-current="true">Запись о смерти</a><a id="parents-mode" href="#roditeli">Возраст родителей</a></nav>
+<div id="smert"></div><div id="anketa"></div><nav id="roditeli" class="modes" aria-label="Вид записи"><a id="death-mode" href="#smert" aria-current="true">Запись о смерти</a><a id="parents-mode" href="#roditeli">Возраст родителей</a><a id="doc-mode" href="#anketa">Анкета или брак</a></nav>
 <p id="death-note">Если в январе 1917 года человеку было 55 лет, он мог родиться и в 1861-м, и в 1862-м. Укажите дату из книги, чтобы сузить поиск до нужных месяцев.</p>
 <form id="calc" class="box" hidden novalidate autocomplete="off">
 <div class="grid">
@@ -158,6 +165,33 @@ th,td{padding:10px 5px}table{font-size:14px}
 <p><a id="parents-lookup" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile#route">Подобрать архив по месту и годам →</a></p>
 <small>Откройте раздел о родившихся. Сверьте имена, место и родителей в каждой записи. В конце декабря проверьте и январские крещения. Если возраст округлили, посмотрите соседние годы.</small>
 <div class="actions"><button type="button" id="parents-save">Скачать расчёт для ИИ · MD</button><a id="parents-price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile&amp;via=years#sverka">Узнать цену сверки записи →</a></div>
+</div>
+</form>
+<form id="document-form" class="box" hidden novalidate autocomplete="off">
+<h2>Сходится ли возраст с семейной историей?</h2>
+<p>Укажите, сколько полных лет было человеку в день заполнения анкеты, переписи или венчания. Если день неизвестен, введите год.</p>
+<div class="dates">
+<label>Дата или год документа<input id="doc-date" placeholder="1938 или 12.05.1938" maxlength="10" required></label>
+<label>Полных лет<input id="doc-age" inputmode="numeric" placeholder="27" maxlength="3" required></label>
+<label>Стиль документа<select id="doc-style"><option value="new">Новый стиль</option><option value="old">Старый стиль</option></select></label>
+</div>
+<details id="doc-options"><summary>Сравнить даты рождения · по желанию</summary>
+<div class="dates">
+<label>В семье помнят<input id="story-date" placeholder="1908" maxlength="10"></label>
+<label>Возможное рождение<input id="record-date" placeholder="Дата или год" maxlength="10"></label>
+<label>Стиль этой даты<select id="record-style"><option value="old">Старый стиль</option><option value="new">Новый стиль</option></select></label>
+</div>
+<small>Семейную версию укажите в стиле документа. В записи смотрите графу рождения. Год на обложке книги или дата крещения могут отличаться.</small>
+</details>
+<div class="actions"><button type="submit">Проверить возраст</button><button type="button" class="ghost" id="doc-example">Анкета 1938 года</button><button type="button" class="ghost" id="doc-wedding">Венчание 1913 года</button></div>
+<small>Анкета — учебный пример с двумя версиями года рождения. Для венчания взят возраст невесты из <a href="https://metriki.gaso-ural.ru/show/images/1309373/" target="_blank" rel="noopener noreferrer">записи № 31 ГАСО</a>. Даты остаются на вашем устройстве.</small>
+<div id="doc-error" role="alert"></div>
+<div id="doc-answer" hidden>
+<div aria-live="polite" aria-atomic="true"><div class="meta">Возможные даты рождения</div>
+<h3 id="doc-primary"></h3><p id="doc-secondary"></p><div id="doc-checks"></div><p id="doc-note"></p></div>
+<p><strong id="doc-books"></strong><br>Сверьте день рождения, имена родителей и селение. В конце года загляните и в январские крещения.</p>
+<p><a id="doc-lookup" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile#route">Подобрать архив по месту и годам →</a></p>
+<div class="actions"><button id="doc-save" type="button">Скачать расчёт для ИИ · MD</button><a id="doc-price" target="_blank" rel="noopener noreferrer" href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=agefile&amp;via=years#sverka">Узнать цену сверки записи →</a></div>
 </div>
 </form>
 <noscript><p>Для интерактивного расчёта включите JavaScript. Пример и ссылки на сканы доступны ниже.</p></noscript>
@@ -345,6 +379,29 @@ function parentRanges(birth,reg,dad,mom,old){
   return {role,age:+n,intervals,books};
  });
 }
+
+function documentRange(value,age,old,story,record,recordOld){
+ const result=solve(value,age,'years',old);
+ const {lo,hi}=result;
+ const style=o=>o?'старый стиль':'новый стиль';
+ const left=otherCalendar(lo,old),right=otherCalendar(hi,old);
+ const checks=[];
+ for(const [label,raw,o] of [['Семейная версия',story,old],['Проверяемая дата',record,recordOld]]){
+  if(!raw)continue;
+  let candidate;
+  try{candidate=solve(raw,'0','days',o)}catch(e){throw Error(label+'. '+e.message)}
+  const fits=ordinal(candidate.lo,o)<=ordinal(hi,old)&&ordinal(candidate.hi,o)>=ordinal(lo,old);
+  checks.push({label,date:raw,calendar:style(o),fits,
+   text:label+' · '+raw+' ('+style(o)+') '+(fits?'— подходит по возрасту.':'— за пределами расчёта.')});
+ }
+ const a=old?lo:left,b=old?hi:right,years=[];
+ for(let y=a[0];y<=b[0];y++)years.push(y);
+ return {basis:value+' · полных лет '+Number(age)+' · '+style(old),primary:result.interval+' · '+style(old),
+  secondary:showDate(left)+' — '+showDate(right)+' · '+style(!old),checks,
+  books:'Годы рождения по старому стилю · '+years.join(', '),
+  note:(value.length===4?'Учтён весь год документа. ':'')+'Расчёт верен при точном возрасте в полных годах. Если год в семье помнят примерно, проверьте соседние годы. Совпадения по возрасту мало для подтверждения родства.'};
+}
+
 let parentDemo=false,markdown='';
 function clearParents(){
  el('parent-answer').hidden=true;el('parents-error').textContent='';
@@ -398,18 +455,61 @@ el('parents-save').onclick=()=>{
  a.download='Годы рождения родителей.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 
 };
+let docText='',docDemo='';
+const fieldText=id=>el(id).value.trim();
+function clearDocument(){
+ docText='';docDemo='';el('doc-answer').hidden=true;el('doc-error').textContent='';
+}
+el('document-form').oninput=clearDocument;
+el('document-form').onsubmit=e=>{
+ e.preventDefault();
+ el('doc-answer').hidden=true;el('doc-error').textContent='';
+ let info;
+ try{
+  info=documentRange(fieldText('doc-date'),fieldText('doc-age'),fieldText('doc-style')==='old',
+    fieldText('story-date'),fieldText('record-date'),fieldText('record-style')==='old');
+ }catch(error){el('doc-error').textContent=error.message;return}
+ for(const key of ['primary','secondary','books','note'])el('doc-'+key).textContent=info[key];
+ el('doc-checks').replaceChildren(...info.checks.map(check=>{
+  const p=document.createElement('p');p.textContent=check.text;return p;
+ }));
+ docText=['# Проверка возраста по документу','',docDemo,info.basis,'',info.primary,info.secondary,
+   ...info.checks.map(c=>c.text),info.books,info.note,'','## Задание для ИИ','',
+   'Раздели семейную версию, буквальные сведения документа и расчёт. Проверь обе границы периода. Различай рождение, крещение и год книги. Какие данные ещё нужны для проверки личности? Назови следующий документ и графы для сверки. Не придумывай совпадения.'].join('\n');
+ el('doc-answer').hidden=false;
+ el('doc-answer').scrollIntoView({block:'nearest'});
+};
+function documentExample(wedding){
+ clearDocument();
+ const values=wedding?['28.04.1913','18','old','','','old']:['1938','27','new','1908','1911','old'];
+ ['doc-date','doc-age','doc-style','story-date','record-date','record-style'].forEach((k,i)=>el(k).value=values[i]);
+ el('doc-options').open=!wedding;
+ docDemo=wedding?'ГАСО, ф. 6, оп. 11, д. 386, л. 412 об. — 413, № 31. Невеста. https://metriki.gaso-ural.ru/show/images/1309373/':'Учебная анкета. Рождение в 1911 году проверяется как гипотеза.';
+ el('document-form').requestSubmit();
+}
+el('doc-wedding').onclick=()=>documentExample(true);
+el('doc-example').onclick=()=>documentExample(false);
+el('doc-save').onclick=()=>{
+ if(!docText||el('doc-answer').hidden)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([docText],{type:'text/markdown;charset=utf-8'}));
+ a.download='Проверка возраста.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+
 function setAgeMode(parents){
- el('parents').hidden=!parents;el('calc').hidden=parents;el('death-note').hidden=parents;
- el('pdf').hidden=parents;
+ const doc=location.hash==='#anketa';
+ el('document-form').hidden=!doc;
+ if(doc)parents=false;
+ el('parents').hidden=!parents;el('calc').hidden=parents||doc;el('death-note').hidden=parents||doc;
+ el('pdf').hidden=parents||doc;
  el('manual').hidden=true;shareStatus.textContent='';
- for(const key of ['parents-mode','death-mode'])el(key).removeAttribute('aria-current');
- el(parents?'parents-mode':'death-mode').setAttribute('aria-current','true');
- shareURL=publicPage+'?from=ageshare'+(parents?'#roditeli':'');
+ for(const key of ['doc-mode','parents-mode','death-mode'])el(key).removeAttribute('aria-current');
+ el(doc?'doc-mode':parents?'parents-mode':'death-mode').setAttribute('aria-current','true');
+ shareURL=publicPage+'?from=ageshare'+(doc?'#anketa':parents?'#roditeli':'');
  safePayload.url=shareURL;
- safePayload.title=parents?'Когда родились отец и мать по возрасту в акте о рождении ребёнка':'Как узнать год рождения по возрасту на день смерти';
+ safePayload.title=doc?'Год рождения по возрасту в анкете или записи о браке':parents?'Когда родились отец и мать по возрасту в акте о рождении ребёнка':'Как узнать год рождения по возрасту на день смерти';
 }
 addEventListener('hashchange',()=>{
- if(location.hash==='#roditeli'||location.hash==='#smert'||!location.hash)setAgeMode(location.hash!=='#smert');
+ if(location.hash==='#anketa'||location.hash==='#roditeli'||location.hash==='#smert'||!location.hash)setAgeMode(location.hash!=='#smert');
 });
 setAgeMode(location.hash!=='#smert');
 </script></body></html>

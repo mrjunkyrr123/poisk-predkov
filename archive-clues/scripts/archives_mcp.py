@@ -18,7 +18,7 @@ current = "2026-07-28"
 legacy = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 versions = [current, *legacy]
 caps = {"tools": {"listChanged": False}}
-info = {"name": "archive-clues", "version": "1.12.0"}
+info = {"name": "archive-clues", "version": "1.12.1"}
 guidance = ("Используй только открытые сведения. Показывай найденные строки раздельно, "
             "с номером, ссылками на скан и карточку. Не утверждай родство. "
             "Пустую выдачу не сохраняй и не иллюстрируй.")
@@ -41,7 +41,7 @@ def tool(name, description, fields, required=()):
 
 tools = [
     tool("archive_revisions", "Ревизские сказки по деревне. РГАДА, фонд 350, 12 уездов. "
-         "Нужны place, reference или row. Различай точные и неполные совпадения. "
+         "Нужны place, reference или row. Проверь suggestion отдельно от найденных строк. "
          "Покажи warnings, index_url, inventory_url и check. Сверь next_offset.",
          {"place": text("Название без слов деревня или село, например Покровское."),
           "district": text("Исторический уезд, например Нижегородский."),
@@ -199,6 +199,10 @@ def lookup(name, args):
                 "Совпадение имён само по себе не подтверждает родство.")
         page = [record(row, why) for row, why in hits[start:start+size]]
     result = {"total": len(hits), "items": page}
+    if name == "archive_revisions" and not hits and not start:
+        option = revisions["suggestion"](**data)
+        if option:
+            result["suggestion"] = option
     gaps, choices = [], {}
     if name == "sergi_baptisms" and start == 0:
         gaps = find["missing_surnames"](book, hits, include_unread=include_unread, **data)

@@ -71,6 +71,28 @@ class RevisionTests(unittest.TestCase):
             hit, = api['search'](reference='2/1316',row=str(n))
             self.assertEqual(api['describe'](hit)['place'],place)
 
+    def test_suggestion(self):
+        lookup = runpy.run_path(str(SCRIPTS/'archives_mcp.py'))['lookup']
+        def query(place, **args):
+            return lookup('archive_revisions',dict(place=place, **args))
+        for original, normalized in [('села Покровскаго','Покровское'),('въ селѣ Никольскомъ','Никольское'),
+                                     ('Троицкаго','Троицкое'),('изъ села Семеновскаго','Семеновское')]:
+            data = query(original)
+            self.assertEqual((data['total'],data['items']),(0,[]))
+            self.assertEqual(data['suggestion']['place'].replace('ё','е'),normalized)
+        self.assertEqual(query('села Покровскаго')['suggestion']['exact_count'],23)
+        self.assertEqual(query('села Покровскаго',district='Нижегородский')['suggestion']['exact_count'],1)
+        self.assertNotIn('suggestion',query('Покровское'))
+        self.assertNotIn('suggestion',query('села Покровскаго',offset=12))
+        for original in ('Ивана Покровскаго','Покровской церкви','Клинскаго уѣзда села Покровскаго','PRIVATE'):
+            self.assertEqual(query(original),{'total':0,'items':[]})
+        for filters in (dict(stan='Дальний'),dict(district='Алатырский'),dict(reference='2/162'),
+                        dict(row='5330'),dict(revision='1710',district='Нижегородский')):
+            self.assertEqual(query('села Покровскаго',**filters),{'total':0,'items':[]})
+        text = run('revisions.py','села Покровскаго','--district','Нижегородский')
+        self.assertIn('Покровское',text)
+        self.assertNotIn('1949',text)
+
     def test_cli(self):
         text = run('revisions.py', 'Покровское', '--district', 'Нижегородский')
         self.assertIn('д. 1949, л. 251 об.-255', text)

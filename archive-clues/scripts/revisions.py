@@ -72,6 +72,24 @@ def search(place='', district='', stan='', revision='', reference='', row=''):
     return sorted(found, key=lambda hit: (hit[0] in ('qualified', 'parentheses'), hit[1][0]))
 
 
+def suggestion(place='', **filters):
+    """Offer a second query, never turn an inflected word into evidence."""
+    folded = unicodedata.normalize('NFC', place).strip().lower().translate(str.maketrans('ѣіё', 'еие'))
+    m = re.fullmatch(r'(?:(?:изъ?\s+)?сел(?:а|ьца)\s+|(?:въ?\s+)?сел(?:е|ьце)\s+|'
+                     r'(?:село|сельцо)\s+)?([а-я-]{3,})', folded)
+    if not m:
+        return None
+    name = re.sub(r'(ск|цк)(?:аго|ого|омъ?)$', r'\1ое', m[1]).removesuffix('ъ')
+    if key(name) == key(place):
+        return None
+    exact = [entry for kind, entry in search(place=name, **filters) if kind == 'exact']
+    label = next((e[2] for e in exact if re.fullmatch('[А-ЯЁ][а-яё]{2,}(?:-[А-ЯЁ][а-яё]+)?', e[2])), None)
+    if label:
+        return dict(place=label, exact_count=len(exact),
+                    note='Это вариант названия. Сверьте уезд и графу документа. '
+                         'Для проверки повторите поиск с этим названием и теми же фильтрами.')
+
+
 def describe(hit):
     data, _ = index()
     kind, (n, page, label, d, s, census, ref, leaves) = hit
@@ -111,6 +129,11 @@ if __name__ == '__main__':
         hits = search(**args)
     except ValueError as exc:
         parser.error(str(exc))
+    if not hits:
+        option = suggestion(**args)
+        if option:
+            print(f"Проверить «{option['place']}» · точных совпадений по варианту {option['exact_count']}.")
+            print(option['note'])
     if hits:
         print('# РГАДА · фонд 350\n\n'+SCOPE.split('Ссылка check')[0].strip())
         print('\nСтрок в подборке —', len(hits))

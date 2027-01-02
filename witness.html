@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Кто поручился за жениха? · Моя родословная</title>
+<title>Крёстные и поручители · Моя родословная</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8f6ef;color:#183d35;font:17px/1.5 system-ui,sans-serif}
@@ -44,17 +44,18 @@ footer{border-top:1px solid #d5d8ca;padding-top:16px;margin-top:24px}
 <main>
 <header>
 <small>Моя родословная · Сверка записи</small>
-<h1>Кто поручился за жениха?</h1>
-<p>Иногда в список персон вместо имени попадает название деревни. Сравните имя из указателя с той же строкой в книге. Для каждой записи проверка идёт отдельно.</p>
-<div class="actions"><button id="sample" class="primary">Разобрать два венчания</button>
+<h1>Как записана фамилия?</h1>
+<p>Прочитайте фамилию на снимке, пока подсказки скрыты. Потом сравните своё чтение с расшифровкой и списком персон.</p>
+<div class="actions"><button id="godmother" class="primary">Кто крёстная Лидии?</button>
+<button id="sample">Разобрать два венчания</button>
 <button id="split">Не приняли ли имя за село?</button>
-<a href="https://yandex.ru/archive/catalog/ddf9bb14-54fb-456b-8160-6cf0e9090278/425" rel="noreferrer" target="_blank">Открыть скан 425 ↗</a></div>
+</div>
 <p class="hint">Проверка работает на этом устройстве. Программа не отправляет имена. Сохранить результат можно вручную. Ссылки открываются отдельно.</p>
 </header>
 <section class="box" id="editor">
 <h2>Сверить свои выписки</h2>
-<p class="hint">Номер возьмите из графы «Счёт браков». В списке Яндекса счёт может начинаться заново на каждом скане. Для каждого поручителя укажите его имя из списка и строку с местом перед именем. Если место указано отдельно, добавьте его в последнее поле.</p>
-<label>Книга, дело и скан<input id="ref" maxlength="320" placeholder="Например, фонд 57, опись 4, дело 290, скан 425"></label>
+<p class="hint">Укажите номер по книге и роль. У мальчика и девочки номера могут совпасть. В списке Яндекса счёт может начаться заново. Для каждого человека добавьте отдельную запись.</p>
+<label>Архив, дело и скан<input id="ref" maxlength="320" placeholder="Например, фонд 57, опись 4, дело 290, скан 425"></label>
 <div id="items"></div>
 <button id="add">+ Ещё запись</button>
 <details id="years">
@@ -68,11 +69,12 @@ footer{border-top:1px solid #d5d8ca;padding-top:16px;margin-top:24px}
 <section id="report" hidden tabindex="-1">
 <h2>Что проверить в книге</h2>
 <div id="output"></div>
-<p id="advice">Проверьте номер в графе «Счёт браков» и сторону поручителя. Даже два совпавших текста могут повторять ошибку распознавания. Совпадение имени у двух пар ещё не доказывает родство.</p>
+<p id="advice">Сверьте номер и заголовок графы по снимку. Два текста одного сервиса могут повторять ошибку. Совпадение фамилий не доказывает родство.</p>
 <div class="actions"><button id="save" class="primary">Скачать сверку · Markdown</button>
+<a href="#editor">К своим выпискам ↑</a>
 <a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#sverka" target="_blank" rel="noreferrer">Узнать цену проверки по скану ↗</a></div>
 </section>
-<footer>Сравниваются только три слова подряд в порядке «имя, отчество, фамилия». Для поиска упрощаются ѣ, ѳ, і, ё и конечный ъ. Поля можно заполнить вручную. Программа не читает изображения и не меняет дерево.</footer>
+<footer>В указателе нужны три слова подряд в порядке «имя, отчество, фамилия». Снимок читаете вы. Для поиска упрощаются ѣ, ѳ, і, ё и конечный ъ. Поля можно заполнить вручную. Программа не читает изображения и не меняет дерево.</footer>
 </main>
 <script>
 'use strict';
@@ -82,7 +84,16 @@ const lex=/[А-Яа-яЁёѣѢѳѲіІiI]+(?:[-‑][А-Яа-яЁёѣѢѳѲіІiI
 const tokens=s=>s.match(lex)||[];
 const norm=s=>s.toLowerCase().replace(/[іi]/g,'и').replace(/ѣ/g,'е').replace(/ѳ/g,'ф').replace(/ё/g,'е').replace(/ъ$/,'').replace(/‑/g,'-');
 const address=/^(д|дер|деревни|деревня|с|села|село|сельца|г|города|слободы|хутора)$/;
-function compare(name,line,place=''){
+function compare(name,line,place='',first=''){
+ const pair=comparePair(name,line,place);
+ if(!first.trim())return pair;
+ const surname=first.trim(),parts=tokens(name);
+ if(!/^[А-Яа-яЁёѣѢѳѲіІiI]{2,}(?:[-‑][А-Яа-яЁёѣѢѳѲіІiI]+)*$/u.test(surname))
+  return {review:true,note:'Первое чтение под вопросом. Проверьте сомнительные буквы по снимку. '+pair.note};
+ if(parts.length!==3||norm(parts[2])===norm(surname))return pair;
+ return {review:true,note:(pair.review?'На снимке вы прочитали иначе. ':'В двух текстах имя совпало, но на снимке вы прочитали другую фамилию. Сравните буквы и проверьте границы графы. ')+(pair.review?pair.note:'Не выбирайте вариант по числу совпадений.')};
+}
+function comparePair(name,line,place=''){
  const s=tokens(line).map(norm);
  const labels=tokens(place).map(norm);
  if(address.test(labels[0]))labels.shift();
@@ -105,8 +116,17 @@ function compareName(name,line,labels){
  if(n.length!==3||n.some(t=>t.length<2)||parts.join(' ')!==name.trim().replace(/\s+/gu,' '))
    return review('Для сравнения нужно полное имя из трёх слов без пометок. Сверьте сокращения вручную.');
  const hits=s.flatMap((t,i)=>t===n[2]?[i]:[]);
- if(!hits.length)return review('Точного совпадения фамилии нет. Проверьте написание и границы строки.');
- if(hits.length!==1)return review('Фамилия повторяется в этой строке. Выделите только одного поручителя вместе с местом.');
+ if(!hits.length){
+  // Quote only a contiguous, unambiguous end of the line. Never generate a new full name.
+  const j=s.indexOf(n[1]);
+  if(j>0&&j===w.length-2&&s.lastIndexOf(n[1])===j&&s.slice(0,j).includes(n[0])&&
+     /^[А-ЯЁѢѲІI][а-яёѣѳіi-]{2,}$/u.test(w[j+1])&&
+     !/[\n\r?]/u.test(line.trim())&&line.trim().replace(/[.,]$/,'').endsWith(w[j]+' '+w[j+1])){
+   return review('Точного совпадения фамилии нет. Сверьте «'+w[j]+' '+w[j+1]+'» со снимком. Проверьте границу с соседней графой и фамилию второго человека.');
+  }
+  return review('Точного совпадения фамилии нет. Проверьте написание и границы строки.');
+ }
+ if(hits.length!==1)return review('Фамилия повторяется в этой строке. Выделите только одного человека вместе с местом.');
  const i=hits[0];
  if(i<2)return review('Перед фамилией не хватает слов. Проверьте предыдущую строку.');
  if(/[\r\n]/.test(line.trim()))return review('Между словами есть разрыв строки. Оставьте одну строку записи и повторите сверку.');
@@ -149,6 +169,14 @@ const splitSample={
  ['№ 8 · по жениху · группа 3','Петр Змеаров Беляков','крне Села Ст. Турдакъ ировъ Бѣляковъ','село Ст. Турдак']
  ]
 };
+const baptismSample={
+ ref:'ЦГА Москвы, ф. 2121, оп. 2, д. 170, скан 157. Москва, 1911 год. Вторая группа в списке персон.',
+ rows:[
+ ['Лидия · женская № 23 · крёстная','Ольга Карлова Парфенова','Ольга Нико Карлова Тиль','','Тиль'],
+ ['Лидия · женская № 23 · отец','Борис Владимиров Шервуд','Борисъ Владиміровъ Шервудъ','','Шервуд'],
+ ['Алексей · мужская № 24 · отец','Василий Стефанов Легерт','Василій Стефановъ Легертъ','','Лазарев']
+ ]
+};
 let md='';
 function clearResult(){
  $('report').hidden=true;$('output').replaceChildren();$('error').textContent='';md='';
@@ -157,9 +185,10 @@ function add(){
  clearResult();
  const row=make('div','','box');
  for(const [caption,placeholder,tag,limit] of [
-  ['Номер в книге и сторона поручителя','№ 6 · по невесте · группа 1','input',140],
+  ['Номер по книге и роль','Например, женская № 23 · крёстная','input',140],
+  ['Фамилия по снимку · если читали сами','Сомневаетесь? Добавьте знак вопроса','input',120],
   ['Имя из указателя','Имя Отчество Фамилия','input',120],
-  ['Строка из книги','Место и имя по снимку, одной строкой','textarea',650],
+  ['Строка расшифровки','Один человек вместе с местом, без переноса строки','textarea',650],
   ['Место в указателе, если есть','Например, село Иаково','input',120]]){
    const label=make('label',caption),el=document.createElement(tag);
    el.placeholder=placeholder;el.maxLength=limit;el.autocomplete='off';el.spellcheck=false;label.append(el);row.append(label);
@@ -176,46 +205,60 @@ function buttons(){
 function report(data,demo){
  clearResult();
  const {ref,rows,machine,scan}=data;
- const out=$('output'),parts=['# Сверка поручителей',''];
+ const out=$('output'),parts=[data===baptismSample?'# Крёстная Лидии':demo?'# Сверка поручителей':'# Сверка имён по книге',''];
  function write(tag,txt,parent=out,cls=''){
   parent.append(make(tag,txt,cls));
   const safe=txt.replace(/([\\\[\]()*_`#!|~])/g,'\\$1').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r?\n/g,' ');
   parts.push((tag==='h3'?'## ':'')+safe,'');
  }
- if(data===splitSample){
+ if(data===baptismSample){
+  write('p','В графе восприемников у Лидии читается «Карлова Тиль». В списке у крёстной стоит Парфенова, а Парфенов указан крёстным. По этой строке считать их супругами нельзя.');
+  write('p','Проверьте правый край графы. В соседнем столбце начинается имя священника Николая. Часть этого имени могла попасть перед отчеством. Точное имя крёстной требует проверки. Ниже три сокращённые выписки. Ваши поля не изменились.',out,'hint');
+  const source=make('a','Открыть скан 157 ↗');
+  source.href='https://yandex.ru/archive/catalog/b667055e-ed4a-40a4-9077-cccb3f939d8f/157';source.target='_blank';source.rel='noreferrer';out.append(source);
+  parts.push('[Скан 157]('+source.href+')','');
+ }else if(data===splitSample){
   write('p','Фрагменты машинного чтения. В № 6 на снимке видны слова «того же села». Следующее слово могло стать названием села в указателе. В № 8 отчество разорвано. Проверьте по снимку, где начинается имя. Точные чтения спорных слов пока не установлены.',out,'hint');
   const source=make('a','Открыть скан 426 ↗');
   source.href='https://yandex.ru/archive/catalog/ddf9bb14-54fb-456b-8160-6cf0e9090278/426';source.target='_blank';source.rel='noreferrer';out.append(source);
   parts.push('[Скан 426]('+source.href+')','');
  }else if(demo){
   write('p','Пример по двум венчаниям. Выписки сокращены, орфография упрощена. Взяты только первые поручители со стороны женихов. Ваши поля остались без изменений.',out,'hint');
+  const source=make('a','Открыть скан 425 ↗');
+  source.href='https://yandex.ru/archive/catalog/ddf9bb14-54fb-456b-8160-6cf0e9090278/425';source.target='_blank';source.rel='noreferrer';out.append(source);
   parts.push('[Скан 425](https://yandex.ru/archive/catalog/ddf9bb14-54fb-456b-8160-6cf0e9090278/425)','');
  }
  write('p',ref||'Источник не указан. Добавьте ссылку или архивный шифр перед переносом в дерево.');
- for(const [number,name,line,place] of rows){
-  const res=compare(name,line,place),block=make('article','',res.review?'review':'');
+ for(const [number,name,line,place,first] of rows){
+  const res=compare(name,line,place,first),block=make('article','',res.review?'review':'');
   write('h3',number,block);
   write('p',res.note,block,res.review?'warn':'');
+  if(first)write('p','Первое чтение по снимку — '+first,block);
   write('p','В указателе — '+name,block);
   if(place)write('p','Место в указателе — '+place,block);
   write('p','Выписка — '+line,block);
+  if(data===baptismSample&&first==='Лазарев')write('p','Здесь ошиблись при первом чтении. В строке отца читается «Легертъ». Ниже упомянут дом Лазаревых. Фамилию владельцев дома нельзя переносить на отца.',block,'hint');
   out.append(block);
  }
  if(machine){
   write('h3','Год служебной отметки');
-  write('p','В расшифровке — '+machine+', на скане — '+scan+'. '+(machine===scan?'Годы совпадают.':'Годы расходятся. Перепроверьте цифры.')+' Дату венчания берите из графы месяца и дня с учётом года книги.',out,machine===scan?'':'warn');
+  write('p','В расшифровке — '+machine+', на скане — '+scan+'. '+(machine===scan?'Годы совпадают.':'Годы расходятся. Перепроверьте цифры.')+' Дату события берите из графы месяца и дня с учётом года книги.',out,machine===scan?'':'warn');
  }
- parts.push($('advice').textContent,'','## Задание для ИИ','','Сравни отдельно каждую пару и каждого поручителя по приложенному скану. Приведи короткий фрагмент с местом перед именем. Укажи номер по книге отдельно от номера в списке, сторону поручителя, сомнительные буквы и различия с указателем. Для слов «того же села» найди упомянутое ранее место. Не достраивай оборванные слова. Если снимка нет, попроси его. Не объединяй людей по фамилии и не подменяй день события датой проверки книги.','');
- md=parts.join('\n');$('report').hidden=false;$('report').focus();
+ parts.push($('advice').textContent,'','## Задание для ИИ','','Сначала прочитай снимок без подсказок. Приведи короткий фрагмент с местом перед именем. Отдели родителей от восприемников, у поручителя укажи сторону. Проверь, не попали ли в строку слова из соседней графы. Укажи номер по книге отдельно от номера в списке, сомнительные буквы и различия с указателем. Для слов «того же села» найди упомянутое ранее место. Не достраивай оборванные слова. Если снимка нет, попроси его. Не объединяй людей по фамилии и не подменяй день события датой проверки книги.','');
+ md=parts.join('\n');$('report').hidden=false;$('report').focus({preventScroll:true});$('report').scrollIntoView({block:'start'});
 }
 $('editor').addEventListener('input',clearResult);
 $('sample').onclick=()=>report(sample,true);
+$('godmother').onclick=()=>report(baptismSample,true);
 $('split').onclick=()=>report(splitSample,true);
 $('run').onclick=()=>{
  clearResult();
- const rows=Array.from($('items').children,row=>Array.from(row.querySelectorAll('input,textarea'),el=>el.value.trim()));
+ const rows=Array.from($('items').children,row=>{
+  const [number,first,name,line,place]=Array.from(row.querySelectorAll('input,textarea'),el=>el.value.trim());
+  return [number,name,line,place,first];
+ });
  const machine=$('machine').value.trim(),scan=$('scan').value.trim();
- if(rows.some(row=>row.slice(0,3).some(v=>!v))){$('error').textContent='Укажите номер, имя и строку для каждого поручителя или уберите лишнюю запись. Место можно пропустить.';return}
+ if(rows.some(row=>row.slice(0,3).some(v=>!v))){$('error').textContent='Укажите номер, имя из указателя и строку для каждого человека или уберите лишнюю запись.';return}
  if((machine||scan)&&![machine,scan].every(x=>/^[12]\d{3}$/.test(x))){
   $('years').open=true;$('error').textContent='Укажите оба года четырьмя цифрами или очистите оба поля.';return
  }
@@ -229,7 +272,7 @@ $('reset').onclick=()=>{
 $('save').onclick=()=>{
  if(!md)return;
  const a=make('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));
- a.download='sverka-poruchiteley.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ a.download=md.startsWith('# Крёстная')?'krestnaya-lidii.md':md.startsWith('# Сверка поручителей')?'sverka-poruchiteley.md':'sverka-imen.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 add();
 </script>

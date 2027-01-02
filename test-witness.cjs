@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
 const raw=fs.readFileSync(path.join(__dirname,'witness.html'),'utf8');
 const src=raw.split('<script>')[1].split('let md=')[0];
-const {compare,sample}=vm.runInNewContext(src+'\n;({compare,sample})');
+const {compare,sample,baptismSample}=vm.runInNewContext(src+'\n;({compare,sample,baptismSample})');
 const call=(name,line)=>compare(name,line);
 const check=(n,l,pattern)=>assert.match(call(n,l).note,pattern);
 const good='Василий Антонов Артемьев';
@@ -57,5 +57,15 @@ for(const [name,line,place] of [
  ['Иаков Петров Лисов','того же села Іаковъ Петровъ Лисовъ',''],
  ['Иаков Петров Лисов','Иаков Петров Лисов','']]){
  assert.equal(compare(name,line,place).review,false,line);
+}
+const entries=Array.from(baptismSample.rows,([,n,l,p,f])=>compare(n,l,p,f));
+assert.deepEqual(entries.map(e=>e.review),[true,false,true]);
+assert.match(entries[0].note,/Карлова Тиль/);
+assert.match(entries[2].note,/двух текстах/);
+for(const firstRead of ['Артемьевъ','Артемьев','Артемьёв',''])assert.equal(compare(good,good,'',firstRead).review,false);
+for(const firstRead of ['Артемьев?','Артемьев / Артемов','Артемов','[неразб.]','Артем…'])assert(compare(good,good,'',firstRead).review);
+for(const line of ['Ольга Карлова Тиль?','Ольга Карлова\nТиль','Ольга Карлова Тиль и Карлова Иванова','Ольга Карлова Тиль, неясно','Карлова Тиль','Ольга Карлова [?] Тиль']){
+ const x=compare('Ольга Карлова Парфенова',line,'','Тиль');
+ assert(x.review&&!x.note.includes('Сверьте «'),x.note);
 }
 console.log('PASS. Две записи, старое письмо, тёзки, пропуски и границы слов.');

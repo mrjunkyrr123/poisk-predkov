@@ -1,6 +1,43 @@
 'use strict';
 const assert=require('node:assert/strict'),T=require('./transfer.js'),D=require('./ged-diff.js');
 const run=(a,b)=>D.compare(D.scan(a,T),D.scan(b,T));
+// Two independently maintained trees. Hints never become UID pairs or propagate.
+{
+ const a=D.familyExample(false),b=D.familyExample(true);
+ const check=(l,r)=>run(l,r).rows.filter(row=>row.kind==='family');
+ const result=run(a,b);
+ assert.equal(result.paired,0);
+ assert.equal(check(a,b).length,1);
+ const [row]=check(a,b);
+ assert.deepEqual([row.a.number,row.b.number,row.changes,row.other],[1,3,['дата рождения'],[0,1]]);
+ assert.deepEqual(row.support,[{role:'ребёнок',a:2,b:2,uid:false}]);
+ assert.match(D.line(row,true),/1878.*1879/);
+ assert(!/Пробн|Степан|Анна|Нина|1878|1879|1908|1904|@N|@A/.test(D.line(row)+D.markdown(result)));
+ assert(D.hasDate(result));assert.equal(check(b,a).length,1);
+ const add=(s,lines)=>s.replace('0 TRLR',lines+'\n0 TRLR');
+ const big=add(b,Array.from({length:129},(_,i)=>'0 @EXT'+i+'@ INDI\n1 NAME Имя'+i+' /Фамилия/').join('\n'));
+ assert.equal(run(a,big).fresh,132);assert.equal(check(a,big).length,1);
+ assert.equal(check(a,b.replace('1879','1878').replace('1908','1909'))[0].support[0].role,'взрослый');
+ const uid=(s,n)=>s.replace('1 NAME Анна','1 UID '+n+'\n1 NAME Анна');
+ assert.equal(check(uid(a,'T'),uid(b,'T').replace('1908','1909'))[0].support[0].uid,true);
+ assert.equal(check(uid(a,'T'),add(uid(b,'T'),'0 @D@ INDI\n1 UID T')).length,0);
+ assert.equal(check(a.replace('1 NAME Степан','1 SEX M\n1 NAME Степан'),b.replace('1 NAME Степан','1 SEX F\n1 NAME Степан')).length,0);
+ assert.equal(check(a.replace('1908','ABT 1908'),b.replace('1908','ABT 1908')).length,0);
+ for(const wrong of ['31 FEB 1900','1 XYZ 1900','0000']){
+  assert.equal(check(a.replace('10 MAY 1908',wrong),b.replace('10 MAY 1908',wrong)).length,0);
+ }
+ for(const changed of [
+   b.replace('1 CHIL @N2@\n','').replace('1 FAMC @F1@\n0 @N3@','0 @N3@'),
+   b.replace('1908','1909'),b.replace('Анна','Мария'),
+   b.replace('Степан','Стефан'),add(b,'0 @D@ INDI\n1 NAME Степан /Пробный/'),
+   add(b,'0 @D@ INDI\n1 NAME Анна /Пробная/\n1 BIRT\n2 DATE 10 MAY 1908'),
+   b.replace('1 NAME Степан','1 NAME Семён /Пробный/\n1 NAME Степан'),
+   b.replace('2 DATE 1879','2 DATE 1879\n2 DATE 1878'),
+   b.replace('1879','1878')
+ ])assert.equal(check(a,changed).length,0);
+ assert.equal(check(a.replace('Степан','Неизвестный'),b.replace('Степан','Неизвестный')).length,0);
+ console.log('PASS family date, 132 people, both directions, conflicting UID, ambiguous names, dates, redaction');
+}
 const old=D.example(false),fresh=D.example(true);
 const demo=run(old,fresh);
 assert.deepEqual([demo.old,demo.fresh,demo.paired],[3,3,2]);

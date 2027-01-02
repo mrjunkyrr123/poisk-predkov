@@ -4,7 +4,7 @@ const GedDiff=(()=>{
  const fields=['имя','пол','дата рождения','место рождения','дата крещения','место крещения','дата смерти','место смерти'];
  const read=(node,tags)=>node.kids.filter(n=>tags.includes(n.tag));
  const values=(node,tags)=>read(node,tags).map(n=>n.value);
- // Check a possible calendar conversion only within one event of a UID pair.
+ // Only compare like events. A calendar match says nothing about identity.
  const months='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
  function exact(text){
    const m=/^(?:(?:@#D(JULIAN|GREGORIAN)@|(JULIAN|GREGORIAN)) +)?([0-9]{1,2}) +([A-Z]{3}) +([0-9]{4})$/.exec(text);
@@ -29,17 +29,27 @@ const GedDiff=(()=>{
    return 'возможен пересчёт старого стиля в новый, проверьте календарь в источнике';
  }
  function advice(row,i){
-   if(row.kind!=='changed'||![2,4,6].includes(i))return '';
+   if(!['changed','family'].includes(row.kind)||![2,4,6].includes(i))return '';
    const a=row.a.dates[i],b=row.b.dates[i];
    return a&&b&&a[0]===b[0]?calendar(a[1],b[1]):'';
  }
  function hasDate(r){
-   return r.rows.some(row=>row.kind==='changed'&&row.changes.some(key=>[2,4,6].includes(fields.indexOf(key))));
+   return r.rows.some(row=>['changed','family'].includes(row.kind)&&row.changes.some(key=>[2,4,6].includes(fields.indexOf(key))));
  }
  const checkDate='Приложу обезличенный фрагмент документа. Прочитай обе графы с заголовками, выпиши дату каждого события дословно. Раздели рождение, крещение и смерть. Если календарь известен, покажи пересчёт и укажи основание. При сомнении сохрани обе версии. Назови страницу и строку.';
  function styleExample(newer){
    return ['0 HEAD','1 SOUR DEMO','1 CHAR UTF-8','0 @I1@ INDI','1 _UID DEMO-STYLE','1 NAME Мария /Примерова/','1 BIRT',
      '2 DATE '+(newer?'@#DGREGORIAN@ 12 JAN 1916':'@#DJULIAN@ 30 DEC 1915'),'0 TRLR'].join('\n');
+ }
+ function familyExample(newer){
+   const cards=newer?[
+     ['N1','Нина /Пробная/','4 MAR 1904'],['N2','Анна /Пробная/','10 MAY 1908'],['N3','Степан /Пробный/','1879']
+   ]:[
+     ['A1','Степан /Пробный/','1878'],['A2','Анна /Пробная/','10 MAY 1908']
+   ];
+   return ['0 HEAD','1 SOUR DEMO','1 CHAR UTF-8',...cards.flatMap(([id,name,date])=>
+    ['0 @'+id+'@ INDI','1 NAME '+name,'1 BIRT','2 DATE '+date,(name.startsWith('Степан')?'1 FAMS ':'1 FAMC ')+'@F1@']),
+    '0 @F1@ FAM','1 HUSB '+(newer?'@N3@':'@A1@'),'1 CHIL '+(newer?'@N2@':'@A2@'),...(newer?['1 CHIL @N1@']:[]),'0 TRLR'].join('\n');
  }
  function scan(text,parser){
    const {people,families,ids}=parser.parse(text);
@@ -101,9 +111,66 @@ const GedDiff=(()=>{
      const changes=differences(a,b);
      if(changes.length)rows.push({kind:'changed',a,b,changes});
    }
-   const possible=new Set();
+   // A difference in dates defeats the exact name/date key. Only suggest
+   // pairs with a unique full name AND an independently anchored relative.
+   // Never propagate these suggestions as anchors for the next generation.
+   const anchors=new Map(pairs),suggestions=new Map(),claimed=new Set();
+   const usable=(src,dest,c)=>!c.keys.length||only(src,dest,c);
+   const full=c=>c.name&&/^[^/]*\p{L}[^/]*\/[^/]*\p{L}[^/]*\/[^/]*$/u.test(c.name)&&
+     !/\?|(?:^|[\s/])(?:UNKNOWN|N\.N\.|неизвестн\p{L}*|нет данных)(?:$|[\s/])/iu.test(c.name);
+   function anchorDate(value){
+     const m=/^(?:(\d{1,2}) ([A-Z]{3}) )?([1-9]\d{3})$/.exec(value);
+     if(!m)return false;
+     if(!m[1])return true;
+     const month=months.indexOf(m[2]),year=+m[3];
+     return month>=0&&+m[1]>=1&&+m[1]<=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+   }
+   const noSexConflict=(a,b)=>{
+     const x=a.fields[1],y=b.fields[1];
+     return x.length<2&&y.length<2&&!(x.length&&y.length&&x[0]!==y[0]);
+   };
+   function index(cards){
+     const named=new Map(),children=new Map();
+     for(const c of cards){
+       if(c.name)named.set(c.name,named.has(c.name)?null:c);
+       for(const adult of c.adults){
+         if(!children.has(adult))children.set(adult,new Set());
+         children.get(adult).add(c);
+       }
+     }
+     return {named,children};
+   }
+   const first=index(before.cards),second=index(after.cards);
+   for(const a of before.cards){
+     if(!a.hint||!full(a)||unique(before.hints,a.hint)!==a||!usable(before,after,a))continue;
+     const b=unique(after.hints,a.hint);
+     if(!b||!usable(after,before,b)||!noSexConflict(a,b))continue;
+     if(!anchorDate(a.dates[2]?.[1]||'')||!b.dates[2])continue;
+     anchors.set(a,b);
+   }
+   for(const a of before.cards){
+     if(!a.hint||!a.dates[2]||!full(a)||first.named.get(a.name)!==a||!usable(before,after,a))continue;
+     const b=second.named.get(a.name);
+     if(!b?.hint||!b.dates[2]||!usable(after,before,b)||!noSexConflict(a,b)||a.hint===b.hint)continue;
+     const childrenA=first.children.get(a)||new Set(),childrenB=second.children.get(b)||new Set();
+     const support=[];
+     for(const [role,left,right] of [['ребёнок',childrenA,childrenB],['взрослый',a.adults,b.adults]]){
+       for(const p of left){
+         const q=anchors.get(p);
+         if(!q||!right.has(q)||p===a||q===b||!noSexConflict(p,q))continue;
+         support.push({role,a:p.number,b:q.number,uid:pairs.has(p)});
+       }
+     }
+     if(!support.length)continue;
+     const sharedChildren=support.filter(s=>s.role==='ребёнок').length;
+     suggestions.set(a,{kind:'family',a,b,support,other:[childrenA.size-sharedChildren,childrenB.size-sharedChildren],
+       changes:differences(a,b)});
+     claimed.add(b);
+   }
+   const possible=new Set(claimed);
    for(const a of before.cards){
      if(pairs.has(a))continue;
+     if(suggestions.has(a)){rows.push(suggestions.get(a));continue}
      const b=a.hint&&unique(before.hints,a.hint)===a?unique(after.hints,a.hint):null;
      if(b&&!matched.has(b)){
        possible.add(b);
@@ -117,7 +184,7 @@ const GedDiff=(()=>{
      rows.push({kind:only(after,before,b)?'fresh':'manual',b});
    return {old:before.cards.length,fresh:after.cards.length,paired:pairs.size,rows};
  }
- const labels={old:'Код только в старом файле',fresh:'Код только в новом файле',changed:'Проверить изменения',hint:'Совпали имя и дата · сверить вручную',manual:'Без пары · сверить вручную'};
+ const labels={family:'Дата рождения различается · проверить по семье',old:'Код только в старом файле',fresh:'Код только в новом файле',changed:'Проверить изменения',hint:'Совпали имя и дата · сверить вручную',manual:'Без пары · сверить вручную'};
  const summary=r=>'Карточек в старом файле — '+r.old+', в новом — '+r.fresh+'. Пар с общим уникальным кодом — '+r.paired+'.';
  const help='Сверьте фильтры выгрузки и сохраните обе копии. После импорта проверьте на сайте состав дерева, дубли, связи и видимость страниц, особенно у живых и исключённых людей. В файле нельзя проверить, скрыта ли страница на сайте.';
  function line(row,named=false){
@@ -140,6 +207,13 @@ const GedDiff=(()=>{
      }).join(', ')||'—';
      return key+' «'+show(row.a)+'» → «'+show(row.b)+'»'+suffix;
    }
+   if(row.kind==='family'){
+     const anchor=row.support[0];
+     const through=anchor.role==='ребёнок'?'в обеих семьях есть ребёнок':'у обеих карточек в семье есть взрослый';
+     const why=through+' № '+anchor.a+' и № '+anchor.b+' ('+(anchor.uid?'общий уникальный код':'совпали имя и дата рождения')+').';
+     const different=row.other.some(Boolean)?' Детских карточек без сопоставления в первом файле — '+row.other[0]+', во втором — '+row.other[1]+'.':'';
+     return [part('Первый файл',row.a),part('второй файл',row.b)].join(' → ')+' · '+row.changes.map(describe).join(', ')+'. Имя и фамилия записаны одинаково, '+why+different;
+   }
    return [row.a&&part('Было',row.a),row.b&&part('Стало',row.b)].filter(Boolean).join(' → ')+(row.changes?' · '+row.changes.map(describe).join(', '):'');
  }
  function groups(result){
@@ -148,6 +222,7 @@ const GedDiff=(()=>{
  function markdown(result,demo=false){
    const out=['# Сравнение двух выгрузок GEDCOM'+(demo?' · учебный пример':''),'',summary(result),'',help,'',
      'Точное совпадение уникального UID или _UID связывает карточки для проверки. Номер означает порядок в соответствующем файле. Совпадение имени и даты рождения — только подсказка. Сравнение охватывает имя, пол, даты и места рождения, крещения и смерти, набор взрослых в семьях ребёнка. Документы и остальные поля не проверены.',''];
+   if(result.rows.some(x=>x.kind==='family'))out.push(familyTip,'');
    for(const g of groups(result)){
      out.push('## '+g.title+' · '+g.items.length,'');
      for(const row of g.items)out.push('- [ ] '+line(row));
@@ -166,6 +241,7 @@ const GedDiff=(()=>{
    return ['0 HEAD','1 SOUR DEMO','1 CHAR UTF-8',...cards.flatMap(([id,name,date,key])=>
      ['0 @'+id+'@ INDI','1 _UID DEMO-'+key,'1 NAME '+name,'1 BIRT','2 DATE '+date]),'0 TRLR'].join('\n');
  }
- return {scan,compare,groups,summary,line,help,markdown,example,styleExample,hasDate,calendar};
+ const familyTip='Это возможная пара без общего кода. Сначала сверьте по документу, кто кому приходится, затем проверьте дату рождения. Взрослый из семейной записи не обязательно биологический родитель. Дополнительные карточки могут оказаться повторами. Автоматического объединения нет.';
+ return {scan,compare,familyExample,familyTip,groups,summary,line,help,markdown,example,styleExample,hasDate,calendar};
 })();
 if(typeof module!=='undefined')module.exports=GedDiff;

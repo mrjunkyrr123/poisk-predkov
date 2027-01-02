@@ -716,6 +716,7 @@ el('demo').onclick=()=>run(null);
 el('role-demo').onclick=()=>run(null,false,'roles');
 el('role-own').onclick=()=>el('file').click();
 if(location.hash==='#compare'||location.hash==='#compare-demo')CompareView.open(location.hash==='#compare-demo');
+if(location.hash==='#compare-family')CompareView.open('family');
 if(location.hash==='#compare-style')CompareView.open('style');
 if(location.hash==='#step')el('role-demo').click();
 el('media-source').onclick=()=>download('Учебные вложения.ged',mediaDemo,'text/plain;charset=utf-8');

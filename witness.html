@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Кто поручился за жениха? · Моя родословная</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ef;color:#183d35;font:17px/1.5 system-ui,sans-serif}
+main{width:min(920px,92%);margin:32px auto 70px}
+header{border-top:3px double #98632c;padding-top:16px}
+small,.tag{font-weight:650;font-size:13px;letter-spacing:.07em;color:#875124;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.13;font-weight:500;margin:.35em 0}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.03em}h2{font-size:30px}h3{font-size:23px}
+p{margin:.5em 0;max-width:73ch}
+a{color:#145c4d;text-underline-offset:3px}
+.box,article{margin:18px 0;background:#fffefa;border:1px solid #d5d8ca;border-radius:14px;padding:clamp(14px,3vw,26px)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{font-weight:600;display:block;margin:10px 0 0;font-size:15px}
+input,textarea,button{font:inherit;border:1px solid #97ada2;border-radius:8px;color:inherit;padding:10px 12px}
+input,textarea{width:100%;margin-top:5px;font-weight:400;background:white;font-size:16px}
+textarea{resize:vertical;min-height:96px;line-height:1.42}
+button{cursor:pointer;background:#fffefa;font-weight:600;font-size:15px;min-height:44px}
+button:hover{border-color:#155643;background:#eef5ea}
+button.primary{background:#154c40;color:white;border-color:#154c40}
+button.primary:hover{background:#08382f}
+:focus-visible{outline:3px solid #aa631d;outline-offset:3px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hint,footer{font-size:15px;color:#496259}
+.warn,#error{color:#883c16;font-weight:600}
+article{border-left:5px solid #337463;overflow-wrap:anywhere}
+article.review{border-left-color:#b56b2a}
+article p:first-of-type{font-weight:650}
+#report{padding-top:8px;overflow-wrap:anywhere}
+#report:focus{outline:none}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid #d5d8ca;padding-top:16px;margin-top:24px}
+@media(max-width:620px){main{margin-top:16px}.row{grid-template-columns:1fr;gap:0}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>Моя родословная · Сверка записи</small>
+<h1>Кто поручился за жениха?</h1>
+<p>Иногда в список персон вместо имени попадает название деревни. Сравните имя из указателя с той же строкой в книге. Для каждой записи проверка идёт отдельно.</p>
+<div class="actions"><button id="sample" class="primary">Разобрать два венчания</button>
+<a href="https://yandex.ru/archive/catalog/ddf9bb14-54fb-456b-8160-6cf0e9090278/425" rel="noreferrer" target="_blank">Открыть скан 425 ↗</a></div>
+<p class="hint">Проверка работает на этом устройстве. Программа не отправляет имена. Сохранить результат можно вручную. Ссылки открываются отдельно.</p>
+</header>
+<section class="box" id="editor">
+<h2>Сверить свои выписки</h2>
+<p class="hint">Скопируйте имя, отчество и фамилию одного человека из «Списка персон» Яндекса или ответа ИИ. Во второе поле впишите фрагмент из графы поручителей со словами перед именем. Уточните по снимку. Для соседней строки добавьте отдельную запись.</p>
+<label>Книга, дело и скан<input id="ref" maxlength="320" placeholder="Например, фонд 57, опись 4, дело 290, скан 425"></label>
+<div id="items"></div>
+<button id="add">+ Ещё запись</button>
+<details id="years">
+<summary>Проверить год в служебной отметке</summary>
+<p class="hint">Сравнивайте одну и ту же отметку в распознанном тексте и на снимке. Год проверки книги может отличаться от года венчания.</p>
+<div class="row"><label>Год в расшифровке<input id="machine" inputmode="numeric" maxlength="4"></label><label>Год на скане<input id="scan" inputmode="numeric" maxlength="4"></label></div>
+</details>
+<div class="actions"><button id="run" class="primary">Сверить</button><button id="reset">Очистить</button></div>
+<p role="alert" id="error"></p>
+</section>
+<section id="report" hidden tabindex="-1">
+<h2>Что проверить в книге</h2>
+<div id="output"></div>
+<p id="advice">Сравните каждую букву с оригиналом и проверьте, на чьей стороне записан поручитель. Совпадение имени у двух пар ещё не доказывает родство.</p>
+<div class="actions"><button id="save" class="primary">Скачать сверку · Markdown</button>
+<a href="https://moya-rodoslovnaya.ru/poisk-predkov.html?from=github#sverka" target="_blank" rel="noreferrer">Узнать цену проверки по скану ↗</a></div>
+</section>
+<footer>Сравниваются только три слова подряд в порядке «имя, отчество, фамилия». Для поиска упрощаются ѣ, ѳ, і, ё и конечный ъ. Поля можно заполнить вручную. Программа не читает изображения и не меняет дерево.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const make=(tag,text,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+const lex=/[А-Яа-яЁёѣѢѳѲіІiI]+(?:[-‑][А-Яа-яЁёѣѢѳѲіІiI]+)*/gu;
+const tokens=s=>s.match(lex)||[];
+const norm=s=>s.toLowerCase().replace(/[іi]/g,'и').replace(/ѣ/g,'е').replace(/ѳ/g,'ф').replace(/ё/g,'е').replace(/ъ$/,'').replace(/‑/g,'-');
+function compare(name,line){
+ const parts=tokens(name),w=tokens(line),n=parts.map(norm),s=w.map(norm);
+ const review=note=>({review:true,note});
+ if(n.length!==3||n.some(t=>t.length<2)||parts.join(' ')!==name.trim().replace(/\s+/gu,' '))
+   return review('Для сравнения нужно полное имя из трёх слов без пометок. Сверьте сокращения вручную.');
+ const hits=s.flatMap((t,i)=>t===n[2]?[i]:[]);
+ if(!hits.length)return review('Точного совпадения фамилии нет. Проверьте написание и границы строки.');
+ if(hits.length!==1)return review('Фамилия повторяется в этой строке. Выделите только одного поручителя вместе с местом.');
+ const i=hits[0];
+ if(i<2)return review('Перед фамилией не хватает слов. Проверьте предыдущую строку.');
+ if(/[\r\n]/.test(line.trim()))return review('Между словами есть разрыв строки. Оставьте одну строку записи и повторите сверку.');
+ const before=w.slice(i-2,i+1).join(' ');
+ const place=i>=4&&/^(д|дер|деревни|деревня|с|села|село|сельца|г|города|слободы|хутора)$/.test(s[i-4]);
+ const a=[...line.matchAll(lex)];
+ const part=line.slice(a[i-2].index,a[i].index+w[i].length);
+ if(/[^\sА-Яа-яЁёѣѢѳѲіІiI‑-]/u.test(part))return review('Между словами есть разрыв или помета. Проверьте, относятся ли они к одному человеку.');
+ if(i>=3&&/^(д|дер|деревни|деревня|с|села|село|сельца|г|города|слободы|хутора)$/.test(s[i-3]))return review('Перед предполагаемым именем стоит обозначение места. Проверьте границу между деревней и именем.');
+ if(n[0]===s[i-2]&&n[1]===s[i-1])
+   return {review:false,note:'Три слова совпали после упрощения орфографии. Это совпадение текста. Личность требует проверки.'};
+ const city=place&&s[i-3].replace(/й$/,'и')===n[0].replace(/й$/,'и');
+ return review((city?'Вместо имени могло попасть место «'+w[i-4]+' '+w[i-3]+'». ':'')+
+ 'В строке перед фамилией другое чтение. Проверьте фрагмент «'+before+'» по скану.');
+}
+const sample={
+ ref:'ЦГА Республики Мордовия, ф. 57, оп. 4, д. 290, скан 425. Белый Ключ, 8 января 1895 года.',
+ rows:[
+ ['№ 1 · Павел и Вера Нестерова','Софий Васильев Артемьев','По женихе, кр. д. Софии Василий Антонов Артемьев'],
+ ['№ 2 · Фёдор и Иулиания Нестерова','Василий Антонов Артемьев','По женихе, кр. д. Софии Василий Антонов Артемьев']
+ ],machine:'1893',scan:'1895'
+};
+let md='';
+function clearResult(){
+ $('report').hidden=true;$('output').replaceChildren();$('error').textContent='';md='';
+}
+function add(){
+ clearResult();
+ const row=make('div','','box');
+ for(const [caption,placeholder,tag,limit] of [
+  ['Номер записи и пара','№ 1 · Павел и Вера','input',140],
+  ['Имя из указателя','Имя Отчество Фамилия','input',120],
+  ['Строка из книги','Место и имя по снимку, одной строкой','textarea',650]]){
+   const label=make('label',caption),el=document.createElement(tag);
+   el.placeholder=placeholder;el.maxLength=limit;el.autocomplete='off';el.spellcheck=false;label.append(el);row.append(label);
+ }
+ const drop=make('button','Убрать запись');
+ drop.onclick=()=>{row.remove();clearResult();buttons()};
+ row.append(drop);$('items').append(row);buttons();return row;
+}
+function buttons(){
+ const rows=$('items').children;
+ for(const row of rows)row.querySelector('button').hidden=rows.length===1;
+ $('add').hidden=rows.length>=12;
+}
+function report(data,demo){
+ clearResult();
+ const {ref,rows,machine,scan}=data;
+ const out=$('output'),parts=['# Сверка поручителей',''];
+ function write(tag,txt,parent=out,cls=''){
+  parent.append(make(tag,txt,cls));
+  const safe=txt.replace(/([\\\[\]()*_`#!|~])/g,'\\$1').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r?\n/g,' ');
+  parts.push((tag==='h3'?'## ':'')+safe,'');
+ }
+ if(demo){
+  write('p','Пример по двум венчаниям. Выписки сокращены, орфография упрощена. Взяты только первые поручители со стороны женихов. Ваши поля остались без изменений.',out,'hint');
+  parts.push('[Скан 425](https://yandex.ru/archive/catalog/ddf9bb14-54fb-456b-8160-6cf0e9090278/425)','');
+ }
+ write('p',ref||'Источник не указан. Добавьте ссылку или архивный шифр перед переносом в дерево.');
+ for(const [number,name,line] of rows){
+  const res=compare(name,line),block=make('article','',res.review?'review':'');
+  write('h3',number,block);
+  write('p',res.note,block,res.review?'warn':'');
+  write('p','В указателе — '+name,block);
+  write('p','Выписка — '+line,block);
+  out.append(block);
+ }
+ if(machine){
+  write('h3','Год служебной отметки');
+  write('p','В расшифровке — '+machine+', на скане — '+scan+'. '+(machine===scan?'Годы совпадают.':'Годы расходятся. Перепроверьте цифры.')+' Дату венчания берите из графы месяца и дня с учётом года книги.',out,machine===scan?'':'warn');
+ }
+ parts.push($('advice').textContent,'','## Задание для ИИ','','Сравни отдельно каждую пару и каждого поручителя по приложенному скану. Приведи короткий фрагмент с местом перед именем. Укажи номер, роль, сомнительные буквы и различия с указателем. Если снимка нет, попроси его. Не объединяй людей по фамилии и не подменяй день события датой проверки книги.','');
+ md=parts.join('\n');$('report').hidden=false;$('report').focus();
+}
+$('editor').addEventListener('input',clearResult);
+$('sample').onclick=()=>report(sample,true);
+$('run').onclick=()=>{
+ clearResult();
+ const rows=Array.from($('items').children,row=>Array.from(row.querySelectorAll('input,textarea'),el=>el.value.trim()));
+ const machine=$('machine').value.trim(),scan=$('scan').value.trim();
+ if(rows.some(row=>row.some(v=>!v))){$('error').textContent='Заполните все три поля каждой записи или уберите лишнюю запись.';return}
+ if((machine||scan)&&![machine,scan].every(x=>/^[12]\d{3}$/.test(x))){
+  $('years').open=true;$('error').textContent='Укажите оба года четырьмя цифрами или очистите оба поля.';return
+ }
+ report({rows,ref:$('ref').value.trim(),machine,scan},false);
+};
+$('add').onclick=()=>add().querySelector('input').focus();
+$('reset').onclick=()=>{
+ for(const id of ['ref','machine','scan'])$(id).value='';
+ $('years').open=false;$('items').replaceChildren();add();$('ref').focus();
+};
+$('save').onclick=()=>{
+ if(!md)return;
+ const a=make('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));
+ a.download='sverka-poruchiteley.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+add();
+</script>
+</body>
+</html>

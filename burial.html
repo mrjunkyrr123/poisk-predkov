@@ -24,11 +24,13 @@ button.primary{color:#fff;background:#245343}
 <details open class="wrap" id="gde-pohoronen">
 <summary>Где похоронен боец? Сравнить донесение и список захоронения</summary>
 <div class="grave-body">
-<div class="kicker">Память народа · Два документа</div>
+<div class="kicker">ОБД Мемориал · Память народа</div>
 <h2>Где искать могилу фронтовика?</h2>
 <p>У Ивана Трошина в документах два названия посёлка. У Вячеслава Винокурова в одном городе нашлись два списка с разными датами. Выберите пример или вставьте свои выписки.</p>
 <div class="grave-controls"><button type="button" class="secondary" id="grave-demo">Трошин · два посёлка</button><button type="button" class="secondary" id="grave-missing">Винокуров · две могилы</button><a href="https://pamyat-naroda.ru/heroes/" target="_blank" rel="noopener noreferrer" id="grave-find">Найти документы ↗</a></div>
-<p class="grave-tip">На «Памяти народа» откройте «Документы». Из каждой карточки скопируйте ФИО, дату выбытия и строки о захоронении вместе с названиями полей. Если человек пропал без вести, включите строку «Причина выбытия» и место выбытия. По одной записи в каждом поле. Не добавляйте адреса родных.</p>
+<p class="grave-tip">В ОБД «Мемориал» скопируйте каждую запись с поля «Фамилия». Включите имя, отчество, дату и место выбытия или захоронения. В списке сохраните строки «Дата смерти» и «Откуда перезахоронен», если они есть. Адреса родных уберите.</p>
+<div class="grave-controls"><a id="grave-obd" href="https://obd-memorial.ru/html/advanced-search.htm" target="_blank" rel="noopener noreferrer">ОБД · донесения и списки ↗</a><a id="grave-places" href="https://memorial.1418museum.ru/" target="_blank" rel="noopener noreferrer">Мемориал 1418 · поиск по месту ↗</a></div>
+<small>Из «Памяти народа» вставьте ФИО, дату выбытия и поля захоронения с подписями. Для пропавшего без вести нужна причина выбытия. Ссылки вместо текста работают только для пяти карточек ОБД из этих двух примеров.</small>
 <div class="grave-fields">
 <label>1 · Донесение о потерях<textarea rows="5" id="grave-left" autocomplete="off" spellcheck="false" placeholder="ФИО&#10;Дата выбытия: …&#10;Первичное место захоронения: …"></textarea></label>
 <label>2 · Поимённый список<textarea rows="5" id="grave-right" autocomplete="off" spellcheck="false" placeholder="ФИО&#10;Дата выбытия: …&#10;Место захоронения: …&#10;Откуда перезахоронен: …"></textarea></label>
@@ -49,6 +51,7 @@ button.primary{color:#fff;background:#245343}
 <button type="button" class="secondary" id="grave-own-vin">Проверить свои документы</button>
 </div>
 <div id="grave-proof" hidden>
+<div class="grave-controls" id="grave-originals"></div>
 <a href="https://pamyat-naroda.ru/heroes/memorial-chelovek_donesenie4548442/" target="_blank" rel="noopener noreferrer">Донесение · стр. 3, строка 8 ↗</a>
 <a href="https://pamyat-naroda.ru/heroes/memorial-chelovek_zahoronenie260423522/" target="_blank" rel="noopener noreferrer">Список · стр. 49, строка 1365 ↗</a>
 <p>В списке у Трошина стоят кавычки. Выше, в строке 1340, место дано полностью. В последней графе строки 1365 — Дидерсдорф. Год рождения в ней не заполнен.</p>
